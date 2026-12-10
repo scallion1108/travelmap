@@ -1,0 +1,14 @@
+import {initializeTrips} from './stores/trips-store';
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ExplorePage } from './pages/ExplorePage';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './styles.css';
+import './places.css';
+import './interactions.css';
+import './custom-places.css';
+import './online-places.css';
+import './routes.css';
+initializeTrips();
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><Routes><Route path="/" element={<ExplorePage/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Routes></BrowserRouter></React.StrictMode>);

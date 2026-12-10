@@ -1,0 +1,111 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "pages": {
+      "8544819": {
+        "pageid": 8544819,
+        "ns": 6,
+        "title": "File:Yulong Xueshan 08.JPG",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 3053132,
+            "width": 3328,
+            "height": 1872,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Yulong_Xueshan_08.JPG/960px-Yulong_Xueshan_08.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "thumbwidth": 960,
+            "thumbheight": 540,
+            "responsiveUrls": {
+              "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Yulong_Xueshan_08.JPG/1920px-Yulong_Xueshan_08.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+            },
+            "thumbattribs": {
+              "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Yulong_Xueshan_08.JPG/960px-Yulong_Xueshan_08.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+              "decoding": "async",
+              "loading": "lazy",
+              "width": 960,
+              "height": 540,
+              "srcset": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Yulong_Xueshan_08.JPG/1920px-Yulong_Xueshan_08.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x"
+            },
+            "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Yulong_Xueshan_08.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Yulong_Xueshan_08.JPG",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/8544819",
+            "sha1": "b53bbac461832bf59bd10d494f62988b0518b119",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2009-11-23 17:18:27",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "Yulong Xueshan 08",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Jade Dragon Snow Mountain|Taken with Panasonic Lumix DMC-TZ3|Self-published work|PD-self",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "Yulong Xueshan - Jade Dragon Snow Mountain near Lijiang in Yunnan",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2009-11-19",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a href=\"//commons.wikimedia.org/wiki/User:Br%C3%BCcke-Osteuropa\" class=\"mw-redirect\" title=\"User:Brücke-Osteuropa\">Brücke-Osteuropa</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "Public domain",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Public domain",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "false",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Copyrighted": {
+                "value": "False",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "pd",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "image/jpeg"
+          }
+        ]
+      }
+    }
+  },
+  "_selected": "Yulong Xueshan 08.JPG"
+}

@@ -1,0 +1,14 @@
+.custom-place-actions{font-size:11px;color:#64805a}
+.custom-place-tools{display:flex;gap:6px;justify-content:flex-end}
+.custom-place-actions button{min-height:44px;padding:8px 12px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:5px;color:#527b65}
+.custom-place-actions button:hover{background:#edf4ed}
+.custom-place-actions button:disabled{opacity:.4;cursor:not-allowed}
+.custom-place-actions .delete-custom{color:#b55742}
+.custom-place-actions .delete-custom:hover{background:#fcf0e9}
+.poi-list-item:has(.custom-place-actions){border-bottom:1px solid #edf1e9;padding-bottom:4px}
+.custom-place-editor,.custom-place-delete{padding:10px;background:#f5f8f3;border-radius:7px;margin:4px 0 8px}
+.custom-place-editor label{display:block;margin-bottom:7px}
+.custom-place-editor input{width:100%;min-height:40px;padding:8px;border:1px solid #b9d1c1;border-radius:6px;font:inherit;background:#fff;color:#35483a}
+.custom-place-editor>div,.custom-place-delete>div{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.custom-place-delete p{margin:0;line-height:1.8;overflow-wrap:anywhere}
+.poi-row strong,.detail-body h2{overflow-wrap:anywhere}

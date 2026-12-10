@@ -1,0 +1,270 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "redirects": [
+      {
+        "from": "Erhai",
+        "to": "Erhai Lake"
+      },
+      {
+        "from": "Basum Tso",
+        "to": "Pagsum Lake"
+      },
+      {
+        "from": "Shuhe",
+        "to": "Old Town of Lijiang"
+      },
+      {
+        "from": "Tashilhunpo Monastery",
+        "to": "Tashi Lhunpo Monastery"
+      },
+      {
+        "from": "Pudacuo National Park",
+        "to": "Potatson National Park"
+      },
+      {
+        "from": "Wuhou Shrine",
+        "to": "Wuhou Shrine, Chengdu"
+      }
+    ],
+    "pages": {
+      "-1": {
+        "ns": 0,
+        "title": "Cangshan (mountain)",
+        "missing": ""
+      },
+      "12378892": {
+        "pageid": 12378892,
+        "ns": 0,
+        "title": "Black Dragon Pool",
+        "pageprops": {
+          "page_image_free": "Black_Dragon_Pool.jpg",
+          "wikibase-shortdesc": "Lake in Lijiang, Yunnan",
+          "wikibase_item": "Q4920688"
+        }
+      },
+      "53447074": {
+        "pageid": 53447074,
+        "ns": 0,
+        "title": "Dali Town, Yunnan",
+        "pageprops": {
+          "page_image_free": "大理古城_-_航拍_-_2024-10-13_02.jpg",
+          "wikibase-shortdesc": "Town in Yunnan, China",
+          "wikibase_item": "Q10936844"
+        }
+      },
+      "2703943": {
+        "pageid": 2703943,
+        "ns": 0,
+        "title": "Drepung Monastery",
+        "pageprops": {
+          "page_image_free": "Drepung_monastery.jpg",
+          "wikibase-shortdesc": "Tibetan Buddhist monastery at Mount Gephel, Tibet, China",
+          "wikibase_item": "Q241937"
+        }
+      },
+      "11170704": {
+        "pageid": 11170704,
+        "ns": 0,
+        "title": "Du Fu Thatched Cottage",
+        "pageprops": {
+          "page_image_free": "Du_Fu_cao_tang.jpg",
+          "wikibase-shortdesc": "Park and museum in Chengdu",
+          "wikibase_item": "Q4390891"
+        }
+      },
+      "984337": {
+        "pageid": 984337,
+        "ns": 0,
+        "title": "Dujiangyan",
+        "pageprops": {
+          "page_image_free": "Dujiang_Weir.jpg",
+          "wikibase-shortdesc": "Ancient irrigation system in Sichuan, China",
+          "wikibase_item": "Q824157"
+        }
+      },
+      "2703939": {
+        "pageid": 2703939,
+        "ns": 0,
+        "title": "Ganden Monastery",
+        "pageprops": {
+          "page_image_free": "Ganden_monastery.jpg",
+          "wikibase-shortdesc": "Tibetan Buddhist monastery in Lhasa, Tibet, China",
+          "wikibase_item": "Q932446"
+        }
+      },
+      "71704585": {
+        "pageid": 71704585,
+        "ns": 0,
+        "title": "Hailuogou",
+        "pageprops": {
+          "page_image_free": "HailuogouGlacierPanorama.jpg",
+          "wikibase-shortdesc": "Glacier in China",
+          "wikibase_item": "Q11151292"
+        }
+      },
+      "39770298": {
+        "pageid": 39770298,
+        "ns": 0,
+        "title": "Honghe Hani Rice Terraces",
+        "pageprops": {
+          "page_image_free": "Terrace_field_yunnan_china_denoised.jpg",
+          "wikibase-shortdesc": "UNESCO World Heritage Site in Yunnan, China",
+          "wikibase_item": "Q11605230"
+        }
+      },
+      "984267": {
+        "pageid": 984267,
+        "ns": 0,
+        "title": "Huanglong Scenic and Historic Interest Area",
+        "pageprops": {
+          "page_image_free": "1_huanglong_pools_aerial_2011.jpg",
+          "wikibase-shortdesc": "UNESCO World Heritage Site in Sichuan, People's Republic of China",
+          "wikibase_item": "Q4107"
+        }
+      },
+      "1205042": {
+        "pageid": 1205042,
+        "ns": 0,
+        "title": "Jokhang",
+        "pageprops": {
+          "page_image_free": "Jokhang_Temple_in_Tibet.jpg",
+          "wikibase-badge-Q17437798": "",
+          "wikibase-shortdesc": "Tibetan Buddhist monastery in Lhasa, Tibet, China",
+          "wikibase_item": "Q735914"
+        }
+      },
+      "802991": {
+        "pageid": 802991,
+        "ns": 0,
+        "title": "Leshan Giant Buddha",
+        "pageprops": {
+          "page_image_free": "36275-Leshan_(49067653383).jpg",
+          "wikibase-shortdesc": "Monumental sculpture",
+          "wikibase_item": "Q205131"
+        }
+      },
+      "612490": {
+        "pageid": 612490,
+        "ns": 0,
+        "title": "Mount Emei",
+        "pageprops": {
+          "page_image_free": "峨眉山风景区_Mount_Emei_Scenic_Area_07.jpg",
+          "wikibase-shortdesc": "Buddhist mountain in Sichuan, China",
+          "wikibase_item": "Q134927"
+        }
+      },
+      "1257760": {
+        "pageid": 1257760,
+        "ns": 0,
+        "title": "Mount Gongga",
+        "pageprops": {
+          "defaultsort": "Gongga",
+          "page_image_free": "贡嘎.jpg",
+          "wikibase-shortdesc": "Mountain in Sichuan, China",
+          "wikibase_item": "Q1537157"
+        }
+      },
+      "2703843": {
+        "pageid": 2703843,
+        "ns": 0,
+        "title": "Sera Monastery",
+        "pageprops": {
+          "page_image_free": "Sera_Mey.jpg",
+          "wikibase-shortdesc": "Buddhist monastery near Lhasa, Tibet, China",
+          "wikibase_item": "Q124848"
+        }
+      },
+      "21473668": {
+        "pageid": 21473668,
+        "ns": 0,
+        "title": "Shaxi, Yunnan",
+        "pageprops": {
+          "page_image_free": "Yunnan_xingjiao_temple.jpg",
+          "wikibase-shortdesc": "Town in Yunnan, China",
+          "wikibase_item": "Q3867205"
+        }
+      },
+      "14481207": {
+        "pageid": 14481207,
+        "ns": 0,
+        "title": "Stone Forest",
+        "pageprops": {
+          "page_image_free": "Shilin,_Yunnan_24740.jpg",
+          "wikibase-shortdesc": "Formation of sharp limestone pillars created by calcium carbonate dissolution",
+          "wikibase_item": "Q2735583"
+        }
+      },
+      "3736720": {
+        "pageid": 3736720,
+        "ns": 0,
+        "title": "Three Pagodas",
+        "pageprops": {
+          "page_image_free": "Three_Pagodas_of_the_Chongsheng_Temple.jpg",
+          "wikibase-shortdesc": "Ensemble of three pagodas in Yunnan, China",
+          "wikibase_item": "Q1257126"
+        }
+      },
+      "645205": {
+        "pageid": 645205,
+        "ns": 0,
+        "title": "Erhai Lake",
+        "pageprops": {
+          "page_image_free": "Erhai_lake,_Yunnan,_China.jpg",
+          "wikibase-shortdesc": "Lake in Yunnan province, southwest China",
+          "wikibase_item": "Q83628"
+        }
+      },
+      "17155510": {
+        "pageid": 17155510,
+        "ns": 0,
+        "title": "Old Town of Lijiang",
+        "pageprops": {
+          "page_image_free": "Lijiang_-_panoramio_(6).jpg",
+          "wikibase-shortdesc": "UNESCO World Heritage Site in Yunnan, China",
+          "wikibase_item": "Q618394"
+        }
+      },
+      "6108959": {
+        "pageid": 6108959,
+        "ns": 0,
+        "title": "Pagsum Lake",
+        "pageprops": {
+          "page_image_free": "BasumTso-wiki.jpg",
+          "wikibase-shortdesc": "Lake in People's Republic of China",
+          "wikibase_item": "Q2011572"
+        }
+      },
+      "12876870": {
+        "pageid": 12876870,
+        "ns": 0,
+        "title": "Potatson National Park",
+        "pageprops": {
+          "page_image_free": "Meadow_in_Pudacuo.JPG",
+          "wikibase-shortdesc": "National park in Yunnan, China",
+          "wikibase_item": "Q1010677"
+        }
+      },
+      "2584458": {
+        "pageid": 2584458,
+        "ns": 0,
+        "title": "Tashi Lhunpo Monastery",
+        "pageprops": {
+          "page_image_free": "Entrance_to_Tashilhunpo_Monastery.jpg",
+          "wikibase-shortdesc": "Tibetan Buddhist monastery in Shigatse, Tibet, China",
+          "wikibase_item": "Q877445"
+        }
+      },
+      "84796429": {
+        "pageid": 84796429,
+        "ns": 0,
+        "title": "Wuhou Shrine, Chengdu",
+        "pageprops": {
+          "page_image_free": "Temple_of_Marquis_Wu,_Chengdu,_Oct-2019_05.jpg",
+          "wikibase-shortdesc": "Historical site in Chengdu",
+          "wikibase_item": "Q1069942"
+        }
+      }
+    }
+  }
+}

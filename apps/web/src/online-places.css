@@ -1,0 +1,7 @@
+.online-search-message{padding:4px 12px 10px;font-size:11px;color:#7b8875}
+.online-search-message p{padding:0!important;margin:6px 0;line-height:1.6}
+.online-search-message button,.retry-address{padding:8px;border-radius:5px;color:#2874d6;font-size:11px;min-height:40px}
+.online-source{font-size:9px;color:#8a9981;line-height:1.7}
+.search-results>button{overflow-wrap:anywhere}
+.search-results>button>svg{flex:none}
+.search-results>button>small{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -1,0 +1,16 @@
+{
+  "name": "travelmap", "version": "0.1.0", "private": true,
+  "workspaces": ["apps/web", "packages/*"],
+  "scripts": {
+    "start": "node --experimental-strip-types apps/api/src/production.ts",
+    "dev": "npm run dev --workspace @travelmap/web",
+    "build": "npm run check:api && npm run build --workspace @travelmap/web",
+    "check:api": "tsc --noEmit -p apps/api/tsconfig.json",
+    "preview": "npm run preview --workspace @travelmap/web",
+    "dev:api": "node --experimental-strip-types apps/api/src/index.ts",
+    "test": "vitest run", "test:e2e": "playwright test"
+  },
+  "devDependencies": {"@playwright/test": "^1.51.0", "vitest": "^3.2.0", "typescript": "^5.8.0", "@types/node": "^22.0.0"},
+  "overrides": {"vite": "^6.3.0"},
+  "engines": {"node": ">=22.12.0"}
+}

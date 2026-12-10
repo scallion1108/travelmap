@@ -1,0 +1,120 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "pages": {
+      "4550312": {
+        "pageid": 4550312,
+        "ns": 6,
+        "title": "File:Hailuogou glacier.JPG",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 873541,
+            "width": 1354,
+            "height": 2032,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Hailuogou_glacier.JPG/960px-Hailuogou_glacier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "thumbwidth": 960,
+            "thumbheight": 1441,
+            "responsiveUrls": {
+              "2": "https://upload.wikimedia.org/wikipedia/commons/6/61/Hailuogou_glacier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+            },
+            "thumbattribs": {
+              "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Hailuogou_glacier.JPG/960px-Hailuogou_glacier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+              "decoding": "async",
+              "loading": "lazy",
+              "width": 960,
+              "height": 1441,
+              "srcset": "https://upload.wikimedia.org/wikipedia/commons/6/61/Hailuogou_glacier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled 2x"
+            },
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Hailuogou_glacier.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Hailuogou_glacier.JPG",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/4550312",
+            "sha1": "66024719f881648dfb9ce60397eea072d167245b",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2008-08-13 05:47:47",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "Hailuogou glacier",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Snow in China|Confluences of glaciers in China|Rock glaciers of China|GFDL|Images with annotations|Hailuogou Glacier Forest Park|License migration redundant|Hengduan Mountains|Self-published work",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "Hailuogou glacier in Sichuan province, China just below Gonga Shan",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2007-04-29",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Truthven&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Truthven (page does not exist)\">Truthven</a>",
+                "source": "commons-desc-page"
+              },
+              "Permission": {
+                "value": "Own work, copyleft, attribution required",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseShortName": {
+                "value": "CC BY-SA 3.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution-Share Alike 3.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "cc-by-sa-3.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "image/jpeg"
+          }
+        ]
+      }
+    }
+  },
+  "_selected": "Hailuogou glacier.JPG"
+}

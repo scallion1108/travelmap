@@ -1,0 +1,128 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "pages": {
+      "23128718": {
+        "pageid": 23128718,
+        "ns": 6,
+        "title": "File:Minya Konka Northwest Ridge.JPG",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 558393,
+            "width": 1600,
+            "height": 1063,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Minya_Konka_Northwest_Ridge.JPG/960px-Minya_Konka_Northwest_Ridge.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "thumbwidth": 960,
+            "thumbheight": 638,
+            "responsiveUrls": {
+              "2": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Minya_Konka_Northwest_Ridge.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+            },
+            "thumbattribs": {
+              "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Minya_Konka_Northwest_Ridge.JPG/960px-Minya_Konka_Northwest_Ridge.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+              "decoding": "async",
+              "loading": "lazy",
+              "width": 960,
+              "height": 638,
+              "srcset": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Minya_Konka_Northwest_Ridge.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled 2x"
+            },
+            "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Minya_Konka_Northwest_Ridge.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Minya_Konka_Northwest_Ridge.JPG",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/23128718",
+            "sha1": "0dc70bf865537c2270ffa5bcf5b1b702e1d447eb",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2012-12-10 23:55:27",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "Minya Konka Northwest Ridge",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Truncated spurs in China|Horns (landforms) in China|Taken with Nikon D90|Hengduan Mountains|Self-published work|Images with extracted images|Files with coordinates missing SDC location of creation|Landscapes of Sichuan|Minya Konka",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "GPSLatitude": {
+                "value": "29.566444",
+                "source": "commons-desc-page"
+              },
+              "GPSLongitude": {
+                "value": "101.770973",
+                "source": "commons-desc-page"
+              },
+              "GPSMapDatum": {
+                "value": "WGS-84",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "Minya Konka Northwest Ridge",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2010-10-16",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a href=\"//commons.wikimedia.org/wiki/User:Kogo\" title=\"User:Kogo\">Kogo</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY-SA 3.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution-Share Alike 3.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-sa/3.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "cc-by-sa-3.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "image/jpeg"
+          }
+        ]
+      }
+    }
+  },
+  "_selected": "Minya Konka Northwest Ridge.JPG"
+}

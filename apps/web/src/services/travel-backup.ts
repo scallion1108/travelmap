@@ -1,0 +1,83 @@
+import {useFavoritesStore, FAVORITES_KEY, type FavoritePlace} from '../stores/favorites-store';
+import {useRouteLibrary, LIBRARY_KEY, captureTrip, type FavoriteRoute} from '../stores/route-library-store';
+import {usePlacesStore, STORAGE_KEY} from '../stores/places-store';
+import {useRouteStore} from '../stores/route-store';
+import {commitImport, storageKeys} from './storage-transaction';
+import {useTripsStore, collectPlans, encodePlans, TRIPS_KEY, showPlan} from '../stores/trips-store';
+import {validateBackup, type TravelBackup, MAX_BACKUP_BYTES} from './backup-format';
+
+const STRATEGY_KEY = 'travelmap-route-strategy';
+export const storageFingerprint = () => JSON.stringify(storageKeys.map(key => localStorage.getItem(key)));
+export interface ImportOptions {duplicates: 'keep' | 'replace'; restoreWorkspace: boolean}
+export function exportBackup(): TravelBackup {
+  const library = useRouteLibrary.getState(), readonly = usePlacesStore.getState().readOnly;
+  const plans = collectPlans();
+  const draft = readonly && library.backup ? plans.find(p => p.trip.tripId === library.backup!.trip.tripId) ?? library.backup : plans.find(p => p.trip.tripId === usePlacesStore.getState().tripId) ?? captureTrip();
+  const allPlans = plans.some(p => p.trip.tripId === draft.trip.tripId) ? plans.map(p => p.trip.tripId === draft.trip.tripId ? draft : p) : [...plans, draft];
+  return validateBackup({format: 'TravelMapBackup', version: 2, plans: allPlans, activeTripId: draft.trip.tripId, exportedAt: new Date().toISOString(),
+    workspace: {draft, returnTrip: readonly ? null : library.backup, editingRouteId: readonly ? null : library.editingId},
+    favoritePlaces: useFavoritesStore.getState().places, favoriteRoutes: library.favorites}).data;
+}
+
+export function backupJson() {
+  const json = JSON.stringify(exportBackup(), null, 2);
+  if (new Blob([json]).size > MAX_BACKUP_BYTES) throw new Error('备份超过 10 MB，请先整理不需要的收藏后重试。');
+  return json;
+}
+
+function merge<T extends {id: string}>(existing: T[], incoming: T[], key: (x: T) => string, replace: boolean) {
+  const records = [...existing]; let added = 0, duplicates = 0;
+  for (const item of incoming) {
+    const index = records.findIndex(x => key(x) === key(item));
+    if (index >= 0) { duplicates++; if (replace) records[index] = {...item, id: records[index].id}; }
+    else { records.push({...item, id: records.some(x => x.id === item.id) ? crypto.randomUUID() : item.id}); added++; }
+  }
+  return {records, added, duplicates};
+}
+export function previewImport(data: TravelBackup, options: ImportOptions) {
+  const places = merge<FavoritePlace>(useFavoritesStore.getState().places, data.favoritePlaces, f => f.destinationId, options.duplicates === 'replace');
+  const routes = merge<FavoriteRoute>(useRouteLibrary.getState().favorites, data.favoriteRoutes, f => f.tripId, options.duplicates === 'replace');
+  const plans = merge(collectPlans().map(p => ({id: p.trip.tripId, snapshot: p})), options.restoreWorkspace ? data.plans.map(p => ({id: p.trip.tripId, snapshot: p})) : [], p => p.id, options.duplicates === 'replace');
+  encodePlans(plans.records.map(p => p.snapshot), data.activeTripId);
+  if (routes.records.length > 30) throw new Error('合并后超过 30 条路线收藏，请先整理现有收藏；没有记录被删除。');
+  return {places, routes, plans};
+}
+
+export function importBackup(raw: TravelBackup, options: ImportOptions, expectedStorage: string) {
+  if (storageFingerprint() !== expectedStorage) throw new Error('本机数据在预览后发生了变化，请重新选择文件并核对导入预览。');
+  const data = validateBackup(raw).data, {places, routes, plans} = previewImport(data, options);
+  const library = useRouteLibrary.getState(), p = usePlacesStore.getState();
+  const editing = data.favoriteRoutes.find(f => f.id === data.workspace.editingRouteId);
+  const editingId = options.restoreWorkspace && editing ? routes.records.find(f => f.tripId === editing.tripId)?.id ?? null : null;
+  const planRecords = plans.records.map(p => p.snapshot);
+  const nextLibrary = {version: 1, favorites: routes.records,
+    backup: options.restoreWorkspace ? planRecords.find(p => p.trip.tripId === data.workspace.returnTrip?.trip.tripId) ?? null : library.backup,
+    editingId: options.restoreWorkspace ? editingId : library.editingId};
+  const libraryJson = JSON.stringify(nextLibrary);
+  if (libraryJson.length > 4000000) throw new Error('合并后的路线收藏超过本机容量预算，请先整理收藏。');
+  const values: Record<string, string> = {
+    [FAVORITES_KEY]: JSON.stringify({version: 1, places: places.records}), [LIBRARY_KEY]: libraryJson,
+  };
+  const favorites = places.records.map(f => f.destinationId), draft = planRecords.find(p => p.trip.tripId === data.activeTripId)!;
+  const activeTripId = options.restoreWorkspace ? data.activeTripId : (useTripsStore.getState().activeTripId || p.tripId);
+  values[TRIPS_KEY] = encodePlans(planRecords, activeTripId);
+  // Keep the compatibility mirror in the persisted draft without writing a read-only view into it.
+  if (options.restoreWorkspace) {
+    values[STORAGE_KEY] = JSON.stringify({version: 3, ...draft.trip, favorites, routeViewMode: 'overview'});
+    values[STRATEGY_KEY] = draft.strategy;
+  } else {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const working = planRecords.find(plan => plan.trip.tripId === p.tripId);
+    if (!p.readOnly && working) values[STORAGE_KEY] = JSON.stringify({version: 3, ...working.trip, favorites});
+    else if (saved) values[STORAGE_KEY] = JSON.stringify({...JSON.parse(saved), favorites});
+  }
+  commitImport(values, () => {
+    useFavoritesStore.setState({places: places.records, message: '备份收藏已导入', error: ''});
+    useRouteLibrary.setState({favorites: routes.records, backup: nextLibrary.backup, editingId: nextLibrary.editingId,
+      viewingId: options.restoreWorkspace ? null : library.viewingId, message: '备份已恢复，现有其他收藏仍保留。', error: ''});
+    useTripsStore.setState({plans: planRecords, activeTripId, error: '', message: '旅行计划已恢复'});
+    if (options.restoreWorkspace) {
+      showPlan(draft);
+    }
+  });
+}

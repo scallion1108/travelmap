@@ -1,0 +1,115 @@
+{
+  "batchcomplete": "",
+  "query": {
+    "pages": {
+      "121140301": {
+        "pageid": 121140301,
+        "ns": 6,
+        "title": "File:大理苍山 04.jpg",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 9181115,
+            "width": 4081,
+            "height": 2721,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg/960px-%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "thumbwidth": 960,
+            "thumbheight": 640,
+            "responsiveUrls": {
+              "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg/1920px-%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+            },
+            "thumbattribs": {
+              "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg/960px-%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+              "decoding": "async",
+              "loading": "lazy",
+              "width": 960,
+              "height": 640,
+              "srcset": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg/1920px-%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x"
+            },
+            "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E7%90%86%E8%8B%8D%E5%B1%B1_04.jpg",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/121140301",
+            "sha1": "6f5fe1ce9be6a1407dca503aba18325a5723da49",
+            "extmetadata": {
+              "DateTime": {
+                "value": "2022-07-27 11:23:22",
+                "source": "mediawiki-metadata",
+                "hidden": ""
+              },
+              "ObjectName": {
+                "value": "大理苍山 04",
+                "source": "mediawiki-metadata"
+              },
+              "CommonsMetadataExtension": {
+                "value": 1.2,
+                "source": "extension",
+                "hidden": ""
+              },
+              "Categories": {
+                "value": "Dali Cangshan|Flickr images reviewed by FlickreviewR 2",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "Assessments": {
+                "value": "",
+                "source": "commons-categories",
+                "hidden": ""
+              },
+              "ImageDescription": {
+                "value": "​云南大理苍山",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2013-10-29 04:35:04",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/mmoscosa/10782640613/\">https://www.flickr.com/photos/mmoscosa/10782640613/</a>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "Martin Moscosa",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY 2.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution 2.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by/2.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "License": {
+                "value": "cc-by-2.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "image/jpeg"
+          }
+        ]
+      }
+    }
+  },
+  "_selected": "大理苍山 04.jpg"
+}

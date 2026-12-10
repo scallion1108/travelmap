@@ -1,0 +1,196 @@
+[
+  {
+    "id": "dali-old-town",
+    "name": "大理古城",
+    "wikipedia": "Dali_Town,_Yunnan",
+    "category": "old-town",
+    "address": "云南 · 大理",
+    "description": "苍山脚下的大理古城，可探索街巷与白族建筑。"
+  },
+  {
+    "id": "erhai",
+    "name": "洱海",
+    "wikipedia": "Erhai",
+    "category": "lake",
+    "address": "云南 · 大理",
+    "description": "苍山东侧的高原湖泊，标记为湖泊代表点。"
+  },
+  {
+    "id": "cangshan",
+    "name": "苍山",
+    "wikipedia": "Cangshan_(mountain)",
+    "category": "nature",
+    "address": "云南 · 大理",
+    "description": "大理西侧的山地景观，标记为山体代表点。",
+    "sourceId": "Q844493"
+  },
+  {
+    "id": "three-pagodas",
+    "name": "崇圣寺三塔",
+    "wikipedia": "Three_Pagodas",
+    "category": "culture",
+    "address": "云南 · 大理",
+    "description": "大理古城北侧的三塔建筑群。"
+  },
+  {
+    "id": "shaxi",
+    "name": "沙溪古镇",
+    "wikipedia": "Shaxi,_Yunnan",
+    "category": "old-town",
+    "address": "云南 · 大理剑川",
+    "description": "茶马古道沿线的古镇，可探索传统街巷与寺登街。"
+  },
+  {
+    "id": "shuhe",
+    "name": "束河古镇",
+    "wikipedia": "Shuhe",
+    "category": "old-town",
+    "address": "云南 · 丽江",
+    "description": "丽江古城组成部分之一，以纳西传统聚落和水系景观为特色。",
+    "sourceId": "Q15922612"
+  },
+  {
+    "id": "black-dragon-pool",
+    "name": "黑龙潭公园",
+    "wikipedia": "Black_Dragon_Pool",
+    "category": "culture",
+    "address": "云南 · 丽江",
+    "description": "丽江古城附近的潭水与传统建筑景观。"
+  },
+  {
+    "id": "pudacuo",
+    "name": "普达措国家公园",
+    "wikipedia": "Pudacuo_National_Park",
+    "category": "nature",
+    "address": "云南 · 迪庆香格里拉",
+    "description": "香格里拉东部的高原自然景观，包含湖泊、草甸与森林。"
+  },
+  {
+    "id": "stone-forest",
+    "name": "石林风景区",
+    "wikipedia": "Stone_Forest",
+    "category": "nature",
+    "address": "云南 · 昆明石林",
+    "description": "以石灰岩喀斯特地貌为特色的石林景观。"
+  },
+  {
+    "id": "hani-terraces",
+    "name": "红河哈尼梯田",
+    "wikipedia": "Honghe_Hani_Rice_Terraces",
+    "category": "nature",
+    "address": "云南 · 红河",
+    "description": "红河地区的梯田文化景观，标记为遗产区域代表点。"
+  },
+  {
+    "id": "huanglong",
+    "name": "黄龙风景区",
+    "wikipedia": "Huanglong_Scenic_and_Historic_Interest_Area",
+    "category": "nature",
+    "address": "四川 · 阿坝松潘",
+    "description": "以钙华彩池、峡谷与山地森林为特色的自然景观。"
+  },
+  {
+    "id": "emei",
+    "name": "峨眉山",
+    "wikipedia": "Mount_Emei",
+    "category": "nature",
+    "address": "四川 · 乐山峨眉山",
+    "description": "兼有山地自然景观与佛教文化遗产的名山，标记为山体代表点。"
+  },
+  {
+    "id": "leshan-buddha",
+    "name": "乐山大佛",
+    "wikipedia": "Leshan_Giant_Buddha",
+    "category": "culture",
+    "address": "四川 · 乐山",
+    "description": "位于凌云山临江岩壁的大型石刻佛像。"
+  },
+  {
+    "id": "wuhou-shrine",
+    "name": "武侯祠",
+    "wikipedia": "Wuhou_Shrine",
+    "category": "culture",
+    "address": "四川 · 成都",
+    "description": "成都的三国历史文化纪念建筑与园林。"
+  },
+  {
+    "id": "dujiangyan",
+    "name": "都江堰水利工程",
+    "wikipedia": "Dujiangyan",
+    "category": "culture",
+    "address": "四川 · 成都都江堰",
+    "description": "岷江上的古代水利工程，标记为工程区域代表点。"
+  },
+  {
+    "id": "hailuogou",
+    "name": "海螺沟",
+    "wikipedia": "Hailuogou",
+    "category": "nature",
+    "address": "四川 · 甘孜泸定",
+    "description": "贡嘎山东坡的冰川与高山谷地景观，标记不代表可驾车入口。"
+  },
+  {
+    "id": "gongga",
+    "name": "贡嘎山",
+    "wikipedia": "Mount_Gongga",
+    "category": "nature",
+    "address": "四川 · 甘孜",
+    "description": "横断山脉的高山雪峰，标记为山体代表点。"
+  },
+  {
+    "id": "dufu-cottage",
+    "name": "杜甫草堂",
+    "wikipedia": "Du_Fu_Thatched_Cottage",
+    "category": "culture",
+    "address": "四川 · 成都",
+    "description": "成都的杜甫纪念园林与传统建筑景观。"
+  },
+  {
+    "id": "jokhang",
+    "name": "大昭寺",
+    "wikipedia": "Jokhang",
+    "category": "culture",
+    "address": "西藏 · 拉萨",
+    "description": "位于拉萨老城的藏传佛教寺院建筑群。"
+  },
+  {
+    "id": "drepung",
+    "name": "哲蚌寺",
+    "wikipedia": "Drepung_Monastery",
+    "category": "culture",
+    "address": "西藏 · 拉萨",
+    "description": "拉萨西郊山麓的藏传佛教寺院。"
+  },
+  {
+    "id": "sera",
+    "name": "色拉寺",
+    "wikipedia": "Sera_Monastery",
+    "category": "culture",
+    "address": "西藏 · 拉萨",
+    "description": "拉萨北郊的藏传佛教寺院建筑群。"
+  },
+  {
+    "id": "tashilhunpo",
+    "name": "扎什伦布寺",
+    "wikipedia": "Tashilhunpo_Monastery",
+    "category": "culture",
+    "address": "西藏 · 日喀则",
+    "description": "位于日喀则的藏传佛教寺院建筑群。"
+  },
+  {
+    "id": "ganden",
+    "name": "甘丹寺",
+    "wikipedia": "Ganden_Monastery",
+    "category": "culture",
+    "address": "西藏 · 拉萨达孜",
+    "description": "拉萨以东山地中的藏传佛教寺院。"
+  },
+  {
+    "id": "basum",
+    "name": "巴松措",
+    "wikipedia": "Basum_Tso",
+    "category": "lake",
+    "address": "西藏 · 林芝工布江达",
+    "description": "林芝地区的高原湖泊，标记为湖泊代表点。"
+  }
+]

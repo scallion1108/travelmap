@@ -1,0 +1,51 @@
+{
+  "provider": "amap-official-gps-convert",
+  "checkedAt": "2026-12-09T09:33:46.663Z",
+  "checks": [
+    {
+      "name": "北京参考点",
+      "wgs84": {
+        "longitude": 116.404,
+        "latitude": 39.915,
+        "coordinateSystem": "WGS84"
+      },
+      "officialGcj02": {
+        "longitude": 116.410243598091,
+        "latitude": 39.916403537327,
+        "coordinateSystem": "GCJ-02"
+      },
+      "inverseErrorMeters": 0.11306186459125607,
+      "forwardErrorMeters": 0.11305690634152646
+    },
+    {
+      "name": "成都参考点",
+      "wgs84": {
+        "longitude": 104.066541,
+        "latitude": 30.657376,
+        "coordinateSystem": "WGS84"
+      },
+      "officialGcj02": {
+        "longitude": 104.069054904514,
+        "latitude": 30.654959581164,
+        "coordinateSystem": "GCJ-02"
+      },
+      "inverseErrorMeters": 0.6678325712559767,
+      "forwardErrorMeters": 0.6691699644895885
+    },
+    {
+      "name": "梅里参考点",
+      "wgs84": {
+        "longitude": 98.68333,
+        "latitude": 28.43833,
+        "coordinateSystem": "WGS84"
+      },
+      "officialGcj02": {
+        "longitude": 98.683761121962,
+        "latitude": 28.434791937935,
+        "coordinateSystem": "GCJ-02"
+      },
+      "inverseErrorMeters": 5.262493399326031,
+      "forwardErrorMeters": 5.275931600984739
+    }
+  ]
+}
