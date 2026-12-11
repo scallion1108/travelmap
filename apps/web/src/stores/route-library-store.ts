@@ -1,4 +1,5 @@
 import {useFavoritesStore} from './favorites-store';
+import {clearShareUrl} from '../services/share-url';
 import {create} from 'zustand';
 import type {DailyRouteCache,RouteStrategy,DrivingRoute} from '@travelmap/shared-types';
 import {usePlacesStore,restoreSaved,savedFromState,type Saved} from './places-store';
@@ -45,7 +46,7 @@ export function validateSnapshot(value:unknown):TripSnapshot|null{
 function restoreLibrary(){
   try{const raw=JSON.parse(localStorage.getItem(LIBRARY_KEY)||'{}');const favorites:FavoriteRoute[]=Array.isArray(raw.favorites)?raw.favorites.flatMap((f:FavoriteRoute)=>{const snapshot=validateSnapshot(f?.snapshot);return snapshot&&typeof f.id==='string'&&typeof f.favoriteName==='string'&&f.favoriteName.trim()&&typeof f.favoritedAt==='string'?[{...f,tripId:snapshot.trip.tripId,favoriteName:f.favoriteName.slice(0,80),snapshot}]:[];}).slice(0,30):[];return {favorites,backup:validateSnapshot(raw.backup),editingId:typeof raw.editingId==='string'?raw.editingId:null};}catch{return {favorites:[],backup:null,editingId:null};}
 }
-interface LibraryState {favorites:FavoriteRoute[];backup:TripSnapshot|null;viewingId:string|null;editingId:string|null;message:string;error:string;toggleFavorite():void;open(id:string):void;returnToDraft():void;editCopy():void;saveEdit(replace:boolean):void;remove(id:string):void;rename(id:string,name:string):void}
+interface LibraryState {favorites:FavoriteRoute[];backup:TripSnapshot|null;viewingId:string|null;viewingShared:boolean;editingId:string|null;message:string;error:string;toggleFavorite():void;open(id:string):void;openShared(snapshot:TripSnapshot):boolean;returnToDraft():void;editCopy():void;saveEdit(replace:boolean):void;remove(id:string):void;rename(id:string,name:string):void}
 function apply(snapshot:TripSnapshot,readOnly:boolean){
   usePlacesStore.getState().cancelSelection();
   useRouteStore.getState().hydrate(snapshot.trip.tripId,snapshot.strategy,copy(snapshot.cache));
@@ -59,15 +60,19 @@ export const useRouteLibrary=create<LibraryState>((set,get)=>{
     const favorite:FavoriteRoute={id:existing?.id??crypto.randomUUID(),tripId:snapshot.trip.tripId,favoriteName:snapshot.trip.tripName,favoritedAt:existing?.favoritedAt??new Date().toISOString(),snapshot};
     return persist({favorites:[...get().favorites.filter(f=>f.id!==favorite.id),favorite],message:existing?'已更新原收藏':'已加入收藏'});
   };
-  return {...restoreLibrary(),viewingId:null,message:'',error:'',
+  return {...restoreLibrary(),viewingId:null,viewingShared:false,message:'',error:'',
     toggleFavorite:()=>{const p=usePlacesStore.getState(),existing=get().favorites.find(f=>f.tripId===p.tripId);if(existing)get().remove(existing.id);else save();},
     remove:id=>{persist({favorites:get().favorites.filter(f=>f.id!==id),message:'已取消收藏，原旅行计划仍保留。'});},
     rename:(id,name)=>{name=name.trim();if(!name||name.length>80)return;persist({favorites:get().favorites.map(f=>f.id===id?{...f,favoriteName:name,snapshot:{...f.snapshot,trip:{...f.snapshot.trip,tripName:name,updatedAt:new Date().toISOString()}}}:f),message:'收藏路线名称已更新'});},
     open:id=>{const favorite=get().favorites.find(f=>f.id===id);if(!favorite)return;
       if(!get().backup&&!persist({backup:captureTrip()}))return;
-      set({viewingId:id,editingId:null,message:'正在查看收藏快照，原行程已保留。'});apply(favorite.snapshot,true);
+      clearShareUrl();set({viewingId:id,viewingShared:false,editingId:null,message:'正在查看收藏快照，原行程已保留。'});apply(favorite.snapshot,true);
     },
-    returnToDraft:()=>{const backup=get().backup;if(!backup)return;apply(backup,false);persist({backup:null,viewingId:null,editingId:null,message:'已返回原行程'});},
+    openShared:snapshot=>{
+      if(!get().backup&&!persist({backup:captureTrip()}))return false;
+      set({viewingId:null,viewingShared:true,editingId:null,message:'分享行程仅供查看，不会覆盖你的原行程。',error:''});apply(snapshot,true);return true;
+    },
+    returnToDraft:()=>{const backup=get().backup;if(!backup)return;clearShareUrl();apply(backup,false);persist({backup:null,viewingId:null,viewingShared:false,editingId:null,message:'已返回原行程'});},
     editCopy:()=>{const p=usePlacesStore.getState();if(!p.readOnly)return;const snapshot=captureTrip();snapshot.trip.tripId=`trip-${crypto.randomUUID()}`;snapshot.trip.tripName=`${snapshot.trip.tripName.slice(0,75)} · 副本`;snapshot.trip.createdAt=new Date().toISOString();
       const copyError=copyGuard(snapshot);if(copyError){set({error:copyError,message:''});return;}
       if(!persist({editingId:get().viewingId,viewingId:null,message:'正在编辑副本；完成后请选择更新原收藏或另存新收藏。'}))return;apply(snapshot,false);

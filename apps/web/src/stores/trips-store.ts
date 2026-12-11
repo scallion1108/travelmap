@@ -4,6 +4,7 @@ import {useFavoritesStore} from './favorites-store';
 import {useRouteStore} from './route-store';
 import {useRouteLibrary, captureTrip, validateSnapshot, registerTripCopyGuard, LIBRARY_KEY, type TripSnapshot} from './route-library-store';
 import {applyingImport, commitImport} from '../services/storage-transaction';
+import {clearShareUrl} from '../services/share-url';
 
 export const TRIPS_KEY = 'travelmap-trips-v1';
 export const MAX_PLANS = 30;
@@ -35,6 +36,7 @@ interface TripsState {
   plans: TripSnapshot[]; activeTripId: string; error: string; message: string;
   activate(id: string): boolean; createPlan(name: string): boolean; copyPlan(id: string): boolean;
   rename(id: string, name: string): boolean; remove(id: string): boolean; flush(): boolean;
+  saveSharedCopy(snapshot: TripSnapshot): boolean;
 }
 export function collectPlans(): TripSnapshot[] {
   let plans = useTripsStore.getState().plans;
@@ -69,14 +71,19 @@ export const useTripsStore = create<TripsState>((set, get) => {
       }
       commitImport(values, () => {
         set({plans, activeTripId, message, error: ''});
-        useRouteLibrary.setState({backup: nextLibrary.backup, editingId: nextLibrary.editingId, ...(open ? {viewingId: null, message: '', error: ''} : {})});
-        if (open) showPlan(selected);
+        useRouteLibrary.setState({backup: nextLibrary.backup, editingId: nextLibrary.editingId, ...(open ? {viewingId: null, viewingShared: false, message: '', error: ''} : {})});
+        if (open) {clearShareUrl();showPlan(selected);}
         else if (!p.readOnly && p.tripId === selected.trip.tripId) usePlacesStore.setState({tripName: selected.trip.tripName});
       });
       return true;
     } catch (e) { set({error: e instanceof Error ? e.message : '旅行计划未保存。', message: ''}); return false; }
   };
   return {plans: [], activeTripId: '', error: '', message: '',
+    saveSharedCopy: snapshot => {
+      const plan = clone(snapshot);
+      plan.trip = {...plan.trip, tripId: `trip-${crypto.randomUUID()}`, tripName: `${plan.trip.tripName.slice(0, 75)} · 副本`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
+      return save(upsert(collectPlans(), plan), plan.trip.tripId, '已保存为独立旅行计划，可以自由编辑。', true);
+    },
     flush: () => {
       try {
         const plans = collectPlans(), activeTripId = usePlacesStore.getState().readOnly ? get().activeTripId : usePlacesStore.getState().tripId;

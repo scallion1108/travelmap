@@ -138,6 +138,8 @@ function snapshot(value: unknown, warnings: string[]): TripSnapshot {
   return clean;
 }
 
+export {snapshot as validateTripSnapshot};
+
 export function validateBackup(value: unknown): BackupPreview {
   const raw = object(value, '备份文件'), warnings: string[] = [];
   if (raw.format !== 'TravelMapBackup') throw new Error('请选择 TravelMap 导出的备份 JSON 文件。');

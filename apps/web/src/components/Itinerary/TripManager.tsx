@@ -2,13 +2,15 @@ import {useEffect, useRef, useState} from 'react';
 import {FolderOpen, X} from 'lucide-react';
 import {useTripsStore} from '../../stores/trips-store';
 import {usePlacesStore} from '../../stores/places-store';
+import {useRouteLibrary} from '../../stores/route-library-store';
 import {formatDistance, formatDuration} from './RoutePanel';
 
 export function TripManager() {
   const trips = useTripsStore(), p = usePlacesStore(), [open, setOpen] = useState(false);
+  const viewingShared = useRouteLibrary(s=>s.viewingShared);
   return <div className="trip-manager">
     <label>当前旅行计划<select aria-label="当前旅行计划" value={p.readOnly ? '' : p.tripId} onChange={e => trips.activate(e.target.value)}>
-      {p.readOnly && <option value="" disabled>正在查看收藏路线</option>}
+      {p.readOnly && <option value="" disabled>{viewingShared?'正在查看分享行程':'正在查看收藏路线'}</option>}
       {trips.plans.map(plan => <option key={plan.trip.tripId} value={plan.trip.tripId}>{plan.trip.tripName}</option>)}
     </select></label>
     <button className="manage-trips" onClick={() => setOpen(true)}><FolderOpen size={15}/>管理旅行（{trips.plans.length}）</button>

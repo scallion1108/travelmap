@@ -16,7 +16,7 @@ try{
   await page.waitForFunction(()=>{const image=document.querySelector('img.place-photo');return image?.complete&&image.naturalWidth>0;});
   await detail.getByRole('button',{name:'加入行程',exact:true}).click();
   await page.reload();await page.getByRole('button',{name:/我的行程/}).click();
-  await page.locator('.itinerary-list').getByText('大理古城',{exact:true}).waitFor();
+  await page.locator('.itinerary-list .stop-title').filter({hasText:'大理古城'}).waitFor();
   if(errors.length)throw new Error(errors.join('\n'));
   console.log('Production smoke passed: health, same-origin API, compiled UI, local photo, trip restore.');
 }finally{await browser.close();}

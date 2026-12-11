@@ -1,0 +1,87 @@
+import {beforeEach, afterEach, it, expect, vi} from 'vitest';
+import {gzipSync} from 'node:zlib';
+import {createShareLink, readShareLink, MAX_SHARE_BYTES} from '../apps/web/src/services/trip-share';
+import {captureTrip, useRouteLibrary} from '../apps/web/src/stores/route-library-store';
+import {restoreSaved, usePlacesStore, STORAGE_KEY} from '../apps/web/src/stores/places-store';
+import {useTripsStore, initializeTrips, TRIPS_KEY} from '../apps/web/src/stores/trips-store';
+import {useRouteStore} from '../apps/web/src/stores/route-store';
+import {useFavoritesStore} from '../apps/web/src/stores/favorites-store';
+import {seedPlaces} from '../apps/web/src/services/places';
+import {routeInputKey} from '../packages/geo-utils/src/route-plan';
+import {IMPORT_JOURNAL_KEY} from '../apps/web/src/services/storage-transaction';
+
+let dispose: (() => void) | undefined;
+beforeEach(() => {
+  const data = new Map<string, string>();
+  vi.stubGlobal('localStorage', {getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v), removeItem: (k: string) => data.delete(k)});
+  useFavoritesStore.setState({places: [], error: '', message: ''});
+  useRouteLibrary.setState({favorites: [], backup: null, viewingShared: false, viewingId: null, editingId: null, error: ''});
+  useTripsStore.setState({plans: [], activeTripId: '', error: ''});
+  usePlacesStore.setState({...restoreSaved({tripId: 'original', tripName: '两日云南旅行', days: [{id: 'day-1'}, {id: 'day-2'}], stops: seedPlaces.slice(0, 2).map(p => ({placeId: p.id, role: 'visit', dayId: 'day-1'}))}), readOnly: false});
+  useRouteStore.getState().hydrate('original', 'recommended', {});
+});
+afterEach(() => {dispose?.(); dispose = undefined; vi.unstubAllGlobals();});
+const packed = (value: unknown) => '#trip=v1.' + gzipSync(JSON.stringify(value)).toString('base64url');
+
+it('shares only the current destinations, retains stable IDs and isolates the shared trip ID', async () => {
+  const privatePlace = {...seedPlaces[0], id: 'custom-private', sourceId: 'custom-private', source: 'user', name: '未加入行程的私有地点'};
+  usePlacesStore.setState({customPlaces: [privatePlace], favorites: [seedPlaces[2].id]});
+  const original = captureTrip(), before = JSON.stringify(original);
+  const result = await createShareLink(original, 'https://example.com/?private=1#old');
+  expect(result.url).toMatch(/^https:\/\/example.com\/#trip=v1\./);
+  const {snapshot} = await readShareLink(new URL(result.url).hash);
+  expect(snapshot.trip.stops).toEqual(original.trip.stops); expect(snapshot.trip.days).toEqual(original.trip.days);
+  expect(snapshot.trip.favorites).toEqual([]); expect(snapshot.trip.customPlaces).toEqual([]);
+  expect(snapshot.trip.snapshotPlaces.map(p => p.id)).toEqual(seedPlaces.slice(0, 2).map(p => p.id));
+  expect(snapshot.trip.tripId).toMatch(/^shared-/); expect(snapshot.trip.routeViewMode).toBe('overview');
+  expect(JSON.stringify(original)).toBe(before);
+});
+
+function withRoad() {
+  const snapshot = captureTrip(), points = seedPlaces.slice(0, 2).map(p => ({id: p.id, name: p.name, coordinate: p.coordinate}));
+  snapshot.cache['day-1'] = {inputKey: routeInputKey(points, 'recommended'), route: {id: 'road', dayId: 'day-1', strategy: 'recommended', coordinateSystem: 'WGS84', provider: 'amap', complete: true, updatedAt: '2026-12-11', totalDistanceMeters: 1234, totalDurationSeconds: 456,
+    segments: [{id: 'segment', originId: points[0].id, destinationId: points[1].id, originName: points[0].name, destinationName: points[1].name, status: 'ready', distanceMeters: 1234, durationSeconds: 456, geometry: [[100, 27], [100.01, 27.02], [100.04, 27.07]], roads: ['测试道路'], warnings: [], updatedAt: '2026-12-11'}]}};
+  return snapshot;
+}
+it('preserves real geometry and recomputes statistics instead of trusting shared totals', async () => {
+  const original = withRoad(); original.statistics.distance = 99999999;
+  const link = await createShareLink(original, 'https://example.com');
+  expect(link.recalculatesRoutes).toBe(false);
+  const {snapshot} = await readShareLink(new URL(link.url).hash);
+  expect(snapshot.cache['day-1'].route.segments[0].geometry).toEqual(original.cache['day-1'].route.segments[0].geometry);
+  expect(snapshot.statistics).toMatchObject({distance: 1234, duration: 456});
+});
+it('falls back to all routing parameters when geometry exceeds the link budget', async () => {
+  const original = withRoad();
+  original.cache['day-1'].route.segments[0].geometry = Array.from({length: 65000}, (_, i) => [100 + Math.sin(i) * .1, 27 + Math.cos(i) * .1]);
+  const link = await createShareLink(original, 'https://example.com');
+  expect(link.recalculatesRoutes).toBe(true); expect(link.url.length).toBeLessThan(48000);
+  const {snapshot, warnings} = await readShareLink(new URL(link.url).hash);
+  expect(snapshot.cache).toEqual({}); expect(snapshot.trip.stops).toEqual(original.trip.stops); expect(warnings.length).toBeGreaterThan(0);
+});
+it('rejects malformed, truncated, oversized, wrong-version and invalid-coordinate shares', async () => {
+  for (const hash of ['#trip=v2.abc', '#trip=v1.not-gzip', '#trip=v1.' + 'a'.repeat(48001), packed({format: 'Wrong', version: 1}), '#trip=v1.' + gzipSync('x'.repeat(MAX_SHARE_BYTES + 1)).toString('base64url')]) await expect(readShareLink(hash)).rejects.toThrow();
+  const snapshot = captureTrip(); snapshot.trip.snapshotPlaces[0].coordinate.longitude = 900;
+  await expect(readShareLink(packed({format: 'TravelMapShare', version: 1, snapshot}))).rejects.toThrow('坐标');
+  usePlacesStore.setState({stops: []}); await expect(createShareLink(captureTrip(), 'https://example.com')).rejects.toThrow('目的地');
+});
+it('never overwrites the recipient draft while viewing and saves an independent editable plan', async () => {
+  dispose = initializeTrips(); const original = localStorage.getItem(STORAGE_KEY);
+  const shared = (await readShareLink(new URL((await createShareLink(captureTrip(), 'https://example.com')).url).hash)).snapshot;
+  shared.trip.tripName = '朋友的行程';
+  expect(useRouteLibrary.getState().openShared(shared)).toBe(true);
+  usePlacesStore.getState().selectDay('day-2'); usePlacesStore.getState().renameTrip('should not change');
+  expect(localStorage.getItem(STORAGE_KEY)).toBe(original); expect(useTripsStore.getState().plans).toHaveLength(1);
+  expect(useTripsStore.getState().saveSharedCopy(captureTrip())).toBe(true);
+  expect(usePlacesStore.getState().readOnly).toBe(false); expect(usePlacesStore.getState().tripId).not.toBe(shared.trip.tripId);
+  expect(useTripsStore.getState().plans).toHaveLength(2); expect(JSON.parse(localStorage.getItem(TRIPS_KEY)!).plans).toHaveLength(2);
+  usePlacesStore.getState().renameTrip('我的修改'); expect(shared.trip.tripName).toBe('朋友的行程');
+  useTripsStore.getState().activate('original'); expect(usePlacesStore.getState().tripName).toBe('两日云南旅行');
+});
+it('keeps the shared view and recipient data intact when saving a copy fails', () => {
+  dispose = initializeTrips(); const snapshot = captureTrip(); snapshot.trip.tripId = 'shared-other';
+  useRouteLibrary.getState().openShared(snapshot); const before = localStorage.getItem(TRIPS_KEY), write = localStorage.setItem;
+  vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {if (key === IMPORT_JOURNAL_KEY) throw new Error('quota'); write(key, value);});
+  expect(useTripsStore.getState().saveSharedCopy(snapshot)).toBe(false);
+  expect(localStorage.getItem(TRIPS_KEY)).toBe(before); expect(usePlacesStore.getState().readOnly).toBe(true); expect(useRouteLibrary.getState().viewingShared).toBe(true);
+});

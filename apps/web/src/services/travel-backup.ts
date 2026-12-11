@@ -5,6 +5,7 @@ import {useRouteStore} from '../stores/route-store';
 import {commitImport, storageKeys} from './storage-transaction';
 import {useTripsStore, collectPlans, encodePlans, TRIPS_KEY, showPlan} from '../stores/trips-store';
 import {validateBackup, type TravelBackup, MAX_BACKUP_BYTES} from './backup-format';
+import {clearShareUrl} from './share-url';
 
 const STRATEGY_KEY = 'travelmap-route-strategy';
 export const storageFingerprint = () => JSON.stringify(storageKeys.map(key => localStorage.getItem(key)));
@@ -74,9 +75,10 @@ export function importBackup(raw: TravelBackup, options: ImportOptions, expected
   commitImport(values, () => {
     useFavoritesStore.setState({places: places.records, message: '备份收藏已导入', error: ''});
     useRouteLibrary.setState({favorites: routes.records, backup: nextLibrary.backup, editingId: nextLibrary.editingId,
-      viewingId: options.restoreWorkspace ? null : library.viewingId, message: '备份已恢复，现有其他收藏仍保留。', error: ''});
+      viewingId: options.restoreWorkspace ? null : library.viewingId, viewingShared: options.restoreWorkspace ? false : library.viewingShared, message: '备份已恢复，现有其他收藏仍保留。', error: ''});
     useTripsStore.setState({plans: planRecords, activeTripId, error: '', message: '旅行计划已恢复'});
     if (options.restoreWorkspace) {
+      clearShareUrl();
       showPlan(draft);
     }
   });
