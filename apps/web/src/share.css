@@ -1,3 +1,19 @@
 .trip-header>.share-trip-button{display:inline-flex;align-items:center;gap:6px;margin:10px 0;padding:8px 12px;border:1px solid #d6e3d8;border-radius:8px;color:#216a58;background:#f4f8f4}
 .share-trip-button:disabled{opacity:.45;cursor:default}.share-dialog h2{display:flex;align-items:center;gap:8px}.share-dialog h3{overflow-wrap:anywhere}.share-dialog .share-note{font-size:12px;line-height:1.8;color:#6b786c}.share-dialog .backup-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px}.share-link-label{display:flex;flex-direction:column;gap:8px;font-size:13px}.share-link-label textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid #cddad0;border-radius:8px;padding:10px;font:12px/1.5 monospace;word-break:break-all;color:#315447;background:#f5f8f5}.share-entry{max-width:560px;margin:15vh auto;padding:24px;color:#315447;line-height:1.8}.share-entry h1{color:#216a58}.share-entry button{padding:10px 16px;border-radius:8px;background:#216a58;color:white}.share-entry [role=alert]{color:#a54835}
 @media(max-width:760px){.share-dialog{max-width:calc(100vw - 32px)}.share-dialog header h2{font-size:20px}.share-dialog p{font-size:13px}}
+
+.share-dialog{width:min(460px,calc(100vw - 32px));padding:24px;border-radius:18px}
+.share-dialog header{margin-bottom:22px}.share-dialog header h2{font-size:20px;font-weight:650;letter-spacing:.02em;gap:10px}
+.share-dialog header button{width:40px;min-height:40px;padding:8px;margin:-6px -8px -6px 0;color:#7c8b81}
+.share-dialog .share-trip-summary{padding:15px 18px;border-radius:12px;background:#f4f7f4}
+.share-dialog .share-trip-summary h3{margin:0;font-size:16px;font-weight:600;line-height:1.5;color:#304e3e}
+.share-dialog .share-trip-summary p{margin:6px 0 0;font-size:12px;color:#7c8b81;line-height:1.5}
+.share-trip-summary p span{margin:0 8px}
+.share-dialog .share-intro{margin:20px 0 16px;font-size:14px;line-height:1.85;color:#496153}
+.share-dialog .share-privacy{border-left:2px solid #d9e5dc;padding-left:12px;margin-bottom:22px}
+.share-dialog .share-privacy p{margin:3px 0;font-size:12px;line-height:1.75;color:#7a877e}
+.share-dialog .backup-primary{width:100%;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:550}
+.share-dialog .backup-primary:hover{background:#205d48}
+.share-dialog .share-route-note{font-size:12px;margin:10px 0 4px}.share-dialog .share-note{margin:4px 0 16px;font-size:12px}
+.share-dialog .backup-message,.share-dialog .backup-error{margin:12px 0 0}
+@media(max-width:480px){.share-dialog{padding:20px}.share-dialog header{margin-bottom:18px}.share-dialog .share-trip-summary{padding:14px}.share-dialog .share-privacy p{font-size:11px}}

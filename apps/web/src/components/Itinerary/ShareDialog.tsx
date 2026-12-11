@@ -20,13 +20,13 @@ export function ShareDialog({onClose}: {onClose: () => void}) {
   }
   return <dialog ref={dialog} className="backup-dialog share-dialog" aria-labelledby="share-title" onCancel={onClose}>
     <header><h2 id="share-title"><Link size={20}/>分享行程</h2><button autoFocus aria-label="关闭分享行程" onClick={onClose}><X size={20}/></button></header>
-    <h3>{snapshot.trip.tripName}</h3><p>{snapshot.trip.days.length} 天 · {snapshot.trip.stops.length} 次目的地安排</p>
-    <p>朋友打开链接即可查看完整行程和每日路线，也可保存为自己的副本。你的原计划不会被修改。</p>
-    <p className="share-note">链接包含这份行程的日期、目的地、住宿和地点备注，任何持有链接的人都能查看。它是当前行程的快照，后续修改不会更新已发送的链接，也无法撤回。</p>
+    <div className="share-trip-summary"><h3>{snapshot.trip.tripName}</h3><p>{snapshot.trip.days.length} 天<span>·</span>{snapshot.trip.stops.length} 站</p></div>
+    <p className="share-intro">查看每日路线，保存自己的副本。<br/>你的原计划不受影响。</p>
+    <div className="share-privacy"><p>持有链接即可查看日期、地点、住宿及备注。</p><p>内容固定，不随修改更新，也无法撤回。</p></div>
     {!url ? <button className="backup-primary" disabled={busy || !snapshot.trip.stops.length} onClick={generate}>{busy ? '正在生成…' : '生成分享链接'}</button> : <>
       <label className="share-link-label">行程分享链接<textarea ref={field} aria-label="行程分享链接" value={url} readOnly rows={3} onFocus={e => e.currentTarget.select()}/></label>
-      <p>{recalculates ? '链接保留了全部目的地和规划参数，部分道路将在打开后重新计算。' : '链接已包含当前保存的道路路线。'}</p>
-      <p className="share-note">请发送完整链接。若聊天软件截断长链接，可直接粘贴到浏览器地址栏打开。</p>
+      <p className="share-route-note">{recalculates ? '已保留全部地点，部分道路将在打开后重新计算。' : '已包含当前道路路线。'}</p>
+      <p className="share-note">请复制完整链接，粘贴到浏览器即可打开。</p>
       <button className="backup-primary" onClick={copy}><Copy size={16}/>复制链接</button>
     </>}
     {error && <p className="backup-error" role="alert">{error}</p>}
