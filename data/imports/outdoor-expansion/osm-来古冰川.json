@@ -1,0 +1,26 @@
+[
+  {
+    "place_id": 241428471,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 828498226,
+    "lat": "29.3315671",
+    "lon": "96.7061209",
+    "category": "natural",
+    "type": "glacier",
+    "place_rank": 22,
+    "importance": 0.10672697566186005,
+    "addresstype": "glacier",
+    "name": "雅隆冰川",
+    "display_name": "雅隆冰川, 昌都市, 波密县, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": {
+      "wikidata": "Q135089880"
+    },
+    "boundingbox": [
+      "29.2565440",
+      "29.4066846",
+      "96.4939928",
+      "96.8145006"
+    ]
+  }
+]

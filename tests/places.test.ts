@@ -9,9 +9,9 @@ beforeEach(()=>{useFavoritesStore.setState({places:[],error:'',message:''});
 });
 describe('verified places and local discovery',()=>{
   it('keeps source revision and valid real coordinates for every seed',()=>{
-    expect(seedPlaces).toHaveLength(38);expect(new Set(seedPlaces.map(p=>p.id)).size).toBe(seedPlaces.length);
+    expect(seedPlaces).toHaveLength(62);expect(new Set(seedPlaces.map(p=>p.id)).size).toBe(seedPlaces.length);
     expect(new Set(seedPlaces.map(p=>p.sourceId)).size).toBe(seedPlaces.length);
-    for(const p of seedPlaces){expect(p.sourceId).toMatch(/^Q\d+$/);expect(p.sourceRevision).toBeGreaterThan(0);expect(p.coordinate.coordinateSystem).toBe('WGS84');expect(p.coordinate.longitude).toBeGreaterThan(85);expect(p.coordinate.longitude).toBeLessThan(110);expect(p.coordinate.latitude).toBeGreaterThan(20);expect(p.coordinate.latitude).toBeLessThan(35);}
+    for(const p of seedPlaces){expect(p.sourceId).toMatch(/^Q\d+$|^(node|way|relation)\/\d+$/);if(p.source==='Wikidata')expect(p.sourceRevision).toBeGreaterThan(0);expect(p.coordinate.coordinateSystem).toBe('WGS84');expect(p.coordinate.longitude).toBeGreaterThan(85);expect(p.coordinate.longitude).toBeLessThan(110);expect(p.coordinate.latitude).toBeGreaterThan(20);expect(p.coordinate.latitude).toBeLessThan(35);}
   });
   it('fills old saved photos without mutating names, coordinates or custom records',()=>{
     const seed=seedPlaces.find(p=>p.id==='huanglong')!;

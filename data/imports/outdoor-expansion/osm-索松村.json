@@ -1,0 +1,26 @@
+[
+  {
+    "place_id": 242577279,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3110820788,
+    "lat": "29.5765517",
+    "lon": "94.8916993",
+    "category": "place",
+    "type": "village",
+    "place_rank": 19,
+    "importance": 0.14670416800183103,
+    "addresstype": "village",
+    "name": "索松村",
+    "display_name": "索松村, 米林市, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": {
+      "wikidata": "Q14306940"
+    },
+    "boundingbox": [
+      "29.5565517",
+      "29.5965517",
+      "94.8716993",
+      "94.9116993"
+    ]
+  }
+]

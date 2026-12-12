@@ -1,15 +1,16 @@
 import {test,expect} from './fixtures';
 import places from '../../data/poi/places.json';
+import images from '../../data/poi/images.json';
 test('expanded catalog loads every photo and supports regional search, favorites and scenic numbering',async({page})=>{
   await page.goto('/');
   await expect(page.getByRole('status')).toContainText('地图已就绪',{timeout:30000});
-  await expect(page.locator('.poi-row')).toHaveCount(38);
+  await expect(page.locator('.poi-row')).toHaveCount(62);
   // Decode the shipped assets in-browser, catching corrupt files and static-asset paths.
   const failures=await page.evaluate(async ids=>{
     const results=await Promise.all(ids.map(id=>new Promise<string|null>(resolve=>{
       const img=new Image();img.onload=()=>resolve(img.naturalWidth>0?null:id);img.onerror=()=>resolve(id);img.src=`/images/${id}.jpg`;
     })));return results.filter(Boolean);
-  },places.map(p=>p.id));
+  },Object.keys(images));
   expect(failures).toEqual([]);
   const search=page.getByRole('textbox',{name:'搜索区域或景点'}),detail=page.getByRole('region',{name:'景点详情'});
   for(const name of ['大理古城','黄龙风景区','大昭寺']){

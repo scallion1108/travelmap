@@ -1,0 +1,92 @@
+[
+  {
+    "place_id": 240676294,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 6678218896,
+    "lat": "27.6592183",
+    "lon": "100.8068579",
+    "category": "tourism",
+    "type": "viewpoint",
+    "place_rank": 30,
+    "importance": 6.17769130998248e-05,
+    "addresstype": "tourism",
+    "name": "观景台",
+    "display_name": "观景台, 宁泸公路, 宁蒗彝族自治县, 丽江市, 云南省, 中国",
+    "extratags": {
+      "viewpoint": "platform"
+    },
+    "boundingbox": [
+      "27.6591683",
+      "27.6592683",
+      "100.8068079",
+      "100.8069079"
+    ]
+  },
+  {
+    "place_id": 241513404,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 8795758950,
+    "lat": "29.6105858",
+    "lon": "94.6519455",
+    "category": "tourism",
+    "type": "viewpoint",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "tourism",
+    "name": "南迦巴瓦观景台",
+    "display_name": "南迦巴瓦观景台, 沪聂线, 罗布村, 鲁朗镇, 巴宜区, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "29.6105358",
+      "29.6106358",
+      "94.6518955",
+      "94.6519955"
+    ]
+  },
+  {
+    "place_id": 241749336,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3316895175,
+    "lat": "29.6759141",
+    "lon": "94.7253909",
+    "category": "tourism",
+    "type": "viewpoint",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "tourism",
+    "name": "鲁朗田园观景台",
+    "display_name": "鲁朗田园观景台, 沪聂线, 罗布村, 鲁朗镇, 巴宜区, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "29.6758641",
+      "29.6759641",
+      "94.7253409",
+      "94.7254409"
+    ]
+  },
+  {
+    "place_id": 241791706,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3017481143,
+    "lat": "29.6156616",
+    "lon": "94.6976296",
+    "category": "tourism",
+    "type": "viewpoint",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "tourism",
+    "name": "鲁朗林海观景台",
+    "display_name": "鲁朗林海观景台, 沪聂线, 罗布村, 鲁朗镇, 巴宜区, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "29.6156116",
+      "29.6157116",
+      "94.6975796",
+      "94.6976796"
+    ]
+  }
+]

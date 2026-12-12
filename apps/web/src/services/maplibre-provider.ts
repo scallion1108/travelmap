@@ -1,3 +1,4 @@
+import {baseMapStyle} from './base-map-style';
 import { DailyRouteLayers } from './daily-route-layers';
 import { Map, Marker, NavigationControl, ScaleControl, AttributionControl, type StyleSpecification, type GeoJSONSource } from 'maplibre-gl';
 import type { MapProvider } from '@travelmap/map-core';
@@ -27,14 +28,7 @@ export class MapLibreMapProvider implements MapProvider {
   }) {}
   initializeMap(container: HTMLElement) {
     const camera = regionCamera('southwest');
-    const customAttribution = import.meta.env.VITE_MAP_ATTRIBUTION as string | undefined;
-    // Attribution environment value is plain text, never arbitrary HTML.
-    const escaped = customAttribution?.replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]!));
-    const style: StyleSpecification = {
-      version: 8, sources: { basemap: { type: 'raster', tiles: [import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19,
-        attribution: `${escaped && escaped !== '© OpenStreetMap contributors' ? escaped + ' · ' : ''}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>` } },
-      layers: [{id:'background', type:'background', paint:{'background-color':'#eaf0e9'}}, {id:'basemap', type:'raster', source:'basemap', paint:{'raster-saturation':-0.65, 'raster-contrast':-0.08}}],
-    };
+    const style = baseMapStyle();
     const map = new Map({container, style, center:[camera.center.longitude,camera.center.latitude], zoom:camera.zoom, minZoom:2, maxZoom:18, attributionControl:false, renderWorldCopies:false, fadeDuration:150});
     this.map = map;
     map.addControl(new NavigationControl({visualizePitch:true}), 'bottom-right');

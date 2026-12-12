@@ -1,0 +1,48 @@
+[
+  {
+    "place_id": 241894810,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 1479523252,
+    "lat": "28.3492553",
+    "lon": "99.4424661",
+    "category": "tourism",
+    "type": "attraction",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "tourism",
+    "name": "巴拉格宗",
+    "display_name": "巴拉格宗, 尼西乡, 香格里拉市, 迪庆藏族自治州, 云南省, 中国",
+    "extratags": {
+      "area": "yes"
+    },
+    "boundingbox": [
+      "28.2883631",
+      "28.4060213",
+      "99.3983856",
+      "99.4814052"
+    ]
+  },
+  {
+    "place_id": 238858843,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 2949524785,
+    "lat": "28.3433766",
+    "lon": "99.4611168",
+    "category": "tourism",
+    "type": "attraction",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "tourism",
+    "name": "巴拉格宗",
+    "display_name": "巴拉格宗, 香格里拉大峡谷栈道, 巴拉村, 尼西乡, 香格里拉市, 迪庆藏族自治州, 云南省, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "28.3433266",
+      "28.3434266",
+      "99.4610668",
+      "99.4611668"
+    ]
+  }
+]

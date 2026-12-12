@@ -1,0 +1,34 @@
+[
+  {
+    "place_id": 241868779,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 298164816,
+    "lat": "29.6108909",
+    "lon": "94.6516840",
+    "category": "mountain_pass",
+    "type": "yes",
+    "place_rank": 20,
+    "importance": 0.13337833447775996,
+    "addresstype": "mountain_pass",
+    "name": "色季拉",
+    "display_name": "色季拉, 鲁朗镇, 巴宜区, 林芝市, 西藏自治区, 860000, 中国",
+    "address": {
+      "mountain_pass": "色季拉",
+      "town": "鲁朗镇",
+      "district": "巴宜区",
+      "region": "林芝市",
+      "state": "西藏自治区",
+      "ISO3166-2-lvl4": "CN-XZ",
+      "postcode": "860000",
+      "country": "中国",
+      "country_code": "cn"
+    },
+    "boundingbox": [
+      "29.6108409",
+      "29.6109409",
+      "94.6516340",
+      "94.6517340"
+    ]
+  }
+]

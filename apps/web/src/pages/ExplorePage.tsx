@@ -1,4 +1,5 @@
 import {useTripsStore} from '../stores/trips-store';
+import { SectionNav } from '../components/SectionNav';
 import {BackupDialog} from '../components/Itinerary/BackupDialog';
 import { tripPlaces } from '../services/trip-catalog';
 import { useEffect, useRef, useState } from 'react';
@@ -41,9 +42,18 @@ export function ExplorePage() {
   }
   return <div ref={root} className={`app ${s.panelOpen ? '' : 'panel-collapsed'}`}>
     <header className="topbar">
-      <a className="brand" href="/" aria-label="TravelMap 首页"><span className="brand-mark"><Mountain size={23}/></span>Travel<span>Map</span><small>去往心之所向</small></a>
-      <div className="mode-wrap"><button className="mode-button" aria-expanded={modeOpen} onClick={() => setModeOpen(!modeOpen)}><CarFront size={16}/> 中国 · 自驾探索 <ChevronDown size={14}/></button>{modeOpen && <div className="popover mode-menu"><strong><CarFront size={17}/>中国自驾 <Check size={16}/></strong><span><TrainFront size={17}/>日本公共交通 <small>开发中</small></span></div>}</div>
-      <div className="header-right"><span className="phase-label">景点探索 · 本机保存</span><button className="icon-button" aria-label="备份与恢复" title="备份与恢复" onClick={() => setBackupOpen(true)}><Download size={19}/></button><button className="icon-button" aria-label="使用帮助" onClick={() => setHelpOpen(!helpOpen)}><Info size={19}/></button></div>
+      <SectionNav/>
+      <div className="header-right">
+        <div className="mode-wrap">
+          <button className="mode-button" aria-label="中国 · 自驾探索" aria-expanded={modeOpen} onClick={() => setModeOpen(!modeOpen)}>
+            <CarFront size={16}/><span>中国 · 自驾探索</span><ChevronDown size={14}/>
+          </button>
+          {modeOpen && <div className="popover mode-menu"><strong><CarFront size={17}/>中国自驾 <Check size={16}/></strong><span><TrainFront size={17}/>日本公共交通 <small>开发中</small></span></div>}
+        </div>
+        <span className="phase-label">景点探索 · 本机保存</span>
+        <button className="icon-button" aria-label="备份与恢复" title="备份与恢复" onClick={() => setBackupOpen(true)}><Download size={19}/></button>
+        <button className="icon-button" aria-label="使用帮助" onClick={() => setHelpOpen(!helpOpen)}><Info size={19}/></button>
+      </div>
     </header>
     <div className="workspace">
       <aside className="sidebar" aria-label="旅行面板" hidden={!s.panelOpen}>

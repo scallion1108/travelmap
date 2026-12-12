@@ -1,0 +1,26 @@
+[
+  {
+    "place_id": 241873470,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 991876694,
+    "lat": "31.3063724",
+    "lon": "102.9367821",
+    "category": "leisure",
+    "type": "nature_reserve",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "leisure",
+    "name": "毕棚沟",
+    "display_name": "毕棚沟, 朴头镇, 理县, 阿坝藏族羌族自治州, 四川省, 623100, 中国",
+    "extratags": {
+      "tourism": "attraction"
+    },
+    "boundingbox": [
+      "31.1990101",
+      "31.4139877",
+      "102.8363268",
+      "103.0044691"
+    ]
+  }
+]

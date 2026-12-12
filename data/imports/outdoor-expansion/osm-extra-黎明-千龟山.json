@@ -1,0 +1,24 @@
+[
+  {
+    "place_id": 420961339,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 242005229,
+    "lat": "27.0376359",
+    "lon": "99.6766548",
+    "category": "highway",
+    "type": "steps",
+    "place_rank": 27,
+    "importance": 0.04006177691309986,
+    "addresstype": "road",
+    "name": "千龟山步行栈道",
+    "display_name": "千龟山步行栈道, 黎明, 玉龙纳西族自治县, 丽江市, 云南省, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "27.0333484",
+      "27.0398207",
+      "99.6703935",
+      "99.6845788"
+    ]
+  }
+]

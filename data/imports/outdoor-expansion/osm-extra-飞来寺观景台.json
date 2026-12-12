@@ -1,0 +1,24 @@
+[
+  {
+    "place_id": 241438412,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3154070663,
+    "lat": "28.4411978",
+    "lon": "98.8761837",
+    "category": "tourism",
+    "type": "viewpoint",
+    "place_rank": 30,
+    "importance": 5.489051651784569e-05,
+    "addresstype": "tourism",
+    "name": "飞来寺观景台",
+    "display_name": "飞来寺观景台, 西澜线, 飞来寺, 升平镇, 德钦县, 迪庆藏族自治州, 云南省, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "28.4411478",
+      "28.4412478",
+      "98.8761337",
+      "98.8762337"
+    ]
+  }
+]

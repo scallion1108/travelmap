@@ -1,0 +1,30 @@
+[
+  {
+    "place_id": 242449343,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "relation",
+    "osm_id": 9171043,
+    "lat": "30.4949143",
+    "lon": "99.5494097",
+    "category": "water",
+    "type": "lake",
+    "place_rank": 20,
+    "importance": 0.13336449759670402,
+    "addresstype": "lake",
+    "name": "措普",
+    "display_name": "措普, 茶洛乡, 巴塘县, 甘孜藏族自治州, 四川省, 627600, 中国",
+    "extratags": {
+      "ele": "4126",
+      "code": "F51A521",
+      "natural": "water",
+      "wikidata": "Q11089753",
+      "wikipedia": "zh:普措"
+    },
+    "boundingbox": [
+      "30.4883547",
+      "30.5008422",
+      "99.5423794",
+      "99.5565415"
+    ]
+  }
+]

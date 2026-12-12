@@ -1,0 +1,3 @@
+import {useEffect,useState} from 'react';
+import {fileBlob} from './database';
+export function PhotoImage({id,alt,original=false}:{id:string;alt:string;original?:boolean}){const [url,setUrl]=useState(''),[error,setError]=useState(false);useEffect(()=>{let active=true,u='';setUrl('');setError(false);fileBlob(id,!original).then(blob=>{if(active){if(blob){u=URL.createObjectURL(blob);setUrl(u);}else setError(true);}}).catch(()=>{if(active)setError(true);});return()=>{active=false;if(u)URL.revokeObjectURL(u);};},[id,original]);return url&&!error?<img src={url} alt={alt} onError={()=>setError(true)} loading={original?'eager':'lazy'} decoding="async"/>:<span className="memory-image-placeholder">{error?'照片缺失，请从备份恢复':'照片载入中'}</span>;}

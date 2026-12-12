@@ -23,6 +23,7 @@ export function PlaceDetail({place}:{place:Place}) {
       <button className="nearby-button" onClick={()=>{s.showNearby(place.coordinate);useMapStore.setState({panelOpen:true});}}><Navigation size={14}/>查看附近已收录地点</button>
       <CustomPlaceActions place={place}/>
       {(place.source==='amap'||place.addressProvider==='amap')&&<p className="online-source">{place.source==='amap'?'地点资料 © 高德地图 · 地图坐标为近似转换值':'地址 © 高德地图 · 位置保持用户选点坐标'}</p>}
+      {place.source==='OpenStreetMap'&&<p className="online-source">© OpenStreetMap 贡献者 · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">ODbL</a></p>}
       <div className="source-note">{place.coordinateRole==='representative'?'地点代表坐标，非已核验的驾车入口。':'用户地图选点，未核验道路可达性。'}<br/>{place.coordinate.longitude.toFixed(5)}, {place.coordinate.latitude.toFixed(5)} · WGS84<br/>{place.sourceUrl?<a href={place.sourceUrl} target="_blank" rel="noreferrer">来源：{place.source} ↗</a>:place.source==='amap'?'来源：高德地图':'来源：用户选点'} · 更新 {place.updatedAt.slice(0,10)}</div>
     </div>
   </section>;

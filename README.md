@@ -1,5 +1,10 @@
 # TravelMap
 
+> 0.2 景点更新：目录现为 62 个地点，57 张实景照片；新增 24 个户外地点，其中 5 个仍待补授权配图。坐标核验范围、来源及待补项见 [户外景点核验记录](data/poi/OUTDOOR-REVIEW.md)。以下旧数量为历史记录。
+
+
+当前发布版本为 **0.2**（工程版本 `0.2.0`）。版本基线和发布约定见 [版本记录](docs/versions.md)。
+
 以地图为中心的川滇藏旅行工具。按 `提示词.txt` 分阶段开发；当前提供 **地图基础、景点探索、高德在线地点搜索与地址反查，多日路线总览、每日高亮及完整路线收藏**。
 
 ## 启动
@@ -168,3 +173,7 @@ Phase 4 验收：34 项单元测试、20 项常规 Edge 测试、单独启用的
 - [开发说明与验收记录](docs/development.md)
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL。OSM 公共瓦片按[使用政策](https://operations.osmfoundation.org/policies/tiles/)仅加载当前视野，不提供离线包或 SLA；生产底图应按实际负载与授权另行部署。依赖版本以 package-lock.json 为准。
+
+## 旅行记忆
+
+顶部新增「旅行记忆」入口：照片 GPS 自动落点、手动/批量定位、照片墙、旅行相册及相册连线高亮，支持完整 ZIP 备份恢复。照片仅存当前浏览器，不上传；清理网站数据前请备份。连线表示照片顺序，不代表实际行驶路线。操作、容量与存储说明见 [旅行记忆说明](docs/memories.md)。

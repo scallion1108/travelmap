@@ -1,0 +1,24 @@
+[
+  {
+    "place_id": 238925477,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 13019156374,
+    "lat": "29.5151636",
+    "lon": "94.8817208",
+    "category": "information",
+    "type": "office",
+    "place_rank": 30,
+    "importance": 3.750133516437045e-05,
+    "addresstype": "information",
+    "name": "雅鲁藏布大峡谷游客中心",
+    "display_name": "雅鲁藏布大峡谷游客中心, Pài mòxiàn, 派镇, 米林市, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "29.5151136",
+      "29.5152136",
+      "94.8816708",
+      "94.8817708"
+    ]
+  }
+]

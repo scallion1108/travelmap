@@ -1,0 +1,24 @@
+[
+  {
+    "place_id": 219333784,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 1092139491,
+    "lat": "33.9228329",
+    "lon": "102.8244479",
+    "category": "tourism",
+    "type": "attraction",
+    "place_rank": 30,
+    "importance": 9.99999999995449e-06,
+    "addresstype": "tourism",
+    "name": "若尔盖花湖",
+    "display_name": "若尔盖花湖, 景交车道, 若尔盖县, 阿坝藏族羌族自治州, 四川省, 624500, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "33.9137160",
+      "33.9295096",
+      "102.8190355",
+      "102.8310013"
+    ]
+  }
+]

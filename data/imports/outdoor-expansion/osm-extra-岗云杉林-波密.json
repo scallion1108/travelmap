@@ -1,0 +1,24 @@
+[
+  {
+    "place_id": 240660928,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3632469958,
+    "lat": "29.8777621",
+    "lon": "95.5722447",
+    "category": "building",
+    "type": "house",
+    "place_rank": 30,
+    "importance": 4.5001144426596745e-05,
+    "addresstype": "building",
+    "name": "岗云杉林售票处",
+    "display_name": "岗云杉林售票处, G318, 嘎朗村/ཀ་གནམ, 古乡, 波密县, 林芝市, 西藏自治区, 860000, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "29.8777121",
+      "29.8778121",
+      "95.5721947",
+      "95.5722947"
+    ]
+  }
+]

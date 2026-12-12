@@ -5,13 +5,13 @@ async function ready(page:Page){await page.goto('/');await expect(page.getByRole
 async function find(page:Page,name:string){await page.getByRole('textbox',{name:'搜索区域或景点'}).fill(name);await page.getByRole('textbox',{name:'搜索区域或景点'}).press('Enter');await expect(detail(page).getByRole('heading',{name,exact:true})).toBeVisible();await page.waitForTimeout(800);}
 async function closeDetail(page:Page){await page.getByRole('button',{name:'关闭景点详情'}).click();await expect(detail(page)).toHaveCount(0);await page.waitForTimeout(120);}
 test('bubble center, icon, text edge and transparent halo share deterministic click/hover behavior',async({page})=>{
-  await ready(page);await find(page,'梅里雪山');await closeDetail(page);
+  await ready(page);await find(page,'四姑娘山');await closeDetail(page);
   const map=page.getByTestId('map-canvas'),box=(await map.boundingBox())!,cx=box.width/2-120,cy=box.height/2;
   for(const [dx,dy] of [[0,0],[-33,0],[48,0],[57,0],[0,24]]){
     await page.mouse.move(box.x+cx+dx,box.y+cy+dy);
     await expect(page.locator('canvas.maplibregl-canvas')).toHaveCSS('cursor','pointer');
     await map.click({position:{x:cx+dx,y:cy+dy}});
-    await expect(detail(page).getByRole('heading',{name:'梅里雪山',exact:true})).toBeVisible();await expect(temporary(page)).toHaveCount(0);
+    await expect(detail(page).getByRole('heading',{name:'四姑娘山',exact:true})).toBeVisible();await expect(temporary(page)).toHaveCount(0);
     // The same selected bubble toggles details off and must not create a temporary point.
     await map.click({position:{x:cx,y:cy}});await expect(detail(page)).toHaveCount(0);await expect(temporary(page)).toHaveCount(0);await page.waitForTimeout(120);
   }
@@ -19,7 +19,7 @@ test('bubble center, icon, text edge and transparent halo share deterministic cl
   await page.mouse.move(box.x+cx,box.y+cy+24);await page.mouse.down();await page.mouse.move(box.x+cx+90,box.y+cy+100,{steps:12});await page.mouse.up();
   await expect(detail(page)).toHaveCount(0);await expect(temporary(page)).toHaveCount(0);
   // Return to the same point, then test CSS-pixel hit size at another zoom.
-  await find(page,'梅里雪山');await closeDetail(page);
+  await find(page,'四姑娘山');await closeDetail(page);
   await page.mouse.move(box.x+cx,box.y+cy);await page.mouse.wheel(0,-450);await page.waitForTimeout(900);
   await map.click({position:{x:cx+57,y:cy}});await expect(detail(page)).toBeVisible();await expect(temporary(page)).toHaveCount(0);
   await page.getByRole('button',{name:'收藏景点'}).click();await expect(temporary(page)).toHaveCount(0);
@@ -54,7 +54,7 @@ test('temporary crosshair is geographic, movable, cancellable and never persiste
   await expect(page.getByLabel('地点编号 C2')).toBeVisible();await expect(page.locator('.itinerary-list li').last()).toContainText('途经');await expect(temporary(page)).toHaveCount(0);
 });
 test('S/C codes remain independent across reorder, deletion and reload',async({page})=>{
-  await ready(page);await find(page,'梅里雪山');await page.getByRole('button',{name:'加入行程',exact:true}).click();await closeDetail(page);
+  await ready(page);await find(page,'四姑娘山');await page.getByRole('button',{name:'加入行程',exact:true}).click();await closeDetail(page);
   const map=page.getByTestId('map-canvas');
   for(const name of ['自选甲','自选乙']){await map.click({position:{x:name==='自选甲'?300:600,y:350}});await page.getByRole('textbox',{name:'自定义地点名称'}).fill(name);await page.getByRole('button',{name:'添加为自定义目的地'}).click();await closeDetail(page);}
   await find(page,'丽江古城');await page.getByRole('button',{name:'加入行程',exact:true}).click();
@@ -70,7 +70,7 @@ test('S/C codes remain independent across reorder, deletion and reload',async({p
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(saved.stops.every((s:object)=>!('displayCode' in s))).toBe(true);expect(saved.temporarySelection).toBeUndefined();
   await page.getByRole('button',{name:'地图标识'}).click();await expect(page.getByText('自定义地点编号')).toBeVisible();
 });
-test.describe('touch target',()=>{test.use({hasTouch:true,deviceScaleFactor:2});test('transparent halo responds to touch in CSS pixels',async({page})=>{await ready(page);await find(page,'梅里雪山');await closeDetail(page);const box=(await page.getByTestId('map-canvas').boundingBox())!;await page.touchscreen.tap(box.x+box.width/2-120+57,box.y+box.height/2);await expect(detail(page)).toBeVisible();await expect(temporary(page)).toHaveCount(0);});});
+test.describe('touch target',()=>{test.use({hasTouch:true,deviceScaleFactor:2});test('transparent halo responds to touch in CSS pixels',async({page})=>{await ready(page);await find(page,'四姑娘山');await closeDetail(page);const box=(await page.getByTestId('map-canvas').boundingBox())!;await page.touchscreen.tap(box.x+box.width/2-120+57,box.y+box.height/2);await expect(detail(page)).toBeVisible();await expect(temporary(page)).toHaveCount(0);});});
 
 test('coincident planned places respect selected priority and stable visible targets',async({page})=>{
   await page.addInitScript(()=>{
@@ -92,3 +92,4 @@ test('mobile temporary popup fits viewport and can be cancelled',async({page})=>
   const bounds=(await temporary(page).boundingBox())!;expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(390);expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y+bounds.height).toBeLessThanOrEqual(844);
   await page.screenshot({path:'docs/interaction-mobile.png'});await page.getByRole('button',{name:'取消选点'}).click();await expect(temporary(page)).toHaveCount(0);
 });
+

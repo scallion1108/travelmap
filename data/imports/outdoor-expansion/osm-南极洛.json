@@ -1,0 +1,26 @@
+[
+  {
+    "place_id": 237743498,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 9411375289,
+    "lat": "27.9213391",
+    "lon": "98.8856405",
+    "category": "place",
+    "type": "village",
+    "place_rank": 19,
+    "importance": 0.1466969794766155,
+    "addresstype": "village",
+    "name": "南极洛",
+    "display_name": "南极洛, 德钦县, 迪庆藏族自治州, 云南省, 中国",
+    "extratags": {
+      "description": "在傈僳语中，意为“放牛羊的地方”"
+    },
+    "boundingbox": [
+      "27.9013391",
+      "27.9413391",
+      "98.8656405",
+      "98.9056405"
+    ]
+  }
+]

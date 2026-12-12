@@ -1,0 +1,24 @@
+[
+  {
+    "place_id": 241734362,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 1693407321,
+    "lat": "28.3926095",
+    "lon": "98.7927169",
+    "category": "place",
+    "type": "village",
+    "place_rank": 19,
+    "importance": 0.14672155718318453,
+    "addresstype": "village",
+    "name": "雨崩下村",
+    "display_name": "雨崩下村, 德钦县, 迪庆藏族自治州, 云南省, 中国",
+    "extratags": null,
+    "boundingbox": [
+      "28.3726095",
+      "28.4126095",
+      "98.7727169",
+      "98.8127169"
+    ]
+  }
+]
