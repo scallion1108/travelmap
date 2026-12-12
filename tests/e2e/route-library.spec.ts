@@ -11,6 +11,16 @@ test('three-day overview, stable highlights, favorite snapshots, read-only reope
   await page.goto('/');await page.getByRole('button',{name:/我的行程/}).click();
   const map=page.getByTestId('map-canvas'),day=page.getByRole('combobox',{name:'当前旅行日'});await expect(map).toHaveAttribute('data-route-segment-count','3');await expect.poll(()=>requests).toBe(3);
   const styles=()=>map.getAttribute('data-route-styles').then(v=>JSON.parse(v!));const before=await styles();
+  await day.selectOption('day-2');
+  await expect(map).toHaveAttribute('data-route-view','day-2');
+  await page.getByRole('link',{name:'旅行记忆'}).click();
+  await expect(page.locator('.memory-map')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('.route-endpoint-tag:visible')).toHaveCount(0);
+  await page.getByRole('link',{name:'旅行规划'}).click();
+  await expect(day).toHaveValue('day-2');
+  await expect(map).toHaveAttribute('data-route-layer-count','9');
+  await expect(page.locator('.route-endpoint-tag:visible')).toHaveCount(6);
+  expect(requests).toBe(3);
   for(const id of ['day-1','day-2','day-3']){await day.selectOption(id);await expect(map).toHaveAttribute('data-route-view',id);await expect(map).toHaveAttribute('data-route-segment-count','3');const current=await styles();for(const d of days){expect(current[d.id].opacity).toBe(d.id===id?1:.4);expect(current[d.id].width).toBe(d.id===id?6:4);expect(current[d.id].color).toBe(before[d.id].color);}await expect(page.getByRole('region',{name:'驾车路线'})).toContainText('住宿：');}
   await page.getByRole('button',{name:/^(返回)?路线总览$/}).click();await expect(map).toHaveAttribute('data-route-view','overview');await expect(page.getByTestId('overview-summary')).toContainText('3.6 公里');await expect(page.getByTestId('overview-summary')).toContainText('9 分钟');await expect(page.getByRole('region',{name:'路线总览统计'})).toContainText('6 次目的地安排');expect(Object.values(await styles()).every((s:any)=>s.opacity===1&&s.width===4)).toBe(true);expect(requests).toBe(3);
   await expect(map).toHaveAttribute('data-route-source-count','3');await expect(map).toHaveAttribute('data-route-layer-count','9');await page.waitForTimeout(800);await page.screenshot({path:'docs/phase6-overview-fixture.png'});

@@ -9,11 +9,11 @@ export function TripManager() {
   const trips = useTripsStore(), p = usePlacesStore(), [open, setOpen] = useState(false);
   const viewingShared = useRouteLibrary(s=>s.viewingShared);
   return <div className="trip-manager">
-    <label>当前旅行计划<select aria-label="当前旅行计划" value={p.readOnly ? '' : p.tripId} onChange={e => trips.activate(e.target.value)}>
+    <label className="plan-switch"><span aria-hidden="true">切换计划</span><select aria-label="当前旅行计划" value={p.readOnly ? '' : p.tripId} onChange={e => trips.activate(e.target.value)}>
       {p.readOnly && <option value="" disabled>{viewingShared?'正在查看分享行程':'正在查看收藏路线'}</option>}
       {trips.plans.map(plan => <option key={plan.trip.tripId} value={plan.trip.tripId}>{plan.trip.tripName}</option>)}
     </select></label>
-    <button className="manage-trips" onClick={() => setOpen(true)}><FolderOpen size={15}/>管理旅行（{trips.plans.length}）</button>
+    <button className="manage-trips" aria-label={`管理旅行（${trips.plans.length}）`} onClick={() => setOpen(true)}><FolderOpen size={15}/>管理旅行</button>
     {trips.error && <p role="alert" className="route-error">{trips.error}</p>}
     {open && <TripManagerDialog onClose={() => setOpen(false)}/>}
   </div>;
@@ -25,7 +25,7 @@ function TripManagerDialog({onClose}: {onClose: () => void}) {
   useEffect(() => {dialog.current?.showModal();}, []);
   return <dialog className="backup-dialog trips-dialog" ref={dialog} aria-labelledby="trips-title" onCancel={onClose}>
     <header><h2 id="trips-title">我的旅行计划</h2><button autoFocus aria-label="关闭旅行计划管理" onClick={onClose}><X size={20}/></button></header>
-    <p>每份计划分别保存日期、地点和路线。切换时自动保存当前修改，打开完整路线总览。</p>
+    <p>切换计划时自动保存当前修改。</p>
     <form className="new-trip-form" onSubmit={e => {e.preventDefault(); if (trips.createPlan(newName)) {setNewName(''); onClose();}}}>
       <label>新旅行名称<input aria-label="新旅行名称" placeholder="例如：川西环线 6 日游" maxLength={80} value={newName} onChange={e => setNewName(e.target.value)}/></label>
       <button className="backup-primary" disabled={!newName.trim() || trips.plans.length >= 30}>新建旅行计划</button>

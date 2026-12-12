@@ -7,7 +7,7 @@ type Line = Feature<LineString, {
 export type Endpoint = { kind: '起'|'终'; day: string; album: string; lineIndex: number };
 export type ViewFilter = 'all'|'located'|'unlocated';
 
-export function memoryView(data: MemoryData, albumId: string|null, only: boolean, filter: ViewFilter, date: string) {
+export function memoryView(data: MemoryData, albumId: string|null, only: boolean, filter: ViewFilter, date: string, showRoutes=true) {
   const album = data.albums.find(a => a.id === albumId);
   const ordered = album ? albumPhotos(data,album.id).map(x=>x.photo)
     : [...data.photos].sort((a,b)=>photoTime(a)-photoTime(b) || a.id.localeCompare(b.id));
@@ -23,7 +23,7 @@ export function memoryView(data: MemoryData, albumId: string|null, only: boolean
   const albums = data.albums.filter(a=>!album || !only || a===album)
     .sort((a,b)=>Number(a===album)-Number(b===album));
 
-  if(filter!=='unlocated') for(const a of albums){
+  if(showRoutes&&filter!=='unlocated') for(const a of albums){
     const highlight = a===album;
     const dim = !!album && !highlight;
     const entries=albumPhotos(data,a.id);

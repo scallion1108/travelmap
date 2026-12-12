@@ -11,6 +11,24 @@ import { TemporarySelectionMarker } from '../components/Map/TemporarySelectionMa
 
 export class MapLibreMapProvider implements MapProvider {
   private map?: Map;
+  private planning=true;
+  get ready(){return this.styleReady;}
+  get canvasMap(){return this.map;}
+  setPlanning(active:boolean){
+    this.planning=active;
+    const map=this.map;
+    if(!map)return;
+    map.getContainer().dataset.mode=active?'plan':'memories';
+    if(!this.styleReady)return;
+    this.poiLayers?.setActive(active);
+    // Retain the sources and their worker caches while switching modules.
+    for(const {id} of map.getStyle().layers){
+      if(id==='basemap'||id==='background')continue;
+      const show=id==='memory-points'?!active:active;
+      if((map.getLayoutProperty(id,'visibility')!=='none')!==show)
+        map.setLayoutProperty(id,'visibility',show?'visible':'none');
+    }
+  }
   private theme: MapTheme = 'light';
   private regionId: string | null = null;
   private styleReady = false;
@@ -29,8 +47,9 @@ export class MapLibreMapProvider implements MapProvider {
   initializeMap(container: HTMLElement) {
     const camera = regionCamera('southwest');
     const style = baseMapStyle();
-    const map = new Map({container, style, center:[camera.center.longitude,camera.center.latitude], zoom:camera.zoom, minZoom:2, maxZoom:18, attributionControl:false, renderWorldCopies:false, fadeDuration:150});
+    const map = new Map({container, style, center:[camera.center.longitude,camera.center.latitude], zoom:camera.zoom, minZoom:0, maxZoom:18, attributionControl:false, renderWorldCopies:false, fadeDuration:150});
     this.map = map;
+    map.getContainer().dataset.mode=this.planning?'plan':'memories';
     map.addControl(new NavigationControl({visualizePitch:true}), 'bottom-right');
     map.addControl(new ScaleControl({unit:'metric'}), 'bottom-left');
     map.addControl(new AttributionControl({compact:false}), 'bottom-right');
@@ -41,16 +60,19 @@ export class MapLibreMapProvider implements MapProvider {
       this.poiLayers = new POILayers(map,this.events.place);
       if(this.poiState)this.poiLayers.update(this.poiState);
       this.dailyLayers=new DailyRouteLayers(map);this.dailyLayers.update(this.routeView);
+      this.setPlanning(this.planning);
     });
     let hadTileError = false;
     this.loadingTimer = setTimeout(() => this.events.status('error', '地图加载时间较长，请检查网络后重试。'), 20000);
     map.on('idle', () => { if (map.areTilesLoaded() && !hadTileError) { clearTimeout(this.loadingTimer); this.events.status('ready'); } });
     map.on('error', () => { hadTileError = true; clearTimeout(this.loadingTimer); this.events.status('error', '部分地图瓦片未能加载，请检查网络后重试。'); });
     map.on('moveend', () => {
+      if(!this.planning)return;
       const c = map.getCenter();
       this.events.camera({center:{longitude:c.lng,latitude:c.lat,coordinateSystem:'WGS84'},zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()});
     });
     map.on('click', e => {
+      if(!this.planning)return;
       const target=e.originalEvent.target;
       if(target instanceof Element && target.closest('.map-selection-popup,.place-detail,.map-legend'))return;
       if(!this.poiLayers?.handleClick(e))this.events.point({longitude:e.lngLat.lng,latitude:e.lngLat.lat,coordinateSystem:'WGS84'});
@@ -90,7 +112,7 @@ export class MapLibreMapProvider implements MapProvider {
       map.addLayer({id:'region-outline',type:'line',source:'region-boundary',paint:{'line-color':'#2874d6','line-width':2.3,'line-opacity':0.95}},before);
     }
     const bounds = boundaryBounds(data);
-    if (bounds) {
+    if (bounds&&this.planning) {
       const narrow = map.getContainer().clientWidth < 600;
       map.fitBounds(bounds, {padding:{top:150,bottom:narrow ? 170 : 140,left:narrow ? 40 : 65,right:narrow ? 65 : 80},maxZoom:8,bearing:0,pitch:0,duration:700});
     }

@@ -35,8 +35,3 @@ export function PhotoDetail({photo,onClose,onOpen}:{photo:Photo;onClose:()=>void
  </aside>;
 }
 
-export function Lightbox({ids,start,onClose}:{ids:string[];start:string;onClose:()=>void}){
- const s=useMemories();const [index,setIndex]=useState(Math.max(0,ids.indexOf(start)));const p=s.data.photos.find(p=>p.id===ids[index]);
- useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose();if(e.key==='ArrowRight')setIndex(i=>(i+1)%ids.length);if(e.key==='ArrowLeft')setIndex(i=>(i+ids.length-1)%ids.length);};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[ids.length,onClose]);
- return <div className="memory-lightbox" role="dialog" aria-modal="true" aria-label="照片大图"><button autoFocus className="memory-lightbox-close" onClick={onClose} aria-label="关闭大图">×</button><button onClick={()=>setIndex((index+ids.length-1)%ids.length)} aria-label="上一张">‹</button>{p&&<figure><PhotoImage id={p.id} original alt={p.title}/><figcaption>{p.title}<small>{index+1} / {ids.length} · {p.capturedAt.replace('T',' ')||'拍摄时间未知'}</small></figcaption></figure>}<button onClick={()=>setIndex((index+1)%ids.length)} aria-label="下一张">›</button></div>;
-}

@@ -1,0 +1,38 @@
+.travel-shell{height:100dvh;display:flex;flex-direction:column;background:#fff}
+.workspace-tools{margin-left:auto;min-width:0}
+.travel-section{flex:1;min-height:0}
+#root .travel-section>:is(.app,.memories-app){height:100%;min-height:0}
+.travel-section .workspace-canvas{position:absolute;inset:0;width:100%;height:100%}
+.workspace-canvas[data-mode=memories] :is(.temporary-selection-marker,.map-selection-popup,.route-endpoint-tag,.maplibregl-ctrl-scale){display:none!important}
+.workspace-canvas[data-mode=memories] .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{margin:0 12px 12px 0}
+.workspace-canvas[data-mode=memories] .maplibregl-ctrl-bottom-right{bottom:8px}
+.workspace-canvas[data-mode=plan] .memory-marker{display:none}
+.travel-shell .section-nav{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr}
+.travel-shell .section-nav::before{
+  content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 5.5px);z-index:-1;
+  background:white;border-radius:9px;box-shadow:0 1px 5px #153b251c,0 1px 1px #16352608;
+  transition:transform .28s cubic-bezier(.22,.8,.25,1)
+}
+.travel-shell[data-section=memories] .section-nav::before{transform:translateX(calc(100% + 3px))}
+#root .travel-shell .section-nav a[aria-current]{background:transparent;box-shadow:none}
+@keyframes workspace-enter{from{opacity:.15;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes photo-arrive{from{opacity:0;scale:.76}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:no-preference){
+  .travel-section:not([hidden]) :is(.sidebar,.memory-sidebar,.memory-toolbar,.map-top,.memory-timeline),
+  .workspace-tools>.header-right{animation:workspace-enter .28s ease-out}
+  .workspace-canvas .memory-pin .frame-0{animation:photo-arrive .32s cubic-bezier(.2,.82,.32,1.16)}
+  .travel-section .memory-directions{animation:workspace-enter .32s ease-out}
+}
+@media(prefers-reduced-motion:reduce){.travel-shell .section-nav::before{transition:none}}
+/* Fade the outgoing view over the live map. Keep navigation interactive
+   and independent of the captured map and sidebar. */
+.travel-shell>.topbar{view-transition-name:travel-header}
+::view-transition{pointer-events:none}
+::view-transition-old(travel-header){animation:none;opacity:0}
+::view-transition-new(travel-header),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1;mix-blend-mode:normal;animation:depart .24s ease-out both}
+@keyframes depart{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  ::view-transition-old(root){display:none}
+}

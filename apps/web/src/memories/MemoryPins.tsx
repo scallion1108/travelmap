@@ -8,7 +8,11 @@ import {MemoryDirections} from './MemoryDirections';
 import {PhotoImage} from './PhotoImage';
 
 type Group={key:string; center:[number,number]; photos:Photo[]};
-type Props={map:GLMap;view:MemoryView;selectedId:string|null;select:(id:string)=>void;locating:boolean};
+// Only reuse groups for the exact same immutable photo view. This lets the
+// last visible frames travel with the camera before MapLibre finishes flying.
+const settledGroups=new WeakMap<MemoryView,Group[]>();
+const sourceViews=new WeakMap<GeoJSONSource,MemoryView>();
+type Props={map:GLMap;view:MemoryView;selectedId:string|null;select:(id:string)=>void;locating:boolean;returning?:boolean};
 
 function pinPosition(group:Group,selectedId:string|null):[number,number]{
   const photo=group.photos.length===1?group.photos[0]:group.photos.find(p=>p.id===selectedId);
@@ -60,9 +64,14 @@ function PhotoPin({map,group,view,selectedId,open}:Pick<Props,'map'|'view'|'sele
     </button>,element);
 }
 
-export function MemoryPins({map,view,selectedId,select,locating}:Props){
-  const [snapshot,setSnapshot]=useState<{view:MemoryView;groups:Group[]}|null>(null);
-  const groups=snapshot?.view===view?snapshot.groups:null;
+export function MemoryPins({map,view,selectedId,select,locating,returning}:Props){
+  const [snapshot,setSnapshot]=useState<{view:MemoryView;groups:Group[]}|null>(()=>{
+    const groups=settledGroups.get(view);
+    return groups?{view,groups}:null;
+  });
+  // Keep the previous album's geographic markers on screen during the zoom out.
+  const keepPins=returning&&snapshot?.view.album&&view.points.length>0;
+  const groups=snapshot&&(snapshot.view===view||keepPins)?snapshot.groups:null;
   const overlay=useMemo(()=>{
     if(!groups)return null;
     const centers=new Map<string,[number,number]>();
@@ -76,13 +85,16 @@ export function MemoryPins({map,view,selectedId,select,locating}:Props){
   const [opened,setOpened]=useState<Group|null>(null);
   useEffect(()=>{
     setOpened(null);
-    setSnapshot(null);
+    if(!returning||!view.points.length)setSnapshot(previous=>previous?.view===view?previous:null);
     const source=map.getSource('memories') as GeoJSONSource;
     const points=view.points;
-    source.setData({type:'FeatureCollection',features:points.map((p,index)=>({
-      type:'Feature',geometry:{type:'Point',coordinates:[p.coordinate!.longitude,p.coordinate!.latitude]},
-      properties:{id:p.id,index}
-    }))});
+    if(sourceViews.get(source)!==view){
+      source.setData({type:'FeatureCollection',features:points.map((p,index)=>({
+        type:'Feature',geometry:{type:'Point',coordinates:[p.coordinate!.longitude,p.coordinate!.latitude]},
+        properties:{id:p.id,index}
+      }))});
+      sourceViews.set(source,view);
+    }
     if(!points.length)return;
     let revision=0,last:string|undefined,frame=0;
     const leaves=new Map<number,Promise<Photo[]>>();
@@ -108,7 +120,11 @@ export function MemoryPins({map,view,selectedId,select,locating}:Props){
           ));
           return {key,center,photos:await leaves.get(cluster)!};
         }));
-        if(run===revision)setSnapshot({view,groups:result.filter(g=>g.photos.length)});
+        if(run===revision){
+          const groups=result.filter(g=>g.photos.length);
+          settledGroups.set(view,groups);
+          setSnapshot({view,groups});
+        }
       } catch {
         // A zoom or a new import can retire a cluster before its leaves arrive.
         if(run===revision)last=undefined;
@@ -130,7 +146,7 @@ export function MemoryPins({map,view,selectedId,select,locating}:Props){
       map.off('moveend',schedule);
       map.off('idle',schedule);
     };
-  },[map,view]);
+  },[map,view,returning]);
   useEffect(()=>{setOpened(null);},[selectedId,locating]);
   return <>
     <MemoryDirections map={map} lines={overlay?.lines??[]}/>

@@ -42,7 +42,7 @@ function drawLeg(ctx:CanvasRenderingContext2D,a:Point,b:Point,style:Style,w:numb
   let distance=0,prev:Point|undefined;
   const step=opacity<.5?6:2;
   for(let s=Math.floor(start/step)*step;s<end+step;s+=step){
-    const p=point(Math.min(s,length));
+    const p=point(Math.min(s,end));
     if(prev)distance+=Math.hypot(p.x-prev.x,p.y-prev.y);
     const down=!crossDay||distance%49<14||(distance%49>24&&distance%49<37);
     const op=down?'lineTo':'moveTo';
@@ -68,7 +68,7 @@ function drawLeg(ctx:CanvasRenderingContext2D,a:Point,b:Point,style:Style,w:numb
     const phase=curl?Math.max(.28,58/stride):.5;
     for(let i=Math.max(0,Math.floor(start/stride));i<steps&&i*stride<=end;i++){
       const s=(i+phase)*stride;
-      if(curl&&Math.abs(s-middle)<51)continue;
+      if(s>end||curl&&Math.abs(s-middle)<51)continue;
       const p=point(s),before=point(s-4),after=point(s+4);
       const x=a.x+ux*p.x-uy*p.y,y=a.y+uy*p.x+ux*p.y;
       if(x<0||x>w||y<0||y>h)continue;
@@ -101,7 +101,9 @@ export function MemoryDirections({map,lines}:{map:GLMap;lines:MemoryView['lines'
       let count=0;
       for(const {geometry,properties} of lines){
         const points=geometry.coordinates.map(p=>map.project([p[0],p[1]]));
-        for(let i=1;i<points.length;i++)count+=drawLeg(ctx,points[i-1],points[i],properties,w,h);
+        for(let i=1;i<points.length;i++){
+          count+=drawLeg(ctx,points[i-1],points[i],properties,w,h);
+        }
       }
       el.dataset.count=String(count);
     }

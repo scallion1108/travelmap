@@ -21,6 +21,14 @@ export class POILayers {
   private hover = new Popup({closeButton:false,closeOnClick:false,offset:22,className:'poi-hover'});
   private hoveredId: string | null = null;
   private disposed = false;
+  private active = true;
+  setActive(active:boolean){
+    this.active=active;
+    if(!active){
+      this.clearHover();
+      this.map.getCanvas().style.cursor='';
+    }
+  }
   constructor(private map: LibreMap,private onSelect:(id:string)=>void) {
     map.addSource('pois',{type:'geojson',data:collection([],this.state),cluster:true,clusterRadius:65,clusterMaxZoom:12});
     map.addSource('plan-pois',{type:'geojson',data:collection([],this.state)});
@@ -77,12 +85,12 @@ export class POILayers {
     if(!feature)return false;
     if(feature.properties.cluster_id!==undefined && feature.geometry.type==='Point') {
       const source=this.map.getSource('pois') as GeoJSONSource, coordinates=feature.geometry.coordinates as [number,number];
-      void source.getClusterExpansionZoom(Number(feature.properties.cluster_id)).then(zoom=>{if(!this.disposed)this.map.easeTo({center:coordinates,zoom:Math.min(zoom+0.2,18),duration:550});}).catch(()=>{ /* A stale cluster can disappear when filters change. */ });
+      void source.getClusterExpansionZoom(Number(feature.properties.cluster_id)).then(zoom=>{if(!this.disposed&&this.active)this.map.easeTo({center:coordinates,zoom:Math.min(zoom+0.2,18),duration:550});}).catch(()=>{ /* A stale cluster can disappear when filters change. */ });
     } else if(feature.properties.id) this.onSelect(String(feature.properties.id));
     return true;
   }
   private onMove = (e: MapMouseEvent) => {
-    if(this.map.isMoving())return;
+    if(!this.active||this.map.isMoving())return;
     const feature=this.hit(e.point);
     this.map.getCanvas().style.cursor=feature?'pointer':'';
     const id=feature?.properties.id as string|undefined;
@@ -94,7 +102,7 @@ export class POILayers {
     this.hover.setLngLat([place.coordinate.longitude,place.coordinate.latitude]).setDOMContent(el).addTo(this.map);
     this.map.setFilter('poi-hovered',['==',['get','id'],id]);
   };
-  private onDoubleClick = (e:MapMouseEvent) => {if(this.hit(e.point))e.preventDefault();};
+  private onDoubleClick = (e:MapMouseEvent) => {if(this.active&&this.hit(e.point))e.preventDefault();};
   private hit(point:{x:number;y:number}) {
     // Query beyond the exact halo: SDK symbol bounds are tile-quantized and can
     // differ slightly from the geographic anchor at fractional zoom levels.

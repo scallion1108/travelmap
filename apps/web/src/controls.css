@@ -1,0 +1,84 @@
+/* Style the native select where the browser supports custom pickers.
+   Other engines keep the native options and keyboard handling. */
+#root select,#root .date-control input[type=date],#root .memory-dialog :is(textarea,input:not([type=checkbox],[type=color],[type=date])),
+#root .memory-detail :is(textarea,input:not([type=checkbox])),#root .favorite-filters input{
+  min-width:0;max-width:100%;min-height:40px;line-height:1.45;
+  font-size:13px;color:var(--ink);background-color:white;
+  border:1px solid #cfdfd8;border-radius:10px;
+  padding:8px 11px;box-shadow:0 1px 2px #132e2805;
+  transition:background-color .18s,border-color .18s,box-shadow .18s;
+}
+#root select{cursor:pointer;text-overflow:ellipsis;white-space:nowrap}
+#root select:disabled{cursor:default;opacity:.6}
+#root select:enabled:hover,#root .date-control:hover input:enabled{border-color:#78b39f}
+#root select:focus,#root .date-control input:focus,#root .date-control:has([aria-expanded=true]) input,
+#root :is(.memory-detail,.memory-dialog,.favorite-filters) :is(input:not([type=checkbox],[type=color]),textarea):focus{
+  border-color:var(--focus);box-shadow:0 0 0 3px #21946d1c;outline:none
+}
+#root .memory-filters>label>select{min-width:116px}
+#root .favorite-filters select,#root .stop-day-move{font-size:12px;min-height:36px;padding:6px 8px}
+#root select.stop-day-move{margin-top:4px}
+@supports(appearance:base-select){
+  #root select,#root select::picker(select){appearance:base-select}
+  #root select{display:inline-flex;align-items:center;gap:8px;overflow:hidden}
+  #root select::picker-icon{
+    content:"";flex:none;align-self:center;display:block;width:7px;height:7px;margin:-3px 4px 0 auto;
+    border-right:1.6px solid var(--accent);border-bottom:1.6px solid var(--accent);
+    transform:rotate(45deg);transition:transform .2s;
+  }
+  #root select:open::picker-icon{transform:translateY(3px) rotate(225deg)}
+  #root select::picker(select){
+    border:1px solid var(--line);padding:5px;border-radius:13px;background:white;
+    margin-block:5px;box-shadow:var(--floating);color:var(--ink);font-family:var(--font-sans);
+    min-width:anchor-size(width);width:max-content;max-width:min(360px,90vw);max-height:min(340px,55vh);
+    scrollbar-width:thin;scrollbar-color:#c4d8cf transparent;animation:menu-show .16s ease-out;
+  }
+  #root option{
+    font:500 13px/1.5 var(--font-sans);border-radius:8px;min-height:36px;padding:8px 11px;
+    align-items:center;gap:10px;cursor:pointer;white-space:normal;overflow-wrap:anywhere;
+  }
+  #root option:hover,#root option:focus-visible{background:var(--wash);outline:none}
+  #root option:checked{background:var(--mint);color:var(--pine);font-weight:650}
+  #root option::checkmark{order:2;margin-left:auto;color:var(--accent)}
+  #root option:disabled{opacity:.5;cursor:default}
+}
+@keyframes menu-show{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.date-control{position:relative;min-width:0}
+#root .date-control input[type=date]{width:100%;font-variant-numeric:tabular-nums;cursor:pointer}
+#root .date-control:has(button) input[type=date]{padding-right:38px}
+.date-control:has(button) input::-webkit-calendar-picker-indicator{display:none}
+.date-control:has(>span) input:not(:focus)::-webkit-datetime-edit{opacity:0}
+.date-control>span{position:absolute;left:12px;right:36px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);background:white;pointer-events:none}
+.date-control:has(input:focus)>span{display:none}
+#root .date-control>button{
+  position:absolute;display:grid;place-items:center;right:2px;top:2px;height:36px;min-height:0;
+  padding:0;width:34px;border:0;background:none;border-radius:8px;color:var(--accent);
+}
+#root .date-control>button:enabled:hover{background:var(--mint)}
+.memory-filters .date-control{width:156px}
+#root .tm-calendar{
+  position:fixed;inset:auto;margin:0;width:min(304px,calc(100vw - 20px));max-height:calc(100dvh - 20px);
+  overflow:auto;border-radius:17px;border:1px solid var(--line);padding:12px;
+  background:#fff;color:var(--ink);box-shadow:0 16px 52px #12382d26,0 2px 8px #12382d0d;
+  font:500 13px/1.4 var(--font-sans);font-variant-numeric:tabular-nums;
+}
+#root .tm-calendar:popover-open{animation:menu-show .18s ease-out}
+#root .tm-calendar :is(button,select){
+  display:inline-flex;align-items:center;justify-content:center;min-height:0;height:34px;
+  padding:0 7px;background:none;color:var(--ink);border:0;box-shadow:none;border-radius:9px;font-size:13px;
+}
+#root .tm-calendar select{font-size:14px;font-weight:650;gap:6px}
+#root .tm-calendar select::picker(select){min-width:100px}
+#root .tm-calendar :is(button,select):enabled:hover{background:var(--wash);color:var(--accent)}
+#root .tm-calendar button:disabled{cursor:default;opacity:.34}
+.cal-nav,.cal-footer{display:flex;align-items:center;justify-content:space-between}
+.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:26px repeat(6,34px);gap:3px 2px;align-items:center;text-align:center;margin:8px 0 10px}
+.cal-days span{font-size:12px;line-height:26px;color:var(--muted)}
+#root .cal-days button{position:relative;width:100%}
+#root .cal-days [aria-current=date]{color:var(--accent);box-shadow:inset 0 0 0 1px #93c7b6}
+#root .cal-days button[aria-pressed=true],#root .cal-days button[aria-pressed=true]:hover{background:var(--accent);color:white;font-weight:650}
+.cal-days [data-marked=true]:after,.cal-footer span:before{content:"";width:5px;height:5px;border-radius:50%;background:#dd9435}
+.cal-days [data-marked=true]:after{position:absolute;bottom:2px}
+.cal-footer{padding-top:7px;border-top:1px solid var(--line)}
+#root .cal-footer button{color:var(--accent);font-weight:600}
+.cal-footer span{display:inline-flex;gap:5px;align-items:center;color:var(--muted);font-size:12px}

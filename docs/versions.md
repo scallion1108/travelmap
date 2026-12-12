@@ -1,5 +1,14 @@
 # 版本记录
 
+## 0.3
+
+2026-12-13 发布，工程版本 `0.3.0`。沿用[旅行规划](https://travelmap-scallion1108.onrender.com/)和[旅行记忆](https://travelmap-scallion1108.onrender.com/memories)入口。
+
+- 两个板块共享主地图。切换时保留各自的地图视野、行程、相册和筛选状态。
+- 旅行记忆新增照片地图总览、旅行足迹和旅行回放，支持三档速度、照片叠放及回放结束后的全程总览。
+- 统一顶栏、悬浮工具和日期筛选。点击已选相册可返回地图总览。
+- 沿用浏览器本地数据。不同设备或网址间迁移照片时，请使用记忆备份。
+
 ## 0.2
 
 2026-12-12 发布，工程版本 `0.2.0`。[旅行规划](https://travelmap-scallion1108.onrender.com/)和[旅行记忆](https://travelmap-scallion1108.onrender.com/memories)共用原网址。

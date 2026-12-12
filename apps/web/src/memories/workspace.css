@@ -1,0 +1,130 @@
+/* The view switch shares the same header slot as the planning mode selector. */
+#root .topbar .memory-view-tabs {
+  padding:2px;gap:2px;border:1px solid var(--line);background:white;border-radius:10px;
+}
+#root .topbar .memory-view-tabs button {height:30px;padding:0 9px;gap:5px;border-radius:7px}
+#root .topbar .memory-view-tabs button:hover {background:var(--wash)}
+#root .topbar .memory-view-tabs button[aria-pressed=true] {background:var(--mint);box-shadow:none}
+#memory-help {
+  position:fixed;inset:62px 16px auto auto;margin:0;width:min(340px,94vw);
+  padding:18px;border-radius:14px;border:1px solid var(--line);box-shadow:var(--floating);
+  color:var(--ink);background:white;font-size:14px;
+}
+#memory-help p {margin:9px 0 0;color:var(--muted);line-height:1.65;font-size:13px}
+#root .memory-toolbar {
+  min-height:58px;
+  padding:5px 16px;
+  border-bottom:1px solid var(--line);
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:8px;
+}
+#root .memory-toolbar .journey-heading {flex:1 1 0;min-width:0}
+.journey-title {display:flex;align-items:center;gap:6px}
+.journey-name {min-width:0}
+.journey-name time {display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:14px}
+.memory-intro .memory-feedback {
+  width:100%;margin-top:8px;border-radius:9px;padding:8px 32px 8px 10px;
+  font-size:12px;line-height:18px;overflow-wrap:anywhere;text-align:left;
+}
+.memory-intro .memory-feedback>button {top:1px;right:2px;width:30px;height:30px;padding:0}
+#root .journey-title h2 {margin:0;font-size:17px;line-height:23px}
+#root .journey-title .album-about {padding:3px;border:0;color:var(--muted);anchor-name:--album-about}
+#root .journey-meta {margin-top:1px;flex-wrap:nowrap;gap:10px;white-space:nowrap;line-height:18px}
+#root .journey-meta button {padding:1px 0}
+.album-period {overflow:hidden;text-overflow:ellipsis}
+#root .memory-toolbar .memory-actions {gap:7px;flex-wrap:nowrap}
+#root .memory-toolbar .memory-actions>button {
+  min-height:36px;min-width:36px;
+  padding:0 9px;font-size:13px;white-space:nowrap;border-radius:9px;
+}
+#root .memory-toolbar .memory-actions>button.memory-primary {padding-inline:13px}
+#root .memory-toolbar .map-filter-toggle {anchor-name:--photo-filter}
+#root .map-filter-toggle[data-active=true],#root .map-filter-toggle:has(+ :popover-open) {
+  background:var(--mint);color:var(--pine);border-color:#acd6c4;
+}
+.map-filter-toggle b {
+  background:var(--accent);color:white;border-radius:10px;
+  font-size:11px;min-width:17px;line-height:17px;
+}
+
+/* Native popovers dismiss on outside click and Escape, including the nested calendar. */
+#root .memory-toolbar [popover]:is(.memory-filters,.memory-description) {
+  position:fixed;inset:114px auto auto 50%;margin:0;
+  width:min(268px,calc(100vw - 24px));padding:16px;
+  border-radius:14px;border:1px solid var(--line);box-shadow:var(--floating);
+  max-height:calc(100dvh - 136px);overflow:auto;background:white;
+}
+#root .memory-toolbar .memory-description {
+  color:var(--ink);font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+@supports (left:anchor(left)){
+  #root .memory-toolbar [popover]:is(.memory-filters,.memory-description) {
+    top:calc(anchor(bottom) + 10px);
+    left:clamp(12px,calc(anchor(center) - 134px),100vw - 280px);
+  }
+  .memory-toolbar .memory-description {position-anchor:--album-about}
+  .memory-toolbar .memory-filters {position-anchor:--photo-filter}
+}
+#root .memory-toolbar .memory-filters:not(:popover-open) {display:none}
+#root .memory-toolbar .memory-filters:popover-open {
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+#root .memory-toolbar .memory-filters>:is(label,.date-field) {grid-column:1/-1;gap:12px}
+#root .memory-toolbar .memory-filters :is(.date-control,label>select) {flex:1;min-width:0}
+#root .memory-toolbar .memory-filters .memory-check {font-size:13px;gap:7px;cursor:pointer}
+#root .memory-toolbar .memory-filters>button {order:1;min-height:36px}
+#root .memory-toolbar .memory-filters>button:only-of-type {grid-column:1/-1}
+
+/* Float controls above the canvas, leaving the gaps available to drag the map. */
+.memory-display {container-type:inline-size}
+#root .floating-toolbar {
+  position:absolute;inset:24px 80px auto 28px;z-index:4;
+  min-height:0;padding:0;gap:12px;justify-content:flex-start;
+  background:transparent;border:0;pointer-events:none;
+}
+#root .floating-toolbar :is(.journey-heading,.memory-actions>button,[popover]) {pointer-events:auto}
+#root .floating-toolbar .journey-heading {
+  flex:0 1 330px;justify-content:space-between;gap:12px;
+}
+.floating-toolbar .journey-title {min-width:0}
+#root .floating-toolbar .journey-title h2 {font-size:15px}
+#root .floating-toolbar .journey-meta {margin:0;flex-shrink:0}
+#root .floating-toolbar .journey-meta button {padding:4px 0 4px 10px;border-left:1px solid var(--line);border-radius:0}
+#root .floating-toolbar .memory-actions>button {
+  height:38px;min-width:38px;padding:0 12px;border-radius:20px;gap:5px;
+  box-shadow:0 1px 5px #38432b14;font-weight:550;
+}
+#root .floating-toolbar .memory-actions>button:not(:has(span)) {width:38px;padding:0}
+#root .floating-toolbar .memory-actions>button.memory-primary {box-shadow:0 3px 10px #16433725}
+.memory-display .top-tools {z-index:4}
+#root .memory-display .map-tool {padding:0;box-shadow:0 2px 8px #26332618}
+.memory-display .memory-map-note {
+  top:82px;left:28px;margin:0;color:#805d30;border:1px solid #eddbc1;pointer-events:none;
+}
+.memory-display .memory-cluster {top:84px;right:24px;max-height:calc(100% - 110px)}
+.memory-display .memory-map-empty {top:50%}
+@media(max-width:1000px){
+  #root .topbar .memory-view-tabs button span {display:none}
+  #root .topbar .memory-view-tabs button {padding:0 7px}
+}
+@container (max-width:790px){
+  #root .floating-toolbar {inset:16px 62px auto 16px;gap:8px}
+  #root .floating-toolbar .memory-actions {gap:5px}
+  #root .floating-toolbar .memory-actions>button {padding-inline:8px}
+  .memory-display .top-tools {right:12px;top:19px}
+  .floating-toolbar .map-fit span {display:none}
+  .memory-display .memory-map-note {top:74px;left:16px}
+}
+@container (max-width:630px){
+  #root .floating-toolbar .memory-actions>button {width:36px;min-width:36px;height:36px;padding:0}
+  .floating-toolbar .memory-actions>button span,.floating-toolbar .journey-meta>span {display:none}
+  .floating-toolbar .map-filter-toggle {position:relative}
+  .floating-toolbar .map-filter-toggle b {position:absolute;right:-3px;top:-5px}
+  #root .floating-toolbar .journey-heading {padding-inline:10px;gap:5px}
+}
+@container (max-width:475px){
+  #root .floating-toolbar {left:10px;right:58px;flex-wrap:wrap}
+  #root .floating-toolbar .journey-heading {flex-basis:100%}
+  .memory-display .memory-map-note,.memory-display .memory-cluster {top:116px}
+}
