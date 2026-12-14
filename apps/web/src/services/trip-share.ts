@@ -13,6 +13,10 @@ function shareSnapshot(value: unknown, warnings: string[]): TripSnapshot {
   const ids = new Set(trip.stops.map(stop => stop.placeId));
   if (!ids.size) throw new Error('请先在行程中添加目的地，再生成分享链接。');
   trip.favorites = [];
+  trip.budget = null;
+  trip.stops=trip.stops.map(({stay,...stop})=>stop);
+  trip.flights = []; // Keep flight details and prices private.
+  trip.days=trip.days.map(({flightTiming,rental,...day})=>day);
   for (const key of ['customPlaces', 'onlinePlaces', 'snapshotPlaces'] as const) {
     trip[key] = trip[key].filter(place => ids.has(place.id)).map(place => {
       // Shared documents must not cause arbitrary third-party image requests.

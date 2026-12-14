@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "TravelMap · 携程机票助手",
+  "version": "0.4.0",
+  "description": "在 TravelMap 内查询直飞机票，后台读取携程显示的航班与报价。",
+  "permissions": ["storage"],
+  "background": {"service_worker": "worker.js"},
+  "content_scripts": [
+    {"matches": ["http://127.0.0.1/*", "http://localhost/*", "https://travelmap-scallion1108.onrender.com/*"], "js": ["bridge.js"], "run_at": "document_start"},
+    {"matches": ["https://flights.ctrip.com/online/list/oneway-*"], "js": ["reader.js"]}
+  ],
+  "web_accessible_resources": [
+    {"resources": ["parser.js"], "matches": ["https://flights.ctrip.com/*"]}
+  ]
+}

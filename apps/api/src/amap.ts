@@ -55,6 +55,12 @@ export class AmapClient {
     const data=await this.request('place/detail',{id,extensions:'base'},signal),place=array(data.pois).map(normalizePoi).find(Boolean);
     if(!place)throw new ApiError(404,'NOT_FOUND','该地点暂无可用资料。');return place;
   }
+  async hotels(point:Coordinate<'WGS84'>,signal?:AbortSignal){
+    const converted=await this.request('assistant/coordinate/convert',{locations:point.longitude.toFixed(6)+','+point.latitude.toFixed(6),coordsys:'gps'},signal);
+    if(!coordinate(converted.locations))throw new ApiError(422,'UNSUPPORTED','暂时无法查询此处住宿。');
+    const data=await this.request('place/around',{location:String(converted.locations),types:'100000',radius:'10000',sortrule:'distance',offset:'15',page:'1',extensions:'base'},signal);
+    return array(data.pois).map(normalizePoi).filter((p):p is Place=>p?.category==='hotel');
+  }
   async reverse(point:Coordinate<'WGS84'>,signal?:AbortSignal):Promise<ReverseGeocodeResult>{
     // Use the official forward conversion, keeping the user's original marker coordinate intact.
     const converted=await this.request('assistant/coordinate/convert',{locations:`${point.longitude.toFixed(6)},${point.latitude.toFixed(6)}`,coordsys:'gps'},signal);

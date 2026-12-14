@@ -13,6 +13,13 @@ const response=(data:unknown)=>new Response(JSON.stringify(data));
 function providerMock(){return vi.fn(async(input:RequestInfo|URL)=>{const url=new URL(String(input));if(url.pathname.endsWith('/convert'))return response({status:'1',locations:(url.searchParams.get('locations')!).split('|').map(v=>{const [longitude,latitude]=v.split(',').map(Number),p=wgs84ToGcj02Approx({longitude,latitude,coordinateSystem:'WGS84'});return `${p.longitude},${p.latitude}`;}).join(';')});return response(path());});}
 afterEach(()=>vi.useRealTimers());
 describe('driving request and geometry',()=>{
+  it('keeps zero and fractional route tolls distinct from unavailable fees',()=>{
+    for(const tolls of ['0','23.50','',undefined,'-3']){
+      const data=path();
+      Object.assign(data.route.paths[0].cost,{tolls});
+      expect(parseDrivingSegment(data,points[0],points[1]).tollYuan).toBe(tolls==='0'?0:tolls==='23.50'?23.5:undefined);
+    }
+  });
   it('validates count, unique IDs, numeric WGS84 and supported strategy',()=>{
     expect(validateRouteInput({points,strategy:'recommended'}).points).toHaveLength(3);
     expect(validateRouteInput({points,strategy:'recommended',dayId:'day-two'}).dayId).toBe('day-two');expect(()=>validateRouteInput({points,strategy:'recommended',dayId:'../../bad'})).toThrow();

@@ -49,18 +49,20 @@ export class POILayers {
     const memberships=new Map<string,string[]>();
     (state.days??[{id:state.dayId??'day-1'}]).forEach((day,index)=>{for(const row of destinationDisplays(state.stops,state.places,day.id)){const list=memberships.get(row.id)??[];list.push(`D${index+1}:${row.displayCode}`);memberships.set(row.id,list);}});
     for(const [id,labels]of memberships)if(state.viewMode==='overview'||!codes.has(id))codes.set(id,labels.slice(0,2).join(' / ')+(labels.length>2?` +${labels.length-2}`:''));
+    const hotels=new Set(state.stops.filter(s=>s.role==='lodging').map(s=>s.placeId));
     for(const place of state.places) {
       const code=codes.get(place.id)??'',favorite=state.favorites.includes(place.id);
-      const version=`${place.name}|${place.category}|${code}|${place.source}|${favorite}`;
+      const markerPlace=hotels.has(place.id)?{...place,name:'宿 · '+place.name}:place;
+      const version=`${markerPlace.name}|${place.category}|${code}|${place.source}|${favorite}`;
       if(this.imageVersions.get(place.id)===version)continue;
       for(const selected of [false,true]) {
-        const id=`poi-${place.id}-${selected?'selected':'normal'}`,image=POIBubble(place,code,selected,favorite);
+        const id=`poi-${place.id}-${selected?'selected':'normal'}`,image=POIBubble(markerPlace,code,selected,favorite);
         // Updating an image requires unchanged dimensions; a new S/C badge changes width.
         const size=this.sizes.get(place.id);
         if(this.map.hasImage(id)&&size?.width===image.width/2)this.map.updateImage(id,image);
         else {if(this.map.hasImage(id))this.map.removeImage(id);this.map.addImage(id,image,{pixelRatio:2});}
       }
-      const image=POIBubble(place,code,false,favorite);
+      const image=POIBubble(markerPlace,code,false,favorite);
       this.sizes.set(place.id,{width:image.width/2,height:image.height/2});
       this.imageVersions.set(place.id,version);
     }

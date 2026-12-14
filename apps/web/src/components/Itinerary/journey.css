@@ -1,0 +1,39 @@
+#root .trip-header .journey-tools{display:flex;gap:6px;margin-top:7px}
+#root .journey-tools button,.journey-dialog button{
+  display:flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);background:white;
+  font-size:13px;font-weight:600;padding:8px;border-radius:10px;cursor:pointer;min-height:38px
+}
+#root .journey-tools button{flex:1;border:1px solid var(--line)}
+#root .journey-tools button:hover,.journey-dialog button:hover{background:var(--wash)}
+.journey-dialog{
+  border:0;width:min(490px,95vw);padding:20px 23px;margin:auto;max-height:92dvh;overflow:auto;
+  border-radius:19px;background:white;color:var(--ink);font:14px/1.55 var(--font-sans);box-shadow:var(--floating)
+}
+.journey-dialog::backdrop{background:#10352f66;backdrop-filter:blur(4px)}
+.journey-dialog header,.journey-dialog footer,.journey-dialog .hotel-search{display:flex;align-items:center;gap:8px}
+.journey-dialog h2{font-size:19px;margin-right:auto}
+.journey-dialog fieldset{padding:0;margin:0;border:0;min-width:0}
+.journey-dialog label{font-size:12px;color:#526960;display:grid;gap:4px;margin:10px 0;min-width:0}
+.journey-dialog :is(input,select){width:100%;min-width:0;border:1px solid #cdded7;background:white;box-sizing:border-box;color:var(--ink);font-size:14px;border-radius:9px;height:39px;padding:6px 9px}
+.journey-dialog .journey-pair{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.journey-dialog .journey-near,.journey-summary{color:var(--pine);background:var(--wash);padding:9px 12px;border-radius:10px;margin:7px 0;font-weight:600}
+.journey-dialog .journey-near{width:100%}
+.journey-dialog :is(p,small){display:block;font-size:12px;color:var(--muted);margin:5px 0}
+.journey-dialog :is([role=alert],[data-conflict=true]){color:#ab491a;background:#fff3e8;border-radius:8px;padding:6px 10px}
+.journey-dialog button:disabled{cursor:default;opacity:.45}
+.journey-dialog footer{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.journey-dialog footer button:last-child{margin-left:auto}
+.journey-dialog .journey-save,.journey-dialog .hotel-search button{background:var(--accent);color:white;padding:9px 17px;white-space:nowrap}
+.journey-dialog .journey-save:hover,.journey-dialog .hotel-search button:hover{background:var(--pine)}
+.hotel-results{max-height:172px;overflow:auto;margin-block:8px}
+.journey-dialog .hotel-results button{display:block;text-align:left;width:100%}
+.journey-dialog .hotel-results button[aria-pressed=true]{background:var(--mint)}
+.journey-dialog .hotel-results small{font-weight:400;margin:1px 0}
+.journey-dialog summary{color:var(--accent);font-size:13px;cursor:pointer;padding:7px 0}
+.journey-dialog .duration{grid-template-columns:1fr 80px;align-items:center;font-size:13px}
+.schedule-list{list-style:none;padding:0;margin:12px 0}
+.schedule-list li{display:grid;grid-template-columns:82px 1fr;align-items:baseline;padding:0 7px}
+.schedule-list li>span{border-left:2px solid #dcebe4;padding:3px 15px 10px;position:relative;overflow-wrap:anywhere}
+.schedule-list li>span:before{content:"";position:absolute;background:var(--accent);width:8px;height:8px;box-shadow:0 0 0 3px white;border-radius:50%;top:10px;left:-5px}
+.schedule-list small{margin:1px 0}
+.schedule-list time{color:var(--pine);font-weight:600;font-variant-numeric:tabular-nums}

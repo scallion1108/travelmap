@@ -6,7 +6,7 @@ import {usePlacesStore,restoreSaved,savedFromState,type Saved} from './places-st
 import {useRouteStore,routeCache,routeTotals} from './route-store';
 import {tripPlaces} from '../services/trip-catalog';
 import {dayDate} from '../services/trip-days';
-import {destinationDisplays} from '../services/destination-display';
+import {roadPoints,routeStops} from '../services/journey';
 import {routeInputKey,routeStrategies} from '../../../../packages/geo-utils/src/route-plan';
 export const LIBRARY_KEY='travelmap-route-library-v1';
 export interface TripSnapshot {trip:Saved;strategy:RouteStrategy;cache:Record<string,DailyRouteCache>;endDate:string;statistics:{distance:number;duration:number;segments:number;complete:boolean};snapshotVersion:1}
@@ -19,11 +19,11 @@ export function captureTrip():TripSnapshot{
   trip.snapshotPlaces=tripPlaces(p).filter(place=>place.source!=='user'&&place.source!=='amap'&&p.stops.some(s=>s.placeId===place.id));
   const cache=r.tripId===p.tripId?routeCache(r.dailyRoutes):{};
   for(const [dayId,entry]of Object.entries(cache)){
-    const points=destinationDisplays(trip.stops,tripPlaces(trip),dayId).map(d=>({id:d.id,name:d.place.name,coordinate:d.place.coordinate}));
+    const points=roadPoints(trip,tripPlaces(trip),dayId);
     if(!trip.days.some(d=>d.id===dayId)||entry.inputKey!==routeInputKey(points,r.strategy))delete cache[dayId];
   }
   const statistics={distance:0,duration:0,segments:0,complete:true};
-  for(const day of trip.days){const route=cache[day.id]?.route;if(!route){if(trip.stops.filter(s=>s.dayId===day.id).length>=2)statistics.complete=false;continue;}statistics.complete&&=route.complete;for(const segment of route.segments)if(segment.status==='ready'){statistics.distance+=segment.distanceMeters??0;statistics.duration+=segment.durationSeconds??0;statistics.segments++;}}
+  for(const day of trip.days){const route=cache[day.id]?.route;if(!route){if(routeStops(trip,day.id).length>=2)statistics.complete=false;continue;}statistics.complete&&=route.complete;for(const segment of route.segments)if(segment.status==='ready'){statistics.distance+=segment.distanceMeters??0;statistics.duration+=segment.durationSeconds??0;statistics.segments++;}}
   return copy({trip,strategy:r.strategy,cache,endDate:dayDate(p.startDate,p.days.length-1),statistics,snapshotVersion:1});
 }
 export function validateSnapshot(value:unknown):TripSnapshot|null{
@@ -31,7 +31,7 @@ export function validateSnapshot(value:unknown):TripSnapshot|null{
   if(raw.snapshotVersion!==1||!raw.trip||!Object.hasOwn(routeStrategies,raw.strategy))return null;
   const trip=restoreSaved(raw.trip),places=tripPlaces(trip),cache:Record<string,DailyRouteCache>={};
   for(const day of trip.days){
-    const candidate=raw.cache?.[day.id],points=destinationDisplays(trip.stops,places,day.id).map(d=>({id:d.id,name:d.place.name,coordinate:d.place.coordinate}));
+    const candidate=raw.cache?.[day.id],points=roadPoints(trip,places,day.id);
     const route=candidate?.route;
     if(!route||candidate.inputKey!==routeInputKey(points,raw.strategy)||!Array.isArray(route.segments)||route.segments.length!==Math.max(0,points.length-1)||route.coordinateSystem!=='WGS84')continue;
     const valid=route.segments.every((s,i)=>s&&s.originId===points[i]?.id&&s.destinationId===points[i+1]?.id&&Array.isArray(s.warnings)&&s.warnings.every(w=>typeof w==='string')&&Array.isArray(s.geometry)&&s.geometry.length<200000&&(s.status==='unavailable'?s.geometry.length===0:s.status==='ready'&&s.geometry.length>=2&&typeof s.distanceMeters==='number'&&s.distanceMeters>=0&&Number.isFinite(s.distanceMeters)&&typeof s.durationSeconds==='number'&&s.durationSeconds>=0&&Number.isFinite(s.durationSeconds)&&s.geometry.every(c=>Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)&&Math.abs(c[0])<=180&&Math.abs(c[1])<=90)));

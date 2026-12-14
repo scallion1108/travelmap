@@ -8,7 +8,7 @@ import zipfile
 root = Path(__file__).resolve().parent.parent
 output = root / 'release'
 output.mkdir(exist_ok=True)
-roots = ['apps', 'packages', 'data', 'scripts', 'tests', 'docs']
+roots = ['apps', 'packages', 'data', 'scripts', 'tests', 'docs', 'extensions/flight-reader']
 excluded = {'node_modules', 'dist', '.git', '__pycache__', 'test-results', 'playwright-report', 'release'}
 extensions = {'.ts', '.tsx', '.css', '.html', '.json', '.geojson', '.jpg', '.jpeg', '.png', '.webp', '.svg', '.ico', '.woff2', '.mjs', '.py', '.ps1', '.md', '.yaml', '.yml'}
 files = [root / name for name in ['package.json', 'package-lock.json', 'render.yaml', '.gitignore', '.env.example', 'README.md', 'playwright.config.ts', 'vitest.config.ts']]
@@ -17,7 +17,7 @@ for name in roots:
         children[:] = [child for child in children if child not in excluded and not child.startswith('.')]
         for name in names:
             path = Path(directory) / name
-            if name.startswith('.') or path.suffix.lower() not in extensions: continue
+            if name.startswith('.') or (path.suffix.lower() not in extensions and not (root / 'extensions/flight-reader' == path.parent and path.suffix == '.js')): continue
             if path.relative_to(root).parts[0] == 'docs' and path.suffix != '.md': continue
             if path.is_symlink() or not path.resolve().is_relative_to(root): raise ValueError('Source outside workspace')
             files.append(path)

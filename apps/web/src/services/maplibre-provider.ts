@@ -1,5 +1,6 @@
 import {baseMapStyle} from './base-map-style';
 import { DailyRouteLayers } from './daily-route-layers';
+import {FlightLayers,flightOnDay,type FlightView} from './flight-layers';
 import { Map, Marker, NavigationControl, ScaleControl, AttributionControl, type StyleSpecification, type GeoJSONSource } from 'maplibre-gl';
 import type { MapProvider } from '@travelmap/map-core';
 import type { Camera, Coordinate, MapTheme, POIMapState, DrivingRoute, RouteMapView } from '@travelmap/shared-types';
@@ -37,6 +38,9 @@ export class MapLibreMapProvider implements MapProvider {
   private temporaryMarker?: TemporarySelectionMarker;
   private routeView:RouteMapView={entries:[],selectedDayId:null};
   private dailyLayers?:DailyRouteLayers;
+  private flights?:FlightLayers;
+  private flightView:FlightView={legs:[],selected:null,transfers:[]};
+  private fitPending=false;
   private loadingTimer?: ReturnType<typeof setTimeout>;
   constructor(private events: {
     camera: (camera: Camera) => void;
@@ -60,6 +64,8 @@ export class MapLibreMapProvider implements MapProvider {
       this.poiLayers = new POILayers(map,this.events.place);
       if(this.poiState)this.poiLayers.update(this.poiState);
       this.dailyLayers=new DailyRouteLayers(map);this.dailyLayers.update(this.routeView);
+      this.flights=new FlightLayers(map);this.flights.update(this.flightView);
+      if(this.fitPending&&this.planning)this.fitRoutes(this.routeView.selectedDayId);
       this.setPlanning(this.planning);
     });
     let hadTileError = false;
@@ -88,7 +94,13 @@ export class MapLibreMapProvider implements MapProvider {
   updatePlaces(state: POIMapState) {this.poiState=state;this.poiLayers?.update(state);}
   setDailyRoutes(view:RouteMapView){this.routeView=view;this.dailyLayers?.update(view);}
   setDrivingRoute(route:DrivingRoute|null,stale:boolean){this.setDailyRoutes({entries:route?[{dayId:route.dayId,color:'#2874d6',route,stale}]:[],selectedDayId:route?.dayId??null});}
-  fitRoutes(dayId:string|null){this.dailyLayers?.fit(dayId);}
+  setFlights(view:FlightView){this.flightView=view;this.flights?.update(view);}
+  fitRoutes(dayId:string|null){
+    this.fitPending=!this.dailyLayers;
+    const arcs=this.flightView.legs.filter(leg=>flightOnDay(leg,dayId)).flatMap(leg=>leg.geometry);
+    const roads=this.flightView.transfers.filter(t=>!dayId||t.dayId===dayId).flatMap(t=>t.geometry);
+    this.dailyLayers?.fit(dayId,arcs.concat(roads));
+  }
   fitRoute(){this.fitRoutes(this.routeView.selectedDayId);}
   setTemporarySelection(point:Coordinate<'WGS84'>|null,content:HTMLElement){
     if(!point){this.temporaryMarker?.destroy();this.temporaryMarker=undefined;return;}
@@ -124,5 +136,5 @@ export class MapLibreMapProvider implements MapProvider {
     this.map.setPaintProperty('basemap','raster-contrast',theme === 'light' ? -0.08 : 0);
   }
   resize() { this.map?.resize(); }
-  destroy() { clearTimeout(this.loadingTimer);this.dailyLayers?.destroy();this.dailyLayers=undefined;this.temporaryMarker?.destroy();this.temporaryMarker=undefined; this.poiLayers?.destroy();this.poiLayers=undefined;this.map?.remove(); this.map = undefined; this.styleReady = false; }
+  destroy() { clearTimeout(this.loadingTimer);this.flights?.destroy();this.flights=undefined;this.dailyLayers?.destroy();this.dailyLayers=undefined;this.temporaryMarker?.destroy();this.temporaryMarker=undefined; this.poiLayers?.destroy();this.poiLayers=undefined;this.map?.remove(); this.map = undefined; this.styleReady = false; }
 }

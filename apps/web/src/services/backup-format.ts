@@ -1,3 +1,4 @@
+import {routeStops} from './journey';
 import type {Place, DailyRouteCache, DrivingRoute} from '@travelmap/shared-types';
 import {assertWgs84} from '@travelmap/geo-utils';
 import {categories, seedPlaces, withCatalogImage} from './places';
@@ -85,7 +86,7 @@ function trip(value: unknown): Saved {
   const days = array(t.days, '旅行日', 30).map(d => {
     object(d, '旅行日');
     if (typeof d.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(d.id)) throw new Error('旅行日 ID 不正确。');
-    return {id: d.id, ...(typeof d.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(d.color) ? {color: d.color} : {})};
+    return {id: d.id,flightTiming:d.flightTiming,rental:d.rental,...(typeof d.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(d.color) ? {color: d.color} : {})};
   });
   if (!days.length) throw new Error('旅行至少需要一天。');
   unique(days, d => d.id, '旅行日');
@@ -96,7 +97,7 @@ function trip(value: unknown): Saved {
   const ids = new Set([...seedPlaces, ...customPlaces, ...onlinePlaces, ...snapshotPlaces].map(p => p.id));
   const stops = array(t.stops, '每日目的地', 10000).map(s => {
     if (!s || !ids.has(s.placeId) || !days.some(d => d.id === s.dayId) || !['visit', 'lodging', 'waypoint'].includes(s.role)) throw new Error('行程中存在缺失地点、无效日期或无效用途。');
-    return {placeId: s.placeId, dayId: s.dayId, role: s.role};
+    return {placeId: s.placeId, dayId: s.dayId, role: s.role, stay:s.stay,visitMinutes:s.visitMinutes,carryOver:s.carryOver};
   });
   unique(stops, s => JSON.stringify([s.dayId, s.placeId]), '同一天的目的地');
   const favorites = array(t.favorites, '地点收藏引用', 10000).map(id => string(id, '地点收藏 ID'));
@@ -116,6 +117,7 @@ function snapshot(value: unknown, warnings: string[]): TripSnapshot {
       provider: typeof r.provider === 'string' ? r.provider : 'amap', updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : '',
       segments: r.segments.map((s: any) => s && ({id: typeof s.id === 'string' ? s.id : `${s.originId}>${s.destinationId}`, originId: s.originId, destinationId: s.destinationId,
         originName: typeof s.originName === 'string' ? s.originName : '', destinationName: typeof s.destinationName === 'string' ? s.destinationName : '',
+        ...(Number.isFinite(s.tollYuan)&&s.tollYuan>=0?{tollYuan:s.tollYuan}:{}),
         status: s.status, distanceMeters: s.distanceMeters, durationSeconds: s.durationSeconds, geometry: s.geometry,
         roads: Array.isArray(s.roads) ? s.roads.filter((x: unknown) => typeof x === 'string') : [], warnings: s.warnings,
         error: typeof s.error === 'string' ? s.error : undefined, updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : ''})),
@@ -129,7 +131,7 @@ function snapshot(value: unknown, warnings: string[]): TripSnapshot {
   clean.statistics = {distance: 0, duration: 0, segments: 0, complete: true};
   for (const day of clean.trip.days) {
     const route = clean.cache[day.id]?.route;
-    if (!route) { if (clean.trip.stops.filter(s => s.dayId === day.id).length >= 2) clean.statistics.complete = false; continue; }
+    if (!route) { if (routeStops(clean.trip,day.id).length >= 2) clean.statistics.complete = false; continue; }
     clean.statistics.complete &&= route.complete;
     for (const segment of route.segments) if (segment.status === 'ready') {
       clean.statistics.distance += segment.distanceMeters!; clean.statistics.duration += segment.durationSeconds!; clean.statistics.segments++;

@@ -1,3 +1,4 @@
+import {routeStops} from '../services/journey';
 import {create} from 'zustand';
 import {usePlacesStore, restoreSaved, STORAGE_KEY} from './places-store';
 import {useFavoritesStore} from './favorites-store';
@@ -23,7 +24,7 @@ function withCurrentCache(current: TripSnapshot, previous?: TripSnapshot) {
   valid.statistics = {distance: 0, duration: 0, segments: 0, complete: true};
   for (const day of valid.trip.days) {
     const route = valid.cache[day.id]?.route;
-    if (!route) { if (valid.trip.stops.filter(s => s.dayId === day.id).length > 1) valid.statistics.complete = false; continue; }
+    if (!route) { if (routeStops(valid.trip,day.id).length > 1) valid.statistics.complete = false; continue; }
     valid.statistics.complete &&= route.complete;
     for (const segment of route.segments) if (segment.status === 'ready') {
       valid.statistics.distance += segment.distanceMeters!; valid.statistics.duration += segment.durationSeconds!; valid.statistics.segments++;
@@ -138,7 +139,7 @@ export function initializeTrips() {
   const flush = () => { clearTimeout(timer); if (!applyingImport && !usePlacesStore.getState().readOnly) useTripsStore.getState().flush(); };
   const unPlaces = usePlacesStore.subscribe((s, old) => {
     if (applyingImport || s.readOnly) return;
-    const keys = ['tripId', 'tripName', 'days', 'stops', 'startDate', 'customPlaces', 'onlinePlaces', 'snapshotPlaces', 'activeDayId', 'routeViewMode', 'region'] as const;
+    const keys = ['budget', 'flights', 'tripId', 'tripName', 'days', 'stops', 'startDate', 'customPlaces', 'onlinePlaces', 'snapshotPlaces', 'activeDayId', 'routeViewMode', 'region'] as const;
     if (old.readOnly !== s.readOnly || keys.some(k => s[k] !== old[k])) flush();
   });
   const unRoutes = useRouteStore.subscribe((s, old) => {

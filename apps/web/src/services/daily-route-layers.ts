@@ -48,8 +48,8 @@ export class DailyRouteLayers {
     dataset.routeStatus=current?(current.route?(current.stale?'stale':current.route.complete?'ready':'partial'):'empty'):count?'ready':'empty';dataset.routeSegmentCount=String(count);
     dataset.routeStyles=JSON.stringify(styles);dataset.routeSourceCount=String(this.entries.size);dataset.routeLayerCount=String(map.getStyle().layers.filter(l=>l.id.startsWith('day-route-')).length);dataset.routeView=view.selectedDayId??'overview';
   }
-  fit(dayId:string|null){
-    const coordinates=this.view.entries.filter(e=>!dayId||e.dayId===dayId).flatMap(e=>e.route?.segments.filter(s=>s.status==='ready').flatMap(s=>s.geometry)??[]);if(!coordinates.length)return;
+  fit(dayId:string|null,extra:[number,number][]=[]){
+    const coordinates=this.view.entries.filter(e=>!dayId||e.dayId===dayId).flatMap(e=>e.route?.segments.filter(s=>s.status==='ready').flatMap(s=>s.geometry)??[]).concat(extra);if(!coordinates.length)return;
     let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity;for(const [lng,lat]of coordinates){west=Math.min(west,lng);south=Math.min(south,lat);east=Math.max(east,lng);north=Math.max(north,lat);}
     const height=this.map.getContainer().clientHeight;this.map.fitBounds([[west,south],[east,north]],{padding:{top:Math.min(170,height*.24),bottom:Math.min(150,height*.22),left:60,right:80},maxZoom:15.5,duration:700});
   }

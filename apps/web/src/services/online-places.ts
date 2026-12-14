@@ -18,6 +18,10 @@ export class OnlinePlaceProvider implements PlaceProvider {
     this.cache.set(query,{expires:Date.now()+30000,places});return places;
   }
   async getPlaceDetail(id:string,signal?:AbortSignal){return (await request<{place:Place}>(`/api/places/${encodeURIComponent(id)}`,signal)).place;}
+  async hotels(point:Coordinate<'WGS84'>,signal?:AbortSignal){
+    const params=new URLSearchParams({longitude:String(point.longitude),latitude:String(point.latitude),coordinateSystem:'WGS84'});
+    return (await request<{places:Place[]}>('/api/places/hotels?'+params,signal)).places;
+  }
   reverseGeocode(point:Coordinate<'WGS84'>,signal?:AbortSignal){
     const params=new URLSearchParams({longitude:String(point.longitude),latitude:String(point.latitude),coordinateSystem:point.coordinateSystem});
     return request<ReverseGeocodeResult>(`/api/places/reverse?${params}`,signal);

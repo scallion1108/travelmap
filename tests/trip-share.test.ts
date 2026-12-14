@@ -1,5 +1,6 @@
 import {beforeEach, afterEach, it, expect, vi} from 'vitest';
 import {gzipSync} from 'node:zlib';
+import {defaultBudget} from '../apps/web/src/services/budget';
 import {createShareLink, readShareLink, MAX_SHARE_BYTES} from '../apps/web/src/services/trip-share';
 import {captureTrip, useRouteLibrary} from '../apps/web/src/stores/route-library-store';
 import {restoreSaved, usePlacesStore, STORAGE_KEY} from '../apps/web/src/stores/places-store';
@@ -22,6 +23,29 @@ beforeEach(() => {
 });
 afterEach(() => {dispose?.(); dispose = undefined; vi.unstubAllGlobals();});
 const packed = (value: unknown) => '#trip=v1.' + gzipSync(JSON.stringify(value)).toString('base64url');
+
+it('keeps a single flight in the local plan and excludes it from sharing',async()=>{
+  const row={date:'2027-01-22',origin:'sha',destination:'ljg',number:'MU1234',depart:'09:00',arrive:'12:45',
+    price:1200,from:'虹桥机场',to:'三义机场',overnight:false,captured:Date.now(),source:'page' as const};
+  const p=usePlacesStore.getState();
+  p.addFlight(row);
+  p.setBudget({...defaultBudget,people:3,room:520});
+  p.addFlight({...row,price:999});
+  const timing={start:'08:00',pickup:75,stay:45,lead:135};
+  p.setFlightTiming('day-1',timing);
+  const original=captureTrip();
+  expect(original.trip.days[0].flightTiming).toEqual(timing);
+  expect(original.trip.flights).toEqual([row]);
+  expect(restoreSaved(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).flights).toEqual([row]);
+  const {url}=await createShareLink(original,'https://example.com/');
+  const shared=(await readShareLink(new URL(url).hash)).snapshot.trip;
+  expect(shared.flights).toEqual([]);
+  expect(shared.budget).toBeNull();
+  expect(captureTrip().trip.budget?.room).toBe(520);
+  expect(shared.days[0].flightTiming).toBeUndefined();
+  expect(captureTrip().trip.days[0].flightTiming).toEqual(timing);
+  expect(captureTrip().trip.flights).toEqual([row]);
+});
 
 it('shares only the current destinations, retains stable IDs and isolates the shared trip ID', async () => {
   const privatePlace = {...seedPlaces[0], id: 'custom-private', sourceId: 'custom-private', source: 'user', name: '未加入行程的私有地点'};

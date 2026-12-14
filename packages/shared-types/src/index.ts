@@ -8,8 +8,11 @@ export type DestinationRole = 'visit' | 'lodging' | 'waypoint';
 export type PlaceOrigin = 'scenic' | 'custom';
 export interface ReverseGeocodeResult {coordinate:Coordinate<'WGS84'>;address:string;nearby:{name:string;address:string}[];provider:'amap';updatedAt:string}
 export interface TemporarySelection { coordinate: Coordinate<'WGS84'>; isTemporary: true; requestId:string; addressStatus: 'loading'|'ready'|'error'|'unavailable'; result?:ReverseGeocodeResult; message?:string }
-export interface PlanDay { id: string; color?:string }
-export interface PlanStop { placeId: string; role: DestinationRole; dayId?: string }
+export interface FlightTiming {start:string;pickup:number;stay:number;lead:number}
+export interface Rental {endDayId:string;pickup:string;dropoff:string;from:string;to:string;rate:number;fee:number}
+export interface Stay {bookingId:string;rooms:number;rate:number}
+export interface PlanDay { id: string; color?:string;flightTiming?:FlightTiming;rental?:Rental }
+export interface PlanStop { placeId: string; role: DestinationRole; dayId?: string; stay?:Stay;visitMinutes?:number;carryOver?:boolean }
 export interface POIMapState { days?:PlanDay[]; viewMode?:RouteViewMode; dayId?: string; places: Place[]; stops: PlanStop[]; selectedId: string | null; category: PlaceCategory | 'all'; favoritesOnly: boolean; favorites: string[] }
 export type TravelMode = 'china-driving' | 'japan-transit';
 export interface Destination { id: string; place: Place; order: number; dayId: string; stayMinutes: number; role: 'visit' | 'lodging' | 'waypoint' }
@@ -17,7 +20,7 @@ export interface TripDay { id: string; tripId: string; date: string; order: numb
 export interface Trip { id: string; userId?: string; name: string; startDate?: string; endDate?: string; region: string; travelMode: TravelMode; days: TripDay[] }
 export type RouteStrategy = 'recommended' | 'highway' | 'avoid-highway' | 'less-tolls' | 'avoid-congestion';
 export interface RoutingPoint {id:string;name:string;coordinate:Coordinate<'WGS84'>}
-export interface RouteSegment { id: string; originId: string; destinationId: string; originName:string;destinationName:string;status:'ready'|'unavailable';distanceMeters: number|null; durationSeconds: number|null; geometry: [number, number][]; roads: string[];warnings:string[];error?:string;updatedAt:string }
+export interface RouteSegment { tollYuan?: number; id: string; originId: string; destinationId: string; originName:string;destinationName:string;status:'ready'|'unavailable';distanceMeters: number|null; durationSeconds: number|null; geometry: [number, number][]; roads: string[];warnings:string[];error?:string;updatedAt:string }
 export interface DrivingRoute { id: string; dayId: string; strategy: RouteStrategy; segments: RouteSegment[]; totalDistanceMeters: number; totalDurationSeconds: number; complete:boolean;coordinateSystem: 'WGS84'; updatedAt: string; provider: string }
 
 export type RouteViewMode='overview'|'day';

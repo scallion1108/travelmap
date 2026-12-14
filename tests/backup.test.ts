@@ -1,4 +1,5 @@
 import {useTripsStore} from '../apps/web/src/stores/trips-store';
+import {defaultBudget} from '../apps/web/src/services/budget';
 import {beforeEach, afterEach, it, expect, vi} from 'vitest';
 import {usePlacesStore, restoreSaved, STORAGE_KEY} from '../apps/web/src/stores/places-store';
 import {useFavoritesStore, FAVORITES_KEY} from '../apps/web/src/stores/favorites-store';
@@ -25,6 +26,15 @@ beforeEach(() => {
   useRouteLibrary.setState({favorites: [], backup: null, viewingId: null, editingId: null, error: '', message: ''});
 });
 afterEach(() => vi.unstubAllGlobals());
+it('retains private budget settings in local backups and favorite snapshots',()=>{
+  const budget={...defaultBudget,people:2,room:356,tickets:{[seedPlaces[0].id]:80}};
+  usePlacesStore.getState().setBudget(budget);
+  useRouteLibrary.getState().toggleFavorite();
+  usePlacesStore.getState().setBudget({...budget,people:5});
+  const {data}=validateBackup(JSON.parse(backupJson()));
+  expect(data.favoriteRoutes[0].snapshot.trip.budget).toEqual(budget);
+  expect(data.workspace.draft.trip.budget?.people).toBe(5);
+});
 function file() {
   useFavoritesStore.getState().toggle(seedPlaces[0]);
   useRouteLibrary.getState().toggleFavorite();

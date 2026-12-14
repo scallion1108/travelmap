@@ -31,12 +31,13 @@ export function createApiHandler(client:AmapClient){
       }else if(url.pathname==='/api/places/search'){
         const q=(url.searchParams.get('q')??'').trim();if(q.length<2||q.length>80)throw new ApiError(400,'QUERY','请输入 2–80 个字符的地点名称。');
         send(200,{places:await client.search(q,controller.signal)});
-      }else if(url.pathname==='/api/places/reverse'){
+      }else if(url.pathname==='/api/places/reverse'||url.pathname==='/api/places/hotels'){
         const lng=url.searchParams.get('longitude'),lat=url.searchParams.get('latitude');
         if(!lng||!lat||!/^[-+]?\d+(\.\d+)?$/.test(lng)||!/^[-+]?\d+(\.\d+)?$/.test(lat)||url.searchParams.get('coordinateSystem')!=='WGS84')throw new ApiError(400,'COORDINATE','请传入有效 WGS84 经纬度。');
         const point:Coordinate<'WGS84'>={longitude:Number(lng),latitude:Number(lat),coordinateSystem:'WGS84'};
         if(Math.abs(point.longitude)>180||Math.abs(point.latitude)>90)throw new ApiError(400,'COORDINATE','经纬度超出范围。');
-        send(200,await client.reverse(point,controller.signal));
+        if(url.pathname==='/api/places/hotels')send(200,{places:await client.hotels(point,controller.signal)});
+        else send(200,await client.reverse(point,controller.signal));
       }else if(url.pathname.startsWith('/api/places/amap-')){
         const id=url.pathname.slice('/api/places/amap-'.length);if(!/^[a-zA-Z0-9]{5,40}$/.test(id))throw new ApiError(400,'ID','地点 ID 无效。');
         send(200,{place:await client.detail(id,controller.signal)});

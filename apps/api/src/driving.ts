@@ -27,6 +27,7 @@ export function parseDrivingSegment(data:Record<string,unknown>,origin:RoutingPo
   const paths=record(data.route).paths,path=record(Array.isArray(paths)?paths[0]:null);
   if(!Object.keys(path).length)throw new ApiError(422,'NO_ROUTE','未找到可行驾车道路，请改选入口或停车场。');
   const distance=numeric(path.distance),duration=numeric(record(path.cost).duration);
+  const toll=numeric(record(path.cost).tolls);
   if(!Number.isFinite(distance)||distance<0||!Number.isFinite(duration)||duration<0)throw new ApiError(502,'ROUTE_DATA','路线距离或时间缺失，请重试。');
   const geometry:[number,number][]=[],roads:string[]=[];
   if(!Array.isArray(path.steps))throw new ApiError(502,'ROUTE_DATA','路线道路数据缺失，请重试。');
@@ -45,7 +46,7 @@ export function parseDrivingSegment(data:Record<string,unknown>,origin:RoutingPo
     if(gap>200)warnings.push(`${label}距道路端点约 ${Math.round(gap)} 米；此路线未直达选点，请核实或改选入口/停车场。`);
   }
   if(String(path.restriction)==='1')warnings.push('此路线存在未能规避的限行路段。');
-  return {id:`${origin.id}>${destination.id}`,originId:origin.id,destinationId:destination.id,originName:origin.name,destinationName:destination.name,status:'ready',distanceMeters:distance,durationSeconds:duration,geometry,roads,warnings,updatedAt:new Date().toISOString()};
+  return {id:`${origin.id}>${destination.id}`,originId:origin.id,destinationId:destination.id,originName:origin.name,destinationName:destination.name,status:'ready',...(Number.isFinite(toll)&&toll>=0?{tollYuan:toll}:{}),distanceMeters:distance,durationSeconds:duration,geometry,roads,warnings,updatedAt:new Date().toISOString()};
 }
 export class DrivingService {
   private client:AmapClient;private cache=new Map<string,{expires:number;segment:RouteSegment}>();private keyState=false;

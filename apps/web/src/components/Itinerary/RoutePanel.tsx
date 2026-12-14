@@ -1,3 +1,4 @@
+import {routeStops} from '../../services/journey';
 import { tripPlaces } from '../../services/trip-catalog';
 import { Route,RefreshCw,Maximize2 } from 'lucide-react';
 import { useRouteStore } from '../../stores/route-store';
@@ -9,11 +10,11 @@ export const formatDistance=(meters:number)=>meters<1000?`${Math.round(meters)} 
 export const formatDuration=(seconds:number)=>{const minutes=Math.ceil(seconds/60);return minutes<60?`${minutes} 分钟`:`${Math.floor(minutes/60)} 小时${minutes%60?` ${minutes%60} 分钟`:''}`;};
 export function RoutePanel(){
   const s=useRouteStore(),p=usePlacesStore(),route=s.route,stale=s.status!=='ready';
-  const today=p.stops.filter(stop=>stop.dayId===p.activeDayId);
+  const today=routeStops(p,p.activeDayId);
   const lookup=new Map(tripPlaces(p).map(p=>[p.id,p.name]));
   return <section className="driving-panel" aria-label="驾车路线"><h3><Route size={16}/>第 {p.days.findIndex(d=>d.id===p.activeDayId)+1} 天驾车路线</h3>
     <label className="route-strategy">路线偏好<select aria-label="驾车路线偏好" disabled={p.readOnly} value={s.strategy} onChange={e=>s.setStrategy(e.target.value as RouteStrategy)}>{Object.entries(routeStrategies).map(([id,item])=><option key={id} value={id}>{item.label}</option>)}</select></label>
-    {!!today.length&&<p className="day-route-ends">起点：{lookup.get(today[0].placeId)}<br/>终点：{lookup.get(today.at(-1)!.placeId)}<br/>{today.filter(stop=>stop.role==='lodging').map(stop=>`住宿：${lookup.get(stop.placeId)}`).join(' · ')||'未设置住宿地点'}</p>}
+    {!!today.length&&<p className="day-route-ends">起点：{lookup.get(today[0].placeId)}<br/>终点：{lookup.get(today.at(-1)!.placeId)}<br/>{today.filter(stop=>stop.role==='lodging'&&!('carried' in stop)).map(stop=>`住宿：${lookup.get(stop.placeId)}`).join(' · ')||'未设置住宿地点'}</p>}
     {route&&Date.now()-Date.parse(route.updatedAt)>86400000&&<p className="route-warning">道路缓存已超过 24 小时，可重新规划获取最新结果。</p>}
     {s.status==='idle'?<p>至少加入两个地点，将按行程顺序规划路线。</p>:<>
       {s.status==='loading'&&<p className="route-progress" aria-live="polite">正在更新驾车路线…</p>}
