@@ -1,9 +1,10 @@
 import {useTripsStore} from '../stores/trips-store';
-import { PanelHeading, HeaderTools } from '../components/SectionNav';
+import {HeaderTools} from '../components/SectionNav';
+import {JourneyEntry} from '../components/Itinerary/JourneyEntry';
 import {BackupDialog} from '../components/Itinerary/BackupDialog';
 import { tripPlaces } from '../services/trip-catalog';
 import { useEffect, useState } from 'react';
-import { Download, ArrowDownLeft, ArrowUpRight, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Info, Layers, LocateFixed, MapPin, Mountain, Route, Search, Star, SlidersHorizontal, TrainFront, X } from 'lucide-react';
+import { Download, ArrowDownLeft, ArrowUpRight, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, FolderOpen, Info, Layers, LocateFixed, MapPin, Mountain, Route, Search, Star, SlidersHorizontal, TrainFront, X } from 'lucide-react';
 import { regions } from '@travelmap/geo-utils';
 import {FullscreenControl} from '../components/Map/FullscreenControl';
 import { MapCanvas } from '../components/Map/MapCanvas';
@@ -53,8 +54,13 @@ export function ExplorePage({active}:{active:boolean}) {
     </HeaderTools>}
     <div className="workspace">
       <aside className="sidebar" aria-label="旅行面板" hidden={!s.panelOpen}>
-        <PanelHeading title={p.tab==='explore'?'探索目的地':p.tab==='plan'?'行程规划':'我的收藏'}/>
-        <div className="panel-tabs" aria-label="旅行内容"><button className={p.tab==='explore'?'active':''} onClick={()=>p.setTab('explore')}><Compass size={15}/>探索</button><button className={p.tab==='plan'?'active':''} onClick={()=>p.setTab('plan')}><Route size={15}/>我的行程 <small>{p.stops.length}</small></button><button className={p.tab==='favorites'||p.tab==='routes'?'active':''} onClick={()=>p.setTab('favorites')}><Star size={15}/>我的收藏</button></div>
+        <JourneyEntry/>
+        <div className="panel-tabs" aria-label="旅行内容">
+          <button className={p.tab==='explore'?'active':''} onClick={()=>p.setTab('explore')}><Compass size={15}/>探索</button>
+          <button data-save-target="drafts" className={p.tab==='routes'?'active':''} onClick={()=>p.setTab('routes')}><FolderOpen size={15}/>草稿</button>
+          <button data-save-target="plans" className={p.tab==='plans'?'active':''} onClick={()=>p.setTab('plans')}><Route size={15}/>计划</button>
+          <button data-save-target="favorites" className={p.tab==='favorites'?'active':''} onClick={()=>p.setTab('favorites')}><Star size={15}/>收藏</button>
+        </div>
         <div className="sidebar-body">
           <PlacePanel/>
           {p.tab==='explore' && <>

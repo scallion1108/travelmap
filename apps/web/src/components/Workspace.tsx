@@ -5,6 +5,7 @@ import {ExplorePage} from '../pages/ExplorePage';
 import {MemoriesPage} from '../memories/MemoriesPage';
 import {ShareEntry} from './Itinerary/ShareEntry';
 import {SectionNav,ToolsContext} from './SectionNav';
+import {SaveGuide} from './SaveGuide';
 import './workspace.css';
 
 export function Workspace(){
@@ -19,6 +20,7 @@ export function Workspace(){
   if(!memories&&pathname!=='/')return <Navigate to="/" replace/>;
   return <MapContext.Provider value={map}>
     <div className="travel-shell" data-section={memories?'memories':'plan'}>
+      <SaveGuide/>
       <header className="topbar">
         <SectionNav/>
         <div className="workspace-tools" ref={setTools}/>

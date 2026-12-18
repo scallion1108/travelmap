@@ -16,8 +16,7 @@
 .journey-dialog label{font-size:12px;color:#526960;display:grid;gap:4px;margin:10px 0;min-width:0}
 .journey-dialog :is(input,select){width:100%;min-width:0;border:1px solid #cdded7;background:white;box-sizing:border-box;color:var(--ink);font-size:14px;border-radius:9px;height:39px;padding:6px 9px}
 .journey-dialog .journey-pair{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-.journey-dialog .journey-near,.journey-summary{color:var(--pine);background:var(--wash);padding:9px 12px;border-radius:10px;margin:7px 0;font-weight:600}
-.journey-dialog .journey-near{width:100%}
+.journey-summary{color:var(--pine);background:var(--wash);padding:9px 12px;border-radius:10px;margin:7px 0;font-weight:600}
 .journey-dialog :is(p,small){display:block;font-size:12px;color:var(--muted);margin:5px 0}
 .journey-dialog :is([role=alert],[data-conflict=true]){color:#ab491a;background:#fff3e8;border-radius:8px;padding:6px 10px}
 .journey-dialog button:disabled{cursor:default;opacity:.45}

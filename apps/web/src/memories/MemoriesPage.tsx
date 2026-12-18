@@ -1,3 +1,4 @@
+import {PlanStops} from './PlanStops';
 import {lazy,Suspense,useMemo,useEffect,useRef,useState} from 'react';
 import {FullscreenControl} from '../components/Map/FullscreenControl';
 import {DateField} from '../components/DateField';
@@ -94,6 +95,7 @@ export function MemoriesPage({active}:{active:boolean}){
  <section id="memory-help" popover="auto" aria-label="旅行记忆使用帮助">
    <strong>旅行记忆</strong>
    <p>导入照片后，有位置的照片会自动上图。没有位置的照片可在「待定位照片」里手动标点。</p>
+   <p>在「草稿」加入旅行计划，再从「计划」导入记忆。点地图站点或站名旁的相机，可直接上传到该位置。</p>
    <p>选择相册查看足迹，再点一次回到总览。打开「旅行回放」，按拍摄顺序重温旅程。</p>
    <p>照片只保存在本浏览器中，清理数据前请备份。</p>
  </section>
@@ -105,6 +107,7 @@ export function MemoriesPage({active}:{active:boolean}){
      <MapPin size={16} aria-hidden="true"/>待定位照片 <b>{unlocated}</b><ChevronRight size={16} aria-hidden="true"/>
    </button>}
  </div>
+ {album?.route&&<PlanStops key={album.id} route={album.route}/>}
  <button className={`memory-album-row ${!inlineOverview&&!album&&s.filter!=='unlocated'?'active':''}`} onClick={()=>chooseAlbum(null)}><Images size={20}/><span><strong>全部旅行记忆</strong><small>{s.data.photos.length} 张照片 · {s.data.albums.length} 本相册</small></span></button>
  <div className="memory-heading"><h2>我的相册</h2><button disabled={s.busy||!s.loaded} aria-label="新建相册" onClick={()=>setEditing('new')}><Plus size={16}/>新建相册</button></div>
  <button className="album-overview-entry" aria-current={inlineOverview?"page":undefined} aria-label="地图总览" aria-haspopup="dialog" disabled={!s.loaded||s.busy||!!s.locating.length} onClick={()=>setOverview(true)}>

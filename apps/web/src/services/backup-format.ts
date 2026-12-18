@@ -124,7 +124,7 @@ function snapshot(value: unknown, warnings: string[]): TripSnapshot {
     } as DrivingRoute;
     cache[id] = {inputKey: e.inputKey, route};
   }
-  const clean = validateSnapshot({snapshotVersion: 1, trip: plan, strategy: raw.strategy, cache});
+  const clean = validateSnapshot({snapshotVersion: 1, trip: plan, strategy: raw.strategy, cache,sourceFavoriteId:raw.sourceFavoriteId,sourceTripId:raw.sourceTripId,sourceRevision:raw.sourceRevision});
   if (!clean) throw new Error('路线策略不支持。');
   if (Object.keys(clean.cache).length !== Object.keys(cache).length) warnings.push('部分道路缓存失效，已保留地点和规划参数，打开时可重新计算。');
   // Recompute totals from validated roads; never trust imported summary numbers.
@@ -154,13 +154,13 @@ export function validateBackup(value: unknown): BackupPreview {
     if (f.destinationId !== p.id) throw new Error('地点收藏 ID 不匹配。');
     return {id: string(f.id, '收藏 ID'), destinationId: p.id, place: p, favoritedAt: f.favoritedAt === null ? null : date(f.favoritedAt, '收藏日期')};
   });
-  const favoriteRoutes = array(raw.favoriteRoutes, '路线收藏', 30).map(f => {
-    object(f, '路线收藏'); const route = snapshot(f.snapshot, warnings);
-    if (f.tripId !== route.trip.tripId) throw new Error('路线收藏与旅行 ID 不匹配。');
+  const favoriteRoutes = array(raw.favoriteRoutes, '路线草稿', 30).map(f => {
+    object(f, '路线草稿'); const route = snapshot(f.snapshot, warnings);
+    if (f.tripId !== route.trip.tripId) throw new Error('路线草稿与旅行 ID 不匹配。');
     return {id: string(f.id, '收藏 ID'), tripId: f.tripId, favoriteName: string(f.favoriteName, '收藏名称', 80), favoritedAt: date(f.favoritedAt, '收藏日期'), snapshot: route};
   });
   unique(favoritePlaces, f => f.id, '地点收藏'); unique(favoritePlaces, f => f.destinationId, '地点收藏');
-  unique(favoriteRoutes, f => f.id, '路线收藏'); unique(favoriteRoutes, f => f.tripId, '路线收藏');
+  unique(favoriteRoutes, f => f.id, '路线草稿'); unique(favoriteRoutes, f => f.tripId, '路线草稿');
   const editingRouteId = workspace.editingRouteId === null ? null : string(workspace.editingRouteId, '编辑中的收藏 ID');
   if (editingRouteId && (!returnTrip || !favoriteRoutes.some(f => f.id === editingRouteId))) warnings.push('原编辑收藏已不存在，行程将作为普通可编辑计划恢复。');
   const plans: TripSnapshot[] = raw.version === 1

@@ -45,7 +45,7 @@ function FlightDialog({trip,initial,day,close}:{trip:string;initial:string;day:n
   const version=()=>document.documentElement.dataset.travelmapFlights;
   const [assistant,setAssistant]=useState(version);
   const localHelper=['127.0.0.1','localhost'].includes(location.hostname)&&location.port==='5173';
-  const linked=assistant==='0.4.0'||localHelper&&assistant==='0.3.0';
+  const linked=/^0\.4\.\d+$/.test(assistant??'')||localHelper&&assistant==='0.3.0';
   const progress=useRef('');
   const [busy,setBusy]=useState(false);
   const [rows,setRows]=useState<Quote[]>([]);
@@ -97,11 +97,11 @@ function FlightDialog({trip,initial,day,close}:{trip:string;initial:string;day:n
     progress.current='';
     received.current=false;
     setBusy(true);
-    setMessage('正在获取携程直飞报价…');
+    setMessage('正在查询直飞报价，加载缓慢时可能短暂显示携程窗口。');
     window.clearTimeout(timer.current);
     timer.current=window.setTimeout(()=>{
       cancel();
-      if(!received.current)setMessage('查询超时，未收到直飞报价。请稍后重试。');
+      setMessage(received.current?'查询超时，已保留收到的报价，航班可能不全。':'查询超时，未收到直飞报价。请稍后重试。');
     },27000);
   }
   function accept(items:Flight[],source:Quote['source']){
@@ -130,13 +130,17 @@ function FlightDialog({trip,initial,day,close}:{trip:string;initial:string;day:n
       if(d.status==='empty'||d.status==='unparsed'){
         if(!received.current){
           progress.current=d.status;
-          setMessage(d.status==='empty'?'已连接携程，等待航班列表加载…':'已看到票价，正在核对直飞航班号和起降时间…');
+          setMessage(d.status==='empty'?'正在加载航班，携程窗口可能短暂出现，无需操作。':'已看到票价，正在核对直飞航班号和起降时间…');
         }
         return;
       }
       if(d.status==='ok'&&Array.isArray(d.rows)){accept(d.rows,'page');return;}
       cancel();
-      if(received.current||d.status==='done')return;
+      if(d.status==='done')return;
+      if(received.current){
+        setMessage('查询提前结束，已保留收到的报价，航班可能不全。');
+        return;
+      }
       if(d.status==='blocked')setMessage('携程限制了本次访问，未返回航班。可粘贴已打开页面的航班信息，或稍后再试。');
       else if(d.status==='reader-error')setMessage('读取页面出错，请重新加载机票助手并刷新本页。');
       else if(d.status==='verification')setMessage('携程要求登录或验证，本次查价已停止。可在携程完成验证后重试。');
@@ -183,7 +187,7 @@ function FlightDialog({trip,initial,day,close}:{trip:string;initial:string;day:n
       {valid&&validStartDate(proposed)&&validStartDate(end)&&proposed!==p.startDate&&
         <button onClick={()=>setShifting(!shifting)}>同步行程日期</button>}</div>:
       !localHelper?<small>可粘贴航班信息，或使用 TravelMap 0.4 机票助手在本站查价。</small>:<details className="flight-install" open><summary>{assistant?'请更新机票助手':'当前浏览器未连接机票助手'}</summary>
-        在安装助手的 Edge 或 Chrome 中打开本页。扩展管理页点击助手的「重新加载」，确认版本为 0.4.0，再刷新本页。首次安装请选择「加载解压缩的扩展」，打开 <code>extensions/flight-reader</code>。
+        在安装助手的 Edge 或 Chrome 中打开本页。扩展管理页点击助手的「重新加载」，确认版本为 0.4.1，再刷新本页。首次安装请选择「加载解压缩的扩展」，打开 <code>extensions/flight-reader</code>。
       </details>}
     {shifting&&<div className="flight-shift">
       <strong>第 {anchor+1} 天对齐 {q.date}</strong>

@@ -1,3 +1,4 @@
+import {showSaveGuide} from '../SaveGuide';
 import {useFavoritesStore} from '../../stores/favorites-store';
 import { tripPlaces } from '../../services/trip-catalog';
 import { useState } from 'react';
@@ -18,7 +19,14 @@ export function PlaceDetail({place}:{place:Place}) {
     <button className="detail-close" aria-label="关闭景点详情" onClick={()=>s.select(null)}><X size={18}/></button>
     {place.image&&!failed?<><img decoding="async" className="place-photo" src={place.image.url} alt={`${place.name}风景`} onError={()=>setFailed(true)}/><div className="photo-credit"><a href={place.image.sourceUrl} target="_blank" rel="noreferrer">{place.image.author}</a> · <a href={place.image.licenseUrl} target="_blank" rel="noreferrer">{place.image.license}</a> · 显示裁剪</div></>:<div className={`place-placeholder ${place.category}`}><Mountain size={52} strokeWidth={1}/><span>{failed?'图片暂时无法加载':'暂无已授权照片'}</span></div>}
     <div className="detail-body"><span className="category-tag" style={{color:category.color}}>{category.icon} {category.name}</span>{display&&<span className={`destination-code ${display.origin}`} aria-label={`地点编号 ${display.displayCode}`}>{display.displayCode}</span>}<h2>{place.name}</h2><p className="place-address"><MapPin size={13}/>{place.address}</p><p className="place-description">{place.description}</p>
-      <p className="trip-detail-day">当前安排：第 {s.days.findIndex(d=>d.id===s.activeDayId)+1} 天</p><div className="place-actions"><button className="add-place" disabled={p_readOnly||added} onClick={()=>s.addStop(place.id)}>{added?<Check size={16}/>:<Plus size={16}/>} {added?'已加入行程':'加入行程'}</button><button className={`favorite-button ${favorite?'saved':''}`} aria-label={favorite?'取消收藏':'收藏景点'} aria-pressed={favorite} onClick={()=>s.toggleFavorite(place.id)}><Star size={18} fill={favorite?'currentColor':'none'}/></button></div>
+      <p className="trip-detail-day">当前安排：第 {s.days.findIndex(d=>d.id===s.activeDayId)+1} 天</p><div className="place-actions"><button className="add-place" disabled={p_readOnly||added} onClick={e=>{
+        const from=e.currentTarget.getBoundingClientRect();s.addStop(place.id);
+        if(usePlacesStore.getState().stops.length>s.stops.length)showSaveGuide('stop',from);
+      }}>{added?<Check size={16}/>:<Plus size={16}/>} {added?'已加入行程':'加入行程'}</button><button className={`favorite-button ${favorite?'saved':''}`} aria-label={favorite?'取消收藏':'收藏景点'} aria-pressed={favorite} onClick={e=>{
+        const from=e.currentTarget.getBoundingClientRect();
+        s.toggleFavorite(place.id);
+        if(!favorite&&useFavoritesStore.getState().places.some(f=>f.destinationId===place.id))showSaveGuide('place',from);
+      }}><Star size={18} fill={favorite?'currentColor':'none'}/></button></div>
       {(feedback.message||feedback.error)&&<p aria-live="polite" className="library-feedback">{feedback.error||feedback.message}</p>}
       <button className="nearby-button" onClick={()=>{s.showNearby(place.coordinate);useMapStore.setState({panelOpen:true});}}><Navigation size={14}/>查看附近已收录地点</button>
       <CustomPlaceActions place={place}/>

@@ -9,7 +9,7 @@ import {dayDate} from '../services/trip-days';
 import {roadPoints,routeStops} from '../services/journey';
 import {routeInputKey,routeStrategies} from '../../../../packages/geo-utils/src/route-plan';
 export const LIBRARY_KEY='travelmap-route-library-v1';
-export interface TripSnapshot {trip:Saved;strategy:RouteStrategy;cache:Record<string,DailyRouteCache>;endDate:string;statistics:{distance:number;duration:number;segments:number;complete:boolean};snapshotVersion:1}
+export interface TripSnapshot {sourceFavoriteId?:string;sourceTripId?:string;sourceRevision?:string;trip:Saved;strategy:RouteStrategy;cache:Record<string,DailyRouteCache>;endDate:string;statistics:{distance:number;duration:number;segments:number;complete:boolean};snapshotVersion:1}
 export interface FavoriteRoute {id:string;tripId:string;favoriteName:string;favoritedAt:string;snapshot:TripSnapshot}
 let copyGuard:(snapshot:TripSnapshot)=>string|null=()=>null;
 export function registerTripCopyGuard(guard:(snapshot:TripSnapshot)=>string|null){copyGuard=guard;return ()=>{copyGuard=()=>null;};}
@@ -41,7 +41,11 @@ export function validateSnapshot(value:unknown):TripSnapshot|null{
   }
   const stats=raw.statistics;
   const statistics=stats&&[stats.distance,stats.duration,stats.segments].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>=0)?stats:{distance:0,duration:0,segments:0,complete:false};
-  return {trip,strategy:raw.strategy,cache,statistics,endDate:dayDate(trip.startDate,trip.days.length-1),snapshotVersion:1};
+  const source=raw.sourceFavoriteId;
+  return {trip,strategy:raw.strategy,cache,statistics,endDate:dayDate(trip.startDate,trip.days.length-1),snapshotVersion:1,
+    ...(typeof source==='string'&&/^[\w-]{1,100}$/.test(source)?{sourceFavoriteId:source,
+      ...(typeof raw.sourceTripId==='string'&&/^[\w-]{1,100}$/.test(raw.sourceTripId)?{sourceTripId:raw.sourceTripId}:{}),
+      ...(typeof raw.sourceRevision==='string'&&raw.sourceRevision.length<=40?{sourceRevision:raw.sourceRevision}:{})}:{})};
 }
 function restoreLibrary(){
   try{const raw=JSON.parse(localStorage.getItem(LIBRARY_KEY)||'{}');const favorites:FavoriteRoute[]=Array.isArray(raw.favorites)?raw.favorites.flatMap((f:FavoriteRoute)=>{const snapshot=validateSnapshot(f?.snapshot);return snapshot&&typeof f.id==='string'&&typeof f.favoriteName==='string'&&f.favoriteName.trim()&&typeof f.favoritedAt==='string'?[{...f,tripId:snapshot.trip.tripId,favoriteName:f.favoriteName.slice(0,80),snapshot}]:[];}).slice(0,30):[];return {favorites,backup:validateSnapshot(raw.backup),editingId:typeof raw.editingId==='string'?raw.editingId:null};}catch{return {favorites:[],backup:null,editingId:null};}
@@ -53,20 +57,21 @@ function apply(snapshot:TripSnapshot,readOnly:boolean){
   usePlacesStore.setState({...copy(snapshot.trip),favorites:useFavoritesStore.getState().places.map(f=>f.destinationId),readOnly,routeViewMode:'overview',viewRevision:usePlacesStore.getState().viewRevision+1,selectedId:null,focusId:null,temporarySelection:null,tab:'plan',nearbyPoint:null});
 }
 export const useRouteLibrary=create<LibraryState>((set,get)=>{
-  const persist=(next:Partial<LibraryState>)=>{const state={...get(),...next};try{const json=JSON.stringify({version:1,favorites:state.favorites,backup:state.backup,editingId:state.editingId});if(json.length>4000000)throw new Error('full');localStorage.setItem(LIBRARY_KEY,json);set({...next,error:''});return true;}catch{set({error:'本机收藏空间不足或不可用，操作未保存。请先删除不需要的收藏记录。',message:''});return false;}};
+  const persist=(next:Partial<LibraryState>)=>{const state={...get(),...next};try{const json=JSON.stringify({version:1,favorites:state.favorites,backup:state.backup,editingId:state.editingId});if(json.length>4000000)throw new Error('full');localStorage.setItem(LIBRARY_KEY,json);set({...next,error:''});return true;}catch{set({error:'本机草稿空间不足或不可用，操作未保存。请先删除不需要的草稿。',message:''});return false;}};
   const save=(replaceId?:string)=>{
-    const snapshot=captureTrip(),existing=get().favorites.find(f=>f.id===replaceId);
-    if(!existing&&get().favorites.length>=30){set({error:'最多保存 30 条路线收藏，请先整理已有收藏。'});return false;}
-    const favorite:FavoriteRoute={id:existing?.id??crypto.randomUUID(),tripId:snapshot.trip.tripId,favoriteName:snapshot.trip.tripName,favoritedAt:existing?.favoritedAt??new Date().toISOString(),snapshot};
-    return persist({favorites:[...get().favorites.filter(f=>f.id!==favorite.id),favorite],message:existing?'已更新原收藏':'已加入收藏'});
+    const snapshot=captureTrip(),existing=get().favorites.find(f=>replaceId?f.id===replaceId:f.tripId===snapshot.trip.tripId);
+    if(existing)snapshot.trip.tripId=existing.tripId;
+    if(!existing&&get().favorites.length>=30){set({error:'最多保存 30 条路线草稿，请先整理已有草稿。'});return false;}
+    const favorite:FavoriteRoute={id:existing?.id??crypto.randomUUID(),tripId:snapshot.trip.tripId,favoriteName:snapshot.trip.tripName,favoritedAt:new Date().toISOString(),snapshot};
+    return persist({favorites:[...get().favorites.filter(f=>f.id!==favorite.id),favorite],message:existing?'已更新草稿':'已保存草稿'});
   };
   return {...restoreLibrary(),viewingId:null,viewingShared:false,message:'',error:'',
-    toggleFavorite:()=>{const p=usePlacesStore.getState(),existing=get().favorites.find(f=>f.tripId===p.tripId);if(existing)get().remove(existing.id);else save();},
-    remove:id=>{persist({favorites:get().favorites.filter(f=>f.id!==id),message:'已取消收藏，原旅行计划仍保留。'});},
-    rename:(id,name)=>{name=name.trim();if(!name||name.length>80)return;persist({favorites:get().favorites.map(f=>f.id===id?{...f,favoriteName:name,snapshot:{...f.snapshot,trip:{...f.snapshot.trip,tripName:name,updatedAt:new Date().toISOString()}}}:f),message:'收藏路线名称已更新'});},
+    toggleFavorite:()=>{if(!usePlacesStore.getState().readOnly)save();},
+    remove:id=>{persist({favorites:get().favorites.filter(f=>f.id!==id),message:'已删除草稿，行程和相册仍保留。'});},
+    rename:(id,name)=>{name=name.trim();if(!name||name.length>80)return;persist({favorites:get().favorites.map(f=>f.id===id?{...f,favoriteName:name,snapshot:{...f.snapshot,trip:{...f.snapshot.trip,tripName:name,updatedAt:new Date().toISOString()}}}:f),message:'草稿名称已更新'});},
     open:id=>{const favorite=get().favorites.find(f=>f.id===id);if(!favorite)return;
       if(!get().backup&&!persist({backup:captureTrip()}))return;
-      clearShareUrl();set({viewingId:id,viewingShared:false,editingId:null,message:'正在查看收藏快照，原行程已保留。'});apply(favorite.snapshot,true);
+      clearShareUrl();set({viewingId:id,viewingShared:false,editingId:null,message:'正在预览草稿，原行程已保留。'});apply(favorite.snapshot,true);
     },
     openShared:snapshot=>{
       if(!get().backup&&!persist({backup:captureTrip()}))return false;
@@ -75,8 +80,8 @@ export const useRouteLibrary=create<LibraryState>((set,get)=>{
     returnToDraft:()=>{const backup=get().backup;if(!backup)return;clearShareUrl();apply(backup,false);persist({backup:null,viewingId:null,viewingShared:false,editingId:null,message:'已返回原行程'});},
     editCopy:()=>{const p=usePlacesStore.getState();if(!p.readOnly)return;const snapshot=captureTrip();snapshot.trip.tripId=`trip-${crypto.randomUUID()}`;snapshot.trip.tripName=`${snapshot.trip.tripName.slice(0,75)} · 副本`;snapshot.trip.createdAt=new Date().toISOString();
       const copyError=copyGuard(snapshot);if(copyError){set({error:copyError,message:''});return;}
-      if(!persist({editingId:get().viewingId,viewingId:null,message:'正在编辑副本；完成后请选择更新原收藏或另存新收藏。'}))return;apply(snapshot,false);
+      if(!persist({editingId:get().viewingId,viewingId:null,message:'正在编辑副本；完成后请选择更新原草稿或另存新草稿。'}))return;apply(snapshot,false);
     },
-    saveEdit:replace=>{const id=get().editingId;if(replace&&!get().favorites.some(f=>f.id===id)){set({error:'原收藏已取消，请另存为新收藏。'});return;}if(save(replace?id??undefined:undefined))persist({editingId:null});},
+    saveEdit:replace=>{const id=get().editingId;if(replace&&!get().favorites.some(f=>f.id===id)){set({error:'原草稿已删除，请另存为新草稿。'});return;}if(save(replace?id??undefined:undefined))persist({editingId:null});},
   };
 });

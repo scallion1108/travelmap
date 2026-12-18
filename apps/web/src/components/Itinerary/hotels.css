@@ -1,0 +1,62 @@
+.sidebar:has(>.hotel-drawer)>:not(.hotel-drawer){display:none!important}
+#root .sidebar:has(>.hotel-drawer){width:clamp(372px,29vw,440px)}
+#root .sidebar>.hotel-drawer{
+  position:relative;inset:auto;display:block;margin:0;box-shadow:none;
+  width:100%;max-width:none;height:100%;max-height:none;border-radius:0;
+  padding:0 18px;background:#fff;overflow:auto;scrollbar-width:thin
+}
+.hotel-drawer>header,.hotel-drawer footer{position:sticky;z-index:1;background:#fff;padding:12px 0}
+.hotel-drawer>header{top:0;color:var(--pine);border-bottom:1px solid var(--line)}
+.hotel-drawer footer{bottom:0;box-shadow:0 -8px 12px white;justify-content:space-between}
+.hotel-drawer footer strong{font-size:17px;color:var(--pine)}
+.hotel-drawer footer small{margin:0}
+.hotel-drawer footer button{padding:8px;font-size:12px}
+.hotel-drawer footer .journey-save{font-size:14px;padding-inline:14px}
+.hotel-drawer select{white-space:nowrap;text-overflow:ellipsis}
+.hotel-origin{margin:5px 0 10px;padding:10px;background:var(--wash);border-radius:12px}
+.hotel-drawer .hotel-origin label{display:flex;align-items:center;gap:5px;margin:0 0 7px;color:var(--pine);font-weight:600}
+.hotel-origin>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.hotel-drawer .hotel-origin button{background:var(--accent);color:white;padding-inline:12px}
+.hotel-drawer .hotel-origin button:hover{background:var(--pine)}
+.hotel-origin small[role=status]{margin:7px 0 0;color:var(--pine)}
+.workspace-canvas[data-mode=plan].hotel-picking .maplibregl-canvas{cursor:crosshair!important}
+.workspace-canvas[data-mode=plan].hotel-picking .hotel-map-pin{pointer-events:none;opacity:.5}
+.workspace-canvas[data-mode=memories] .hotel-search-center{display:none}
+.hotel-search-center{
+  width:17px;height:17px;background:var(--accent);border-radius:50%;border:3px solid white;
+  box-shadow:0 0 0 7px #13775c40,0 1px 6px #132e2855;pointer-events:none;z-index:9
+}
+.hotel-drawer .hotel-results{max-height:clamp(150px,29vh,330px);scrollbar-width:thin;border:1px solid var(--line);border-radius:12px}
+.sidebar .hotel-drawer .hotel-results button{display:grid;grid-template-columns:26px 1fr;justify-items:start;padding:11px 10px;gap:2px 8px;border-radius:0;color:var(--ink)}
+.hotel-drawer header h2{font-weight:650}
+.hotel-drawer .hotel-results b{font-size:14px;overflow-wrap:anywhere}
+.hotel-results button+button{border-top:1px solid var(--line)}
+.hotel-results button span,.hotel-map-pin{
+  font:600 12px/1 var(--font-sans);display:grid;place-items:center;
+  background:var(--mint);color:var(--accent);border-radius:50%;height:24px;min-width:24px
+}
+.hotel-results button span{grid-row:1/3;align-self:center}
+.hotel-drawer .hotel-results button[aria-pressed=true] span{background:var(--accent);color:white}
+.hotel-drawer .hotel-results small{line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.workspace-canvas[data-mode=memories] .hotel-map-pin{display:none}
+.workspace-canvas .hotel-map-pin{
+  background:white;color:var(--pine);border:2px solid var(--accent);height:30px;min-width:30px;
+  box-shadow:0 3px 9px #092c2a33;cursor:pointer;z-index:10;padding:0 4px
+}
+.workspace-canvas .hotel-map-pin[aria-pressed=true],.workspace-canvas .hotel-map-pin:hover{
+  color:white;background:var(--accent);border-color:white;z-index:11
+}
+.workspace-canvas .hotel-map-pin[aria-pressed=true]{
+  display:block;border-radius:14px;padding:0 14px;font-size:14px;height:38px;
+  max-width:min(240px,48vw);text-overflow:ellipsis;overflow:hidden;white-space:nowrap
+}
+.hotel-drawer .hotel-quote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.hotel-drawer .hotel-quote button{border:1px solid #bedbd1;padding:7px 11px;min-height:34px}
+.hotel-drawer .hotel-quote button:first-child{background:var(--mint);border-color:transparent}
+.hotel-drawer .hotel-quote small{flex-basis:100%;margin:0}
+.hotel-drawer .hotel-quote textarea{resize:vertical;min-height:70px;flex-basis:100%;padding:9px;border:1px solid var(--line);border-radius:10px;font:13px var(--font-sans)}
+@media(max-width:760px){
+  #root .app .sidebar:has(>.hotel-drawer){top:auto;bottom:0;width:100%;height:52dvh;z-index:15;border-radius:15px 15px 0 0;overflow:hidden}
+  .workspace:has(.hotel-drawer) .map-area{margin-bottom:52dvh}
+  .workspace:has(.hotel-drawer) :is(.map-top,.map-title,.map-utility,.panel-toggle){display:none}
+}

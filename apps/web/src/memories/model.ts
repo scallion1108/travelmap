@@ -1,6 +1,8 @@
 export type Position={longitude:number;latitude:number;coordinateSystem:'WGS84'};
 export interface Photo {id:string;fileHash:string;originalFileName:string;mimeType:string;width:number;height:number;title:string;capturedAt:string;capturedTimeSource:'exif'|'file'|'manual'|'unknown';timezoneOffset:string;originalCoordinate:Position|null;coordinate:Position|null;locationSource:'exif'|'manual'|'none';notes:string;createdAt:string;updatedAt:string}
-export interface Album {id:string;name:string;description:string;coverPhotoId:string|null;startDate:string;endDate:string;linkedTripId:string; color:string;sameDayLines:boolean;crossDayLines:boolean;sort:'time'|'manual';createdAt:string;updatedAt:string}
+export interface MemoryStop {day:number;placeId:string;name:string;coordinate:Position}
+export interface MemoryRoute {days:number;stops:MemoryStop[];roads:[number,number][][]}
+export interface Album {id:string;name:string;description:string;coverPhotoId:string|null;startDate:string;endDate:string;linkedTripId:string;route?:MemoryRoute;color:string;sameDayLines:boolean;crossDayLines:boolean;sort:'time'|'manual';createdAt:string;updatedAt:string}
 export interface Membership {albumId:string;photoId:string;order:number;breakBefore:boolean}
 export interface MemoryData {version:1;photos:Photo[];albums:Album[];memberships:Membership[]}
 export const emptyData=():MemoryData=>({version:1,photos:[],albums:[],memberships:[]});
@@ -13,6 +15,14 @@ export function photoTime(p:Photo){return p.capturedAt?Date.parse(p.capturedAt+(
 export function albumPhotos(data:MemoryData,albumId:string){const album=data.albums.find(a=>a.id===albumId),byId=new Map(data.photos.map(p=>[p.id,p]));const entries=data.memberships.filter(m=>m.albumId===albumId);return entries.map(m=>({photo:byId.get(m.photoId)!,membership:m})).filter(x=>x.photo).sort((a,b)=>(album?.sort==='manual'?a.membership.order-b.membership.order:photoTime(a.photo)-photoTime(b.photo))||a.membership.order-b.membership.order||a.photo.id.localeCompare(b.photo.id));}
 // Convert v1 library/ZIP settings in memory. Opening an album never writes to storage.
 export function readAlbum(raw:Album|Omit<Album,'sameDayLines'|'crossDayLines'>&{showMemoryLine:boolean;splitDays:boolean}):Album{
+ const route=raw.route;
+ if(route!==undefined&&(!route||!Number.isInteger(route.days)||route.days<1||route.days>30||
+   !Array.isArray(route.stops)||!route.stops.length||route.stops.length>3000||route.stops.some(s=>!s||
+     !Number.isInteger(s.day)||s.day<1||s.day>route.days||typeof s.name!=='string'||!s.name.trim()||s.name.length>500||
+     typeof s.placeId!=='string'||!s.placeId||s.placeId.length>300||!validPosition(s.coordinate))||
+   !Array.isArray(route.roads)||route.roads.length>3000||route.roads.some(line=>!Array.isArray(line)||line.length<2||line.length>2000||
+     line.some(c=>!Array.isArray(c)||c.length!==2||!validPosition({longitude:c[0],latitude:c[1],coordinateSystem:'WGS84'})))))
+   throw new Error('相册路线无效');
  if('sameDayLines' in raw){
    if(typeof raw.sameDayLines!=='boolean'||typeof raw.crossDayLines!=='boolean')throw new Error('相册连线设置无效');
    return {...raw};

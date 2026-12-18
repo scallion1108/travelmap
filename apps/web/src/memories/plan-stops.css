@@ -1,0 +1,17 @@
+.memory-sidebar .plan-stops{margin:0 16px 12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#f7faf8;flex-shrink:0}
+.plan-stops header,.plan-stop-list>div,.plan-stop-list button{display:flex;align-items:center;gap:7px}
+.plan-stops header{color:var(--pine);padding:0 4px 6px}
+.plan-stops header button{margin-left:auto;font-size:12px;color:var(--accent);padding:6px 0}
+.plan-stop-list{max-height:min(30vh,270px);overflow:auto;scrollbar-width:thin}
+.plan-stop-list>div{border-radius:9px;padding:2px 4px}
+.plan-stop-list>div:hover,.plan-stop-list>div[data-active=true]{background:var(--mint)}
+.plan-stop-list button:first-child{flex:1;min-width:0;color:var(--ink);font-weight:550;text-align:left;min-height:40px;padding:0}
+.plan-stop-list span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-stop-list small{white-space:nowrap;margin-left:auto;color:var(--muted);font-weight:400}
+.plan-stop-list b,.workspace-canvas .memory-stop-pin{display:grid;place-items:center;background:var(--accent);font:600 12px/1 var(--font-sans);color:white;border-radius:50%;min-width:22px;height:22px}
+.plan-stop-list button:last-child{width:36px;height:36px;background:white;border:1px solid var(--line);border-radius:10px;color:var(--accent);justify-content:center}
+.plan-stop-list button:last-child:hover,.workspace-canvas .memory-stop-pin:hover{color:white;background:var(--pine)}
+#root .plan-stop-list button:last-child{padding:0;flex:none}
+#root .plan-stop-list button:first-child{border:0;background:transparent;padding:0 3px}
+#root .plan-stops header button{padding:4px 8px}
+.workspace-canvas .memory-stop-pin{height:32px;min-width:32px;border:2px solid white;box-shadow:0 2px 8px #10342d44;cursor:pointer;z-index:3;border-bottom-left-radius:7px}

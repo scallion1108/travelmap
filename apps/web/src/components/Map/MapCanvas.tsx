@@ -1,4 +1,3 @@
-import {useFavoritesStore} from '../../stores/favorites-store';
 import { tripPlaces } from '../../services/trip-catalog';
 import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,8 +21,7 @@ export function MapCanvas({retry,active}: {retry: number;active:boolean}) {
   const regionRevision = useMapStore(s => s.regionRevision);
   const theme = useMapStore(s => s.theme);
   const p = usePlacesStore();
-  const favoriteTab=useFavoritesStore(s=>s.activeTab);
-  const placePreview=(p.tab==='favorites'||p.tab==='routes')&&favoriteTab==='places';
+  const placePreview=p.tab==='favorites';
   const routing=useRouteStore();
   const places=useMemo(()=>tripPlaces(p),[p.customPlaces,p.onlinePlaces,p.snapshotPlaces,p.favorites]);
   const poiState=useMemo(()=>({places,stops:placePreview?[]:p.stops,days:p.days,viewMode:p.routeViewMode,dayId:p.activeDayId,selectedId:p.selectedId,category:placePreview?'all' as const:p.category,favoritesOnly:placePreview,favorites:p.favorites}),[placePreview,places,p.stops,p.days,p.routeViewMode,p.activeDayId,p.selectedId,p.category,p.tab,p.favorites]);

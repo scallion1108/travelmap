@@ -50,8 +50,8 @@ test('budget splits, reuses road data, survives reload and stays with its own tr
   await fill('出行人数','3');await dlg.getByText('取消').click();
   await open();await expect(total).toHaveText('¥2,155.50');await page.keyboard.press('Escape');
   await page.getByRole('button',{name:/管理旅行/}).click();
-  const manager=page.getByRole('dialog',{name:'我的旅行计划'});
-  await manager.getByLabel('新旅行名称').fill('新行程');await manager.getByRole('button',{name:'新建旅行计划'}).click();
+  const manager=page.getByRole('dialog',{name:'行程管理'});
+  await manager.getByLabel('新旅行名称').fill('新行程');await manager.getByRole('button',{name:'新建行程'}).click();
   await open();await expect(total).toHaveText('¥0');await page.keyboard.press('Escape');
   await page.getByRole('combobox',{name:'当前旅行计划'}).selectOption('budget-one');
   await open();await expect(total).toHaveText('¥2,155.50');

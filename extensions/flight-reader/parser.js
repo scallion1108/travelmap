@@ -1,7 +1,7 @@
 // Parse only the rendered text of an individual flight card. No network or account data.
 const flight = /(?<![A-Z0-9])(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?\d{3,4}(?!\d)/g;
 const fare = /[¥￥]\s*([1-9]\d{0,2}(?:,\d{3})+|[1-9]\d{0,4})(?![\d.,])/g;
-const clock = /(?<!\d)(?:[01]\d|2[0-3]):[0-5]\d(?!\d)/g;
+const clock = /(?<!\d)(?:[01]?\d|2[0-3])[:：][0-5]\d(?!\d)/g;
 
 // Resolve MM-DD against the actual departure date, including Dec/Jan.
 export function readCalendar(text, departure) {
@@ -23,9 +23,11 @@ export function readCalendar(text, departure) {
 }
 
 export function parseCard(text) {
-  // Ctrip places the separate airport-transfer promotion immediately above
-  // the fare. Remove that complete label only, never a generic coupon prefix.
-  text = text.replace(/\uFFFC/g,' ').replace(/接送机\s*最高\s*\d{1,4}\s*元\s*满减券(?=\s*[¥￥]\s*[\d,]+\s*起)/g,' ');
+  // Remove only complete promotion labels directly preceding a separate
+  // starting fare. Keep ambiguous coupons and multiple real fares rejected.
+  text = text.replace(/[\uFFFC\u00a0]/g,' ').replace(/[\u200b\u200e\u200f]/g,'')
+    .replace(/(?:接送机\s*最高\s*\d{1,4}\s*元\s*满减券|赠?\s*(?:接送机|景点玩乐)\s*\d{1,2}(?:\.\d)?\s*折\s*(?:优惠|立减)券)(?=\s*[¥￥]\s*[\d,]+\s*起)/g,' ')
+    .replace(/已减\s*[¥￥]\s*\d{1,4}(?=\s*[¥￥]\s*[\d,]+\s*起)/g,' ');
   if (text.length > 1800 || /中转|转机|经停|换乘|自转|转场/.test(text)) return null;
   const numbers = [...new Set((text.match(flight) || []).map(s => s.replace(' ','')))];
   const times = text.match(clock);
@@ -34,8 +36,8 @@ export function parseCard(text) {
   const p = prices[0];
   if (/(?:减|立省|补贴|优惠|返|券|税费|基建|燃油|行李|服务费|保险|红包|抵扣|加购)\s*$/.test(text.slice(0,p.index))
       || /^\s*(?:券|红包|优惠券)/.test(text.slice(p.index+p[0].length))) return null;
-  const [depart,arrive] = times;
-  const overnight = /[+＋]\s*1\s*天|次日/.test(text);
+  const [depart,arrive] = times.map(t=>t.replace('：',':').padStart(5,'0'));
+  const overnight = /[+＋]\s*1(?:\s*天|(?!\d))|次日/.test(text);
   if (arrive < depart && !overnight) return null;
   const minutes = s => Number(s.slice(0,2))*60+Number(s.slice(3));
   const duration = minutes(arrive)-minutes(depart)+(overnight?1440:0);
@@ -55,7 +57,7 @@ export function parseList(text) {
   });
 }
 
-export function readCards(root, onIncomplete) {
+export function readCards(root, onCard) {
   const results = new Map();
   const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   const visited = new Set();
@@ -64,20 +66,25 @@ export function readCards(root, onIncomplete) {
     if (!/[¥￥]/.test(node.nodeValue)) continue;
     let el = node.parentElement;
     if (!el?.getClientRects().length) continue;
+    let incomplete;
     for (let depth=0; el && el!==root && depth<12; depth++,el=el.parentElement) {
       if (visited.has(el)) break;
       visited.add(el);
       const text = el.innerText;
       if (!text || text.length>1800) break;
+      if (text.match(clock)?.length!==2) continue;
       const row = parseCard(text);
       if (!row) {
-        if(onIncomplete && text.match(clock)?.length===2 && !/中转|转机|经停/.test(text) &&
-          !text.match(flight) && text.includes('机场') && el.getBoundingClientRect().bottom>window.innerHeight)onIncomplete(el);
+        if(onCard && text.includes('机场') && !/中转|转机|经停|换乘|自转|转场/.test(text)
+          && /[¥￥]/.test(text) && !text.match(flight)) incomplete??=el;
         continue;
       }
+      onCard?.(el,false);
+      incomplete=undefined;
       results.set(row.number + row.depart,row);
       break;
     }
+    if (incomplete) onCard(incomplete,true);
   }
   return [...results.values()];
 }

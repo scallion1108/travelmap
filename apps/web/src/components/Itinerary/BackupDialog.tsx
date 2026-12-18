@@ -45,18 +45,18 @@ export function BackupDialog({onClose}: {onClose: () => void}) {
   }
   return <dialog ref={dialog} className="backup-dialog" aria-labelledby="backup-title" onCancel={onClose}>
     <header><h2 id="backup-title">备份与恢复</h2><button autoFocus aria-label="关闭备份与恢复" onClick={onClose}><X size={20}/></button></header>
-    <p>将旅行计划、地点收藏和完整路线快照保存为文件，在其他浏览器中也可以恢复。</p>
-    <section><h3>导出备份</h3><p>包含全部旅行计划、两类收藏及道路快照，同时保留当前计划和返回行程。文件包含地点坐标和备注，不包含 API 密钥。</p><button className="backup-primary" onClick={download}><Download size={16}/>下载完整备份</button></section>
+    <p>将旅行计划、地点收藏和路线草稿保存为文件，在其他浏览器中也可以恢复。</p>
+    <section><h3>导出备份</h3><p>包含全部旅行计划、地点收藏、草稿及道路快照，同时保留当前计划和返回行程。文件包含地点坐标和备注，不包含 API 密钥。</p><button className="backup-primary" onClick={download}><Download size={16}/>下载完整备份</button></section>
     <section><h3>导入恢复</h3><label className="backup-file"><Upload size={16}/>选择备份文件<input aria-label="选择备份文件" type="file" accept=".json,application/json" onChange={e => {void choose(e.target.files?.[0]); e.target.value = '';}}/></label><small>支持 TravelMap 备份文件，最大 10 MB。选择文件不会立即写入数据。</small>
       {busy && <p role="status">正在校验备份…</p>}
       {preview && <div className="backup-preview" aria-label="导入预览"><h3>导入预览</h3><p className="backup-filename">{filename}</p><p>备份时间：{new Date(preview.data.exportedAt).toLocaleString('zh-CN')}</p>
-        <dl><dt>全部旅行</dt><dd>{preview.data.plans.length} 份计划</dd><dt>当前计划</dt><dd>{preview.data.workspace.draft.trip.tripName}</dd><dt>行程规模</dt><dd>{preview.data.workspace.draft.trip.days.length} 天 · {preview.data.workspace.draft.trip.stops.length} 个目的地安排</dd><dt>地点收藏</dt><dd>{preview.data.favoritePlaces.length} 个</dd><dt>路线收藏</dt><dd>{preview.data.favoriteRoutes.length} 条</dd></dl>
+        <dl><dt>全部旅行</dt><dd>{preview.data.plans.length} 份计划</dd><dt>当前计划</dt><dd>{preview.data.workspace.draft.trip.tripName}</dd><dt>行程规模</dt><dd>{preview.data.workspace.draft.trip.days.length} 天 · {preview.data.workspace.draft.trip.stops.length} 个目的地安排</dd><dt>地点收藏</dt><dd>{preview.data.favoritePlaces.length} 个</dd><dt>路线草稿</dt><dd>{preview.data.favoriteRoutes.length} 条</dd></dl>
         {preview.data.workspace.returnTrip && <p>同时包含返回行程：{preview.data.workspace.returnTrip.trip.tripName}</p>}
         {preview.warnings.map(w => <p className="backup-warning" key={w}>{w}</p>)}
         <label>遇到重复项目<select aria-label="重复收藏处理" value={options.duplicates} onChange={e => setOptions({...options, duplicates: e.target.value as ImportOptions['duplicates']})}><option value="keep">保留本机版本</option><option value="replace">采用备份版本</option></select></label>
-        {summary && <p>将新增 {summary.places.added} 个地点收藏、{summary.routes.added} 条路线收藏；{summary.places.duplicates + summary.routes.duplicates} 条重复收藏记录将{options.duplicates === 'keep' ? '保留本机版本' : '采用备份版本'}。其他收藏保留。{options.restoreWorkspace && `将新增 ${summary.plans.added} 份旅行计划，${summary.plans.duplicates} 份重复计划按上述设置处理。`}</p>}
+        {summary && <p>将新增 {summary.places.added} 个地点收藏、{summary.routes.added} 条路线草稿；{summary.places.duplicates + summary.routes.duplicates} 条重复记录将{options.duplicates === 'keep' ? '保留本机版本' : '采用备份版本'}。其他记录保留。{options.restoreWorkspace && `将新增 ${summary.plans.added} 份旅行计划，${summary.plans.duplicates} 份重复计划按上述设置处理。`}</p>}
         <label className="backup-checkbox"><input type="checkbox" checked={options.restoreWorkspace} onChange={e => setOptions({...options, restoreWorkspace: e.target.checked})}/>同时恢复备份中的旅行计划</label>
-        <p>{options.restoreWorkspace ? '确认后合并全部备份计划，并打开备份中的当前计划。重复计划按上述设置处理，其他本机计划保留。' : '只合并收藏，不替换当前旅行计划。'}</p>
+        <p>{options.restoreWorkspace ? '确认后合并全部备份计划，并打开备份中的当前计划。重复计划按上述设置处理，其他本机计划保留。' : '只合并收藏和草稿，不替换当前旅行计划。'}</p>
         <div className="backup-actions"><button className="backup-primary" disabled={!!previewError || busy} onClick={restore}>确认导入</button><button onClick={() => {setPreview(null); setError('');}}>取消导入</button></div>
       </div>}
     </section>

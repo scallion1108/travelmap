@@ -89,7 +89,7 @@ export function estimateBudget(plan:Plan,b:Budget,roads:BudgetRoads,names:Map<st
     if(manual)day.missingToll=false;
     add(day,'toll',manual?'过路费 · 手动':'过路费',manual?cents(b.tolls[day.id]):day.autoToll);
     if(hasStays){
-      for(const s of stops)if(s.stay)add(day,'room','住宿 · '+(names.get(s.placeId)??'酒店')+' × '+s.stay.rooms+' 间',cents(s.stay.rate)*s.stay.rooms);
+      for(const s of stops)if(s.stay)add(day,'room','住宿 · '+(names.get(s.placeId)??'酒店')+' × '+s.stay.rooms+' 间',s.stay.nightCents??cents(s.stay.rate)*s.stay.rooms);
     }else if(i<(b.nights??days.length-1))add(day,'room','住宿',cents(b.room));
     for(const stop of stops)if(stop.role==='visit'&&Object.hasOwn(b.tickets,stop.placeId)){
       add(day,'ticket','门票 · '+(names.get(stop.placeId)??'景点'),cents(b.tickets[stop.placeId]),true);

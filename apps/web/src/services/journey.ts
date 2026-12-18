@@ -7,7 +7,7 @@ const cost=(v:number)=>Number.isFinite(v)&&v>=0&&v<=999999;
 const hour=(s:string)=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 export function readStay(s?:Stay):Stay|undefined{
   if(s&&typeof s.bookingId==='string'&&/^[\w-]{1,80}$/.test(s.bookingId)&&Number.isInteger(s.rooms)&&s.rooms>=1&&s.rooms<=99&&cost(s.rate))
-    return {bookingId:s.bookingId,rooms:s.rooms,rate:s.rate};
+    return {bookingId:s.bookingId,rooms:s.rooms,rate:s.rate,...(s.nightCents!=null&&Number.isSafeInteger(s.nightCents)&&s.nightCents>=0&&s.nightCents<=99999900?{nightCents:s.nightCents}:{})};
 }
 export function readRental(r:Rental|undefined,days:PlanDay[],i:number):Rental|undefined{
   if(!r||!hour(r.pickup)||!hour(r.dropoff)||!cost(r.rate)||!cost(r.fee)||
@@ -41,11 +41,13 @@ export function roadPoints(p:Trip,places:Place[],id:string):RoutingPoint[]{
     return [{id:key,name:place.name,coordinate:place.coordinate}];
   });
 }
-export function bookStay(p:Trip,placeId:string,first:number,until:number,stay:Stay){
+export function bookStay(p:Trip,placeId:string,first:number,until:number,{totalCents,...stay}:Stay & {totalCents?:number}){
   const days=p.days.slice(first,until),ids=new Set(days.map(d=>d.id));
   const retained=p.stops.filter(s=>s.stay?.bookingId!==stay.bookingId&&
     !(ids.has(stopDay(s))&&(s.role==='lodging'||s.placeId===placeId)));
-  return [...retained,...days.map(d=>({placeId,dayId:d.id,role:'lodging' as const,stay,carryOver:true}))];
+  // Divide whole-stay prices in cents, assigning any remainder to the first nights.
+  return [...retained,...days.map((d,i)=>({placeId,dayId:d.id,role:'lodging' as const,carryOver:true,
+    stay:totalCents==null?stay:{...stay,nightCents:Math.floor(totalCents/days.length)+Number(i<totalCents%days.length)}}))];
 }
 export function visitTime(stop:PlanStop,day:PlanDay){
   return stop.role==='visit'?stop.visitMinutes??day.flightTiming?.stay??defaultTiming.stay:0;

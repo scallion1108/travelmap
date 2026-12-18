@@ -49,7 +49,7 @@ export function restoreSaved(value: unknown): Saved {
 function loadSaved(): Saved {try {return restoreSaved(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'));}catch{return restoreSaved(null);}}
 export interface PlacesState extends Saved {
   readOnly:boolean;viewRevision:number;setOverview():void;renameTrip(name:string):void;
-  bookHotel(place:Place,first:number,until:number,stay:Stay):void;
+  bookHotel(place:Place,first:number,until:number,stay:Stay & {totalCents?:number}):void;
   cancelHotel(id:string):void;
   setRental(first:number,rental?:Rental):void;
   setVisitMinutes(dayId:string,placeId:string,minutes?:number):void;
@@ -61,11 +61,11 @@ export interface PlacesState extends Saved {
   selectedId: string | null; focusId: string | null; focusRevision: number;
   temporarySelection: TemporarySelection | null; legendOpen: boolean;
   beginSelection(point: Coordinate<'WGS84'>): void; cancelSelection(): void; toggleFromMap(id:string): void; toggleLegend():void;
-  tab: 'explore' | 'plan' | 'favorites' | 'routes'; category: PlaceCategory | 'all'; favoritesOnly: boolean;
+  tab: 'explore' | 'plan' | 'favorites' | 'routes' | 'plans'; planTarget?:string; category: PlaceCategory | 'all'; favoritesOnly: boolean;
   nearbyPoint: Coordinate<'WGS84'> | null; storageError: boolean;
-  select(id: string | null, fly?: boolean): void; setTab(tab: PlacesState['tab']): void;
+  select(id: string | null, fly?: boolean): void; setTab(tab: PlacesState['tab'],planTarget?:string): void;
   setCategory(category: PlacesState['category']): void; toggleFavorite(id: string): void;
-  addStop(id: string, role?: DestinationRole): void; removeStop(id: string): void; moveStop(id:string,toIndex:number):void;
+  addStop(id: string, role?: DestinationRole, stayInList?: boolean): void; removeStop(id: string): void; moveStop(id:string,toIndex:number):void;
   addCustom(name: string, point: Coordinate<'WGS84'>, role: DestinationRole): void;
   renameCustom(id: string, name: string): boolean;
   deleteCustom(id: string): void;
@@ -88,9 +88,10 @@ export const usePlacesStore = create<PlacesState>((set,get)=>({
   toggleFromMap:id=>{reverseController?.abort();set(s=>({selectedId:s.selectedId===id?null:id,temporarySelection:null}));},
   toggleLegend:()=>set(s=>({legendOpen:!s.legendOpen})),
   select:(id,fly=false)=>{reverseController?.abort();set(s=>({selectedId:id,temporarySelection:null,...(fly&&id ? {focusId:id,focusRevision:s.focusRevision+1} : {})}));},
-  setTab:tab=>set({tab,nearbyPoint:null,...(tab==='favorites'||tab==='routes'?{selectedId:null,temporarySelection:null}:{})}),setCategory:category=>set({category}),
+  setTab:(tab,planTarget)=>set({tab,planTarget,nearbyPoint:null,...(tab==='favorites'||tab==='routes'||tab==='plans'?{selectedId:null,temporarySelection:null}:{})}),setCategory:category=>set({category}),
   toggleFavorite:id=>{const place=tripPlaces(get()).find(p=>p.id===id);if(place)useFavoritesStore.getState().toggle(place);},
   bookHotel:(place,first,until,stay)=>set(s=>{
+    if(stay.totalCents!=null&&(!Number.isSafeInteger(stay.totalCents)||stay.totalCents<0||stay.totalCents>99999900))return {};
     if(s.readOnly||first<0||until>s.days.length||until<=first||!readStay(stay))return {};
     return {stops:bookStay(s,place.id,first,until,stay),activeDayId:s.days[first].id,routeViewMode:'day',viewRevision:s.viewRevision+1,
       onlinePlaces:place.source==='amap'?[...s.onlinePlaces.filter(p=>p.id!==place.id),place]:s.onlinePlaces};
@@ -109,7 +110,7 @@ export const usePlacesStore = create<PlacesState>((set,get)=>({
   selectDay:id=>{if(!get().days.some(d=>d.id===id))return;reverseController?.abort();set(s=>({activeDayId:id,routeViewMode:'day',viewRevision:s.viewRevision+1,selectedId:null,focusId:null,temporarySelection:null}));},
   deleteDay:id=>{if(get().readOnly)return;const state=get(),index=state.days.findIndex(d=>d.id===id);if(index<0||state.days.length<=1)return;reverseController?.abort();set(s=>({budget:normalizeBudget(s.budget,s.days.filter(d=>d.id!==id),s.stops.filter(stop=>stopDay(stop)!==id)),days:s.days.filter(d=>d.id!==id).map(d=>d.rental?.endDayId===id?{...d,rental:undefined}:d),stops:s.stops.filter(stop=>stopDay(stop)!==id),activeDayId:s.activeDayId===id?s.days[index===0?1:index-1].id:s.activeDayId,selectedId:null,focusId:null,temporarySelection:null}));},
   setStartDate:startDate=>{if(get().readOnly)return;if(startDate===''||validStartDate(startDate))set({startDate});},
-  addStop:(id,role='visit')=>set(s=>s.readOnly?{}:({stops:s.stops.some(x=>x.placeId===id&&stopDay(x)===s.activeDayId)?s.stops:[...s.stops,{placeId:id,role,dayId:s.activeDayId,...(role==='lodging'?{carryOver:true}:{})}],routeViewMode:'day',tab:'plan'})),
+  addStop:(id,role='visit',stayInList=false)=>set(s=>s.readOnly?{}:({stops:s.stops.some(x=>x.placeId===id&&stopDay(x)===s.activeDayId)?s.stops:[...s.stops,{placeId:id,role,dayId:s.activeDayId,...(role==='lodging'?{carryOver:true}:{})}],routeViewMode:'day',tab:stayInList?s.tab:'plan'})),
   removeStop:id=>set(s=>s.readOnly?{}:({stops:s.stops.filter(x=>x.placeId!==id||stopDay(x)!==s.activeDayId)})),
   moveStop:(id,toIndex)=>set(s=>{if(s.readOnly)return {};const current=stopsForDay(s.stops,s.activeDayId);const from=current.findIndex(x=>x.placeId===id);if(from<0||toIndex<0||toIndex>=current.length)return {};current.splice(toIndex,0,...current.splice(from,1));let next=0;return {stops:s.stops.map(stop=>stopDay(stop)===s.activeDayId?current[next++]:stop)};}),
   moveStopToDay:(id,targetDayId)=>set(s=>{if(s.readOnly)return {};const stop=s.stops.find(x=>x.placeId===id&&stopDay(x)===s.activeDayId);if(!stop||targetDayId===s.activeDayId||!s.days.some(d=>d.id===targetDayId)||s.stops.some(x=>x.placeId===id&&stopDay(x)===targetDayId))return {};return {stops:[...s.stops.filter(x=>x!==stop),{...stop,dayId:targetDayId}],selectedId:null,focusId:null};}),

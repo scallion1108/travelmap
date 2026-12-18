@@ -8,6 +8,8 @@ import {exportBackup, importBackup, storageFingerprint} from '../apps/web/src/se
 import {validateBackup} from '../apps/web/src/services/backup-format';
 import {IMPORT_JOURNAL_KEY} from '../apps/web/src/services/storage-transaction';
 import {seedPlaces} from '../apps/web/src/services/places';
+import {planAlbum} from '../apps/web/src/memories/plan';
+import {readAlbum} from '../apps/web/src/memories/model';
 
 let stop: (() => void) | undefined;
 beforeEach(() => {
@@ -21,6 +23,33 @@ beforeEach(() => {
   stop = initializeTrips();
 });
 afterEach(() => {stop?.(); stop = undefined; vi.unstubAllGlobals();});
+
+it('requires promotion, keeps a separate plan across edits and backup, and rejects raw drafts and favorites',()=>{
+  const trips=useTripsStore.getState(),library=useRouteLibrary.getState();
+  expect(trips.addFavorite('unknown')).toBe(false);
+  expect(()=>planAlbum(trips.plans[0],'草稿',[])).toThrow(/草稿/);
+  library.toggleFavorite();
+  const f=useRouteLibrary.getState().favorites[0];
+  expect(()=>planAlbum(f.snapshot,'收藏',[])).toThrow(/草稿/);
+  expect(trips.addFavorite(f.id)).toBe(true);
+  expect(trips.addFavorite(f.id)).toBe(true);
+  const plans=useTripsStore.getState().plans;
+  expect(plans).toHaveLength(2);
+  const id=plans[1].trip.tripId;
+  expect(id).not.toBe(f.tripId);
+  expect(trips.activate(id)).toBe(true);
+  library.remove(f.id);
+  usePlacesStore.getState().addDay();
+  usePlacesStore.getState().addStop(seedPlaces[1].id);
+  const stored=validateBackup(exportBackup()).data.plans.find(plan=>plan.trip.tripId===id)!;
+  expect(stored.sourceFavoriteId).toBe(f.id);
+  const album=planAlbum(stored,'两日',[]);
+  expect(album.route?.stops.map(s=>s.day)).toEqual([1,2]);
+  expect(planAlbum(stored,'两日',[album])).toBe(album);
+  expect(()=>readAlbum({...album,route:{...album.route!,roads:[[[999,0],[0,0]]]}})).toThrow(/路线/);
+  expect(trips.copyPlan(id)).toBe(true);
+  expect(useTripsStore.getState().plans.filter(p=>p.sourceFavoriteId)).toHaveLength(1);
+});
 
 it('migrates the original draft once and restores independent names, days, destinations and strategy on switches', () => {
   const trips = useTripsStore.getState(); expect(trips.plans).toHaveLength(1);
@@ -86,4 +115,63 @@ it('exports every plan in v2, reads v1 backups and merges plans without deleting
   useTripsStore.getState().createPlan('本机额外计划');
   importBackup(data, {restoreWorkspace: true, duplicates: 'keep'}, storageFingerprint()); expect(collectPlans()).toHaveLength(3); expect(usePlacesStore.getState().tripName).toBe('第二个计划');
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).tripId).toBe(data.activeTripId); expect(localStorage.getItem(LIBRARY_KEY)).toBeTruthy();
+});
+
+it('updates a single plan across draft deletion and restore, including version 1 route records',()=>{
+  const trips=useTripsStore.getState();
+  const draft=()=>useRouteLibrary.getState().favorites[0];
+  const promoted=()=>useTripsStore.getState().plans.filter(t=>t.sourceFavoriteId);
+  expect(trips.saveDraft()).toBe(true);
+  expect(trips.addFavorite(draft().id)).toBe(true);
+  const id=promoted()[0].trip.tripId;
+  const backup=exportBackup();
+  expect(backup.plans.find(t=>t.sourceFavoriteId)?.sourceTripId).toBe('trip-a');
+  for(const t of backup.plans){delete t.sourceTripId;delete t.sourceRevision;}
+  importBackup(backup,{duplicates:'replace',restoreWorkspace:true},storageFingerprint());
+  expect(promoted()[0].sourceTripId).toBe('trip-a');
+  const before=draft().id;
+  useRouteLibrary.getState().remove(before);
+  usePlacesStore.getState().renameTrip('新名字');
+  expect(trips.saveDraft()).toBe(true);
+  expect(draft().id).not.toBe(before);
+  expect(trips.addFavorite(draft().id)).toBe(true);
+  expect(promoted()).toHaveLength(1);
+  expect(promoted()[0].trip.tripName).toBe('云南自驾');
+  expect(trips.updatePlan(draft().id,id)).toBe(true);
+  expect(promoted()[0].trip).toMatchObject({tripName:'新名字',tripId:id});
+  expect(trips.remove(id)).toBe(true);
+  expect(promoted()).toHaveLength(0);
+  expect(draft().tripId).toBe('trip-a');
+});
+
+it('restores a separately promoted plan using the local plan ID without duplicating it',()=>{
+  const trips=useTripsStore.getState();
+  trips.saveDraft();
+  const draftId=useRouteLibrary.getState().favorites[0].id;
+  trips.addFavorite(draftId);
+  const promoted=()=>useTripsStore.getState().plans.filter(t=>t.sourceFavoriteId);
+  const original=promoted()[0].trip.tripId;
+  trips.activate(original);
+  const backup=exportBackup();
+  trips.remove(original);
+  trips.addFavorite(draftId);
+  const local=promoted()[0].trip.tripId;
+  expect(local).not.toBe(original);
+  trips.rename(local,'本机版本');
+  for(const duplicates of ['keep','replace'] as const){
+    importBackup(backup,{duplicates,restoreWorkspace:true},storageFingerprint());
+    expect(promoted()).toHaveLength(1);
+    expect(usePlacesStore.getState()).toMatchObject({tripId:local,tripName:duplicates==='keep'?'本机版本':'云南自驾'});
+  }
+});
+
+it('copies the saved draft without copying or discarding work in progress',()=>{
+  const trips=useTripsStore.getState();
+  trips.saveDraft();
+  const draft=useRouteLibrary.getState().favorites[0];
+  usePlacesStore.getState().addDay();
+  expect(trips.saveDraft('独立草稿',draft.id)).toBe(true);
+  expect(usePlacesStore.getState().days).toHaveLength(1);
+  trips.editDraft(draft.id);
+  expect(usePlacesStore.getState().days).toHaveLength(2);
 });

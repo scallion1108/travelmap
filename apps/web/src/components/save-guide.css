@@ -1,0 +1,15 @@
+.save-guide{position:fixed;inset:0;z-index:5000;pointer-events:none;overflow:hidden;user-select:none}
+.save-guide-badge,.save-guide-ring,.save-guide-note{position:absolute;display:flex;align-items:center;justify-content:center}
+.save-guide-badge,.save-guide-ring{opacity:0;left:0;top:0}
+.save-guide-badge{
+  width:36px;height:36px;color:white;background:var(--accent);border-radius:50%;border:2px solid white;
+  box-shadow:0 4px 12px #123d3540
+}
+.save-guide[data-kind=place] .save-guide-badge,.save-guide[data-kind=route] .save-guide-badge{color:#ffbd42;background:var(--pine)}
+.save-guide-ring{border-radius:12px;border:2px solid #209573;background:#68dfad29;box-shadow:0 0 0 4px #5fd4a22b}
+.save-guide-note{
+  color:#d6f4e8;background:#133e35;gap:6px;max-width:calc(100vw - 20px);padding:10px 14px;
+  box-shadow:0 4px 16px #153a3330;border-radius:12px;font:500 13px/1.5 var(--font-sans)
+}
+.save-guide-note svg{color:#8ee6c0;flex:none}
+.save-guide-note strong{color:white;font-weight:600;border-left:1px solid #ffffff42;padding-left:10px;margin-left:4px}

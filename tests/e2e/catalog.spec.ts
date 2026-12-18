@@ -22,11 +22,11 @@ test('expanded catalog loads every photo and supports regional search, favorites
   await detail.getByRole('button',{name:'加入行程',exact:true}).click();
   await expect(page.getByLabel('地点编号 S1')).toBeVisible();
   await detail.getByRole('button',{name:'收藏景点',exact:true}).click();
-  await page.getByRole('button',{name:'我的收藏',exact:true}).click();
+  await page.getByRole('button',{name:'收藏',exact:true}).click();
   const saved=page.locator('.saved-place-card');await expect(saved).toContainText('大昭寺');
   await expect.poll(()=>saved.getByAltText('大昭寺',{exact:true}).evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
   await page.screenshot({path:'docs/catalog-desktop.png'});
-  await page.reload();await page.getByRole('button',{name:'我的收藏',exact:true}).click();
+  await page.reload();await page.getByRole('button',{name:'收藏',exact:true}).click();
   await expect(saved).toContainText('大昭寺');
   await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'收起旅行面板'}).click();
   await search.fill('洱海');await search.press('Enter');

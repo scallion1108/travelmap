@@ -15,6 +15,6 @@ test('all 24 outdoor destinations open with their sourced coordinates and correc
   await detail.getByRole('button',{name:'加入行程',exact:true}).click();
   await expect(page.getByLabel('地点编号 S1')).toBeVisible();
   await detail.getByRole('button',{name:'收藏景点',exact:true}).click();
-  await page.reload();await page.getByRole('button',{name:'我的收藏',exact:true}).click();
+  await page.reload();await page.getByRole('button',{name:'收藏',exact:true}).click();
   await expect(page.locator('.saved-place-card')).toContainText('岗云杉林');
 });

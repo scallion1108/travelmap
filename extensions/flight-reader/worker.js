@@ -1,9 +1,35 @@
+importScripts('hotel-worker.js');
 const sessions = chrome.storage.session;
 const query = /^https:\/\/flights\.ctrip\.com\/online\/list\/oneway-[a-z]{3}-[a-z]{3}\?depdate=\d{4}-\d{2}-\d{2}$/;
 
 
 const getJob = async tab => (await sessions.get(String(tab)))[tab];
+// Edge can suspend rendering in a fully covered popup. Only raise a stalled
+// query once, while its original planner is still active. Never focus another
+// app or a tab the user has left, and never bring the planner back over them.
+async function resume(tab,job) {
+  const planner=await chrome.tabs.get(job.tab).catch(()=>null);
+  if (!planner?.active || !(await chrome.windows.get(planner.windowId)).focused) return false;
+  if (!await chrome.tabs.sendMessage(job.tab,{type:'can-resume',id:job.id}).catch(()=>false)) return false;
+  const current=await getJob(tab);
+  if(!current || current.keep || current.resumeWindow || current.id!==job.id) return false;
+  await sessions.set({[tab]:{...current,resumeWindow:planner.windowId}});
+  await chrome.windows.update(job.windowId,{focused:true});
+  setTimeout(()=>restore(tab).catch(()=>{}),5500);
+  return true;
+}
+async function restore(tab) {
+  const job=await getJob(tab);
+  if(!job?.resumeWindow || job.keep || job.restored) return;
+  const planner=await chrome.tabs.get(job.tab).catch(()=>null);
+  if(planner?.active && planner.windowId===job.resumeWindow &&
+      (await chrome.windows.get(job.windowId)).focused) {
+    await chrome.windows.update(job.resumeWindow,{focused:true});
+  }
+  if((await getJob(tab))?.id===job.id)await sessions.set({[tab]:{...job,restored:true}});
+}
 async function finish(tab, status) {
+  await restore(tab).catch(()=>{});
   const job = await getJob(tab);
   if (!job) return;
   await sessions.remove(String(tab));
@@ -21,6 +47,7 @@ async function cancel(owner, id) {
 }
 
 async function handle(message, sender) {
+  if(message.type?.startsWith('hotel-'))return hotelMessage(message,sender);
   if (!sender.tab || sender.frameId !== 0) return false;
   const {id:tab} = sender.tab;
   const url = new URL(sender.url);
@@ -48,8 +75,24 @@ async function handle(message, sender) {
   if (url.origin !== expected.origin || url.pathname.toLowerCase() !== expected.pathname ||
       url.searchParams.get('depdate') !== expected.searchParams.get('depdate')) return false;
   if (message.type === 'ready') return job.until;
+  if (message.type === 'resume') return resume(tab,job);
+  if (message.type === 'restore') {await restore(tab);return true;}
+  if (message.type === 'interact') {
+    await sessions.set({[tab]:{...job,keep:true}});
+    return true;
+  }
+  // Pace the next pass from the extension, independent of page timers and
+  // animation frames in a background window. Only one pass is in flight.
+  if (message.type === 'wait') {
+    await new Promise(resolve=>setTimeout(resolve,message.scrolling ? 280 : 550));
+    return Date.now()<job.until && (await getJob(tab))?.id===job.id;
+  }
   if (message.type === 'done') {await finish(tab,'done');return true;}
   if (message.type !== 'flights') return false;
+  if (['blocked','verification','reader-error'].includes(message.status)) {
+    await finish(tab,message.status);
+    return false;
+  }
   await chrome.tabs.sendMessage(job.tab,{id:job.id,status:message.status,rows:message.rows,calendar:message.calendar});
   return true;
 }
@@ -60,10 +103,12 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
 chrome.windows.onFocusChanged.addListener(async windowId=>{
   if(windowId===chrome.windows.WINDOW_ID_NONE)return;
   for(const [tabId,job] of Object.entries(await sessions.get(null))){
-    if(job.windowId===windowId) await sessions.set({[tabId]:{...job,keep:true}});
+    if(job.windowId===windowId && (!job.resumeWindow || job.restored))
+      await sessions.set({[tabId]:{...job,keep:true}});
   }
 });
 chrome.tabs.onRemoved.addListener(async tab=>{
+  await clearHotel(tab);
   const job=await getJob(tab);
   if(job) {
     await sessions.remove(String(tab));

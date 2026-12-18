@@ -18,7 +18,7 @@ export function SectionNav() {
     </Link>
     <nav className="section-nav" aria-label="板块切换">
       <NavLink to="/" end viewTransition><Route size={16} aria-hidden="true"/>旅行规划</NavLink>
-      <NavLink to="/memories" viewTransition><Camera size={16} aria-hidden="true"/>旅行记忆</NavLink>
+      <NavLink to="/memories" data-save-target="memories" viewTransition><Camera size={16} aria-hidden="true"/>旅行记忆</NavLink>
     </nav>
   </>;
 }

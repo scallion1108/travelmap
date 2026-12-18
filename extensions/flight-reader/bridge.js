@@ -1,6 +1,8 @@
 if (location.port === '5173' || location.origin === 'https://travelmap-scallion1108.onrender.com') {
   function mark() {
-    document.documentElement.dataset.travelmapFlights = chrome.runtime.getManifest().version;
+    // The deployed 0.4 site checks the exact bridge protocol, not a version range.
+    document.documentElement.dataset.travelmapFlightVersion = chrome.runtime.getManifest().version;
+    document.documentElement.dataset.travelmapFlights = '0.4.0';
   }
   if (document.documentElement) mark();
   else document.addEventListener('DOMContentLoaded', mark, {once:true});
@@ -25,5 +27,14 @@ if (location.port === '5173' || location.origin === 'https://travelmap-scallion1
   window.addEventListener('travelmap:cancel-flight', event => {
     send({type:'cancel',id:event.detail});
   });
-  chrome.runtime.onMessage.addListener(report);
+  chrome.runtime.onMessage.addListener((data,_sender,reply)=>{
+    if(data.type==='hotel-price')return;
+    if(data.type==='can-resume'){
+      const button=document.querySelector('button[data-request="'+data.id+'"]');
+      reply(!!button && document.visibilityState==='visible' &&
+        !document.activeElement?.matches('input,textarea,select,[contenteditable=true]'));
+      return;
+    }
+    report(data);
+  });
 }

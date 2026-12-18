@@ -10,9 +10,21 @@ import { boundaryBounds, getRegionBoundaries } from './region-boundaries';
 import { POILayers } from './poi-layers';
 import { TemporarySelectionMarker } from '../components/Map/TemporarySelectionMarker';
 
+type HotelPreview={pick?:(point:Coordinate<'WGS84'>)=>void;focused:boolean};
+
 export class MapLibreMapProvider implements MapProvider {
   private map?: Map;
   private planning=true;
+  private hotelPreview?:HotelPreview;
+  previewHotels(preview:HotelPreview){
+    this.hotelPreview=preview;
+    this.poiLayers?.setActive(false);
+    return ()=>{
+      if(this.hotelPreview!==preview)return;
+      this.hotelPreview=undefined;
+      this.poiLayers?.setActive(this.planning);
+    };
+  }
   get ready(){return this.styleReady;}
   get canvasMap(){return this.map;}
   setPlanning(active:boolean){
@@ -21,7 +33,7 @@ export class MapLibreMapProvider implements MapProvider {
     if(!map)return;
     map.getContainer().dataset.mode=active?'plan':'memories';
     if(!this.styleReady)return;
-    this.poiLayers?.setActive(active);
+    this.poiLayers?.setActive(active&&!this.hotelPreview);
     // Retain the sources and their worker caches while switching modules.
     for(const {id} of map.getStyle().layers){
       if(id==='basemap'||id==='background')continue;
@@ -81,7 +93,12 @@ export class MapLibreMapProvider implements MapProvider {
       if(!this.planning)return;
       const target=e.originalEvent.target;
       if(target instanceof Element && target.closest('.map-selection-popup,.place-detail,.map-legend'))return;
-      if(!this.poiLayers?.handleClick(e))this.events.point({longitude:e.lngLat.lng,latitude:e.lngLat.lat,coordinateSystem:'WGS84'});
+      const point={longitude:e.lngLat.lng,latitude:e.lngLat.lat,coordinateSystem:'WGS84' as const};
+      if(this.hotelPreview){
+        this.hotelPreview.pick?.(point);
+        return;
+      }
+      if(!this.poiLayers?.handleClick(e))this.events.point(point);
     });
     this.events.status('loading');
   }
@@ -96,6 +113,8 @@ export class MapLibreMapProvider implements MapProvider {
   setDrivingRoute(route:DrivingRoute|null,stale:boolean){this.setDailyRoutes({entries:route?[{dayId:route.dayId,color:'#2874d6',route,stale}]:[],selectedDayId:route?.dayId??null});}
   setFlights(view:FlightView){this.flightView=view;this.flights?.update(view);}
   fitRoutes(dayId:string|null){
+    // A delayed driving response must not move the map away from the hotel search.
+    if(this.hotelPreview?.focused)return;
     this.fitPending=!this.dailyLayers;
     const arcs=this.flightView.legs.filter(leg=>flightOnDay(leg,dayId)).flatMap(leg=>leg.geometry);
     const roads=this.flightView.transfers.filter(t=>!dayId||t.dayId===dayId).flatMap(t=>t.geometry);

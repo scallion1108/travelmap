@@ -1,113 +1,140 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {BedDouble,CarFront,Clock3,X,MapPin,ArrowRight} from 'lucide-react';
+import {BedDouble,CarFront,Clock3,X,ArrowRight} from 'lucide-react';
 import type {Place,Rental} from '@travelmap/shared-types';
 import {usePlacesStore} from '../../stores/places-store';
 import {useRouteStore} from '../../stores/route-store';
 import {useFlightPlan,useFlightRoutes} from '../../stores/flight-routes';
 import {tripPlaces} from '../../services/trip-catalog';
-import {dayLabel,stopsForDay} from '../../services/trip-days';
-import {onlinePlaces} from '../../services/online-places';
+import {HotelSearch} from './HotelSearch';
+import {HotelQuote} from './HotelQuote';
+import {dayDate,dayLabel,stopsForDay} from '../../services/trip-days';
 import {clock,minutes,defaultTiming,driveMinutes} from '../../services/flight-plan';
 import {rentalPlan,rentalWarnings,timeline,visitTime} from '../../services/journey';
-import {routeDistance,routeInputKey} from '../../../../../packages/geo-utils/src/route-plan';
+import {routeInputKey} from '../../../../../packages/geo-utils/src/route-plan';
 import {money} from '../../services/budget';
 import './journey.css';
+import './hotels.css';
 
 const tabs=[['住宿',BedDouble],['租车',CarFront],['时间轴',Clock3]] as const;
 export function JourneyTools(){
   const [tab,setTab]=useState<number|null>(null);
   const p=usePlacesStore();
   const [index,setIndex]=useState(0);
+  const [departure,setDeparture]=useState('');
+  // Browsing a day starts a fresh draft. Editing check-in moves only the map and search.
+  const [draft,setDraft]=useState(0);
+  const viewDay=(i:number)=>{setIndex(i);setDraft(n=>n+1);p.selectDay(p.days[i].id);};
   const ref=useRef<HTMLDialogElement>(null);
-  useEffect(()=>{if(tab!==null&&!ref.current?.open)ref.current?.showModal();},[tab]);
+  useEffect(()=>{
+    if(tab!==0){if(tab!==null&&!ref.current?.open)ref.current?.showModal();return;}
+    ref.current?.querySelector('button')?.focus();
+    const dismiss=(e:KeyboardEvent)=>{if(!e.defaultPrevented&&e.key==='Escape'&&!ref.current?.closest('[hidden]'))setTab(null);};
+    window.addEventListener('keydown',dismiss);
+    return ()=>window.removeEventListener('keydown',dismiss);
+  },[tab]);
   const close=()=>setTab(null);
   const day=p.days[index];
   return <>
     <div className="journey-tools">{tabs.map(([title,Icon],i)=>
-      <button key={title} onClick={()=>{setIndex(p.routeViewMode==='overview'?0:p.days.findIndex(d=>d.id===p.activeDayId));setTab(i);}}>
+      <button key={title} onClick={()=>{
+        const current=p.routeViewMode==='overview'?0:p.days.findIndex(d=>d.id===p.activeDayId);
+        if(i===0){setDeparture('');viewDay(current);}else setIndex(current);
+        setTab(i);
+      }}>
         <Icon size={16}/>{title}</button>)}</div>
-    {tab!==null&&day&&createPortal(<dialog className="journey-dialog" aria-label={tabs[tab][0]+'安排'} ref={ref} onCancel={close}>
-      <header><h2>{['住宿安排','租车安排','每日时间轴'][tab]}</h2>
+    {tab!==null&&day&&createPortal(<dialog open={tab===0||undefined} className={'journey-dialog'+(tab===0?' hotel-drawer':'')} aria-label={tabs[tab][0]+'安排'} ref={ref} onCancel={close}>
+      <header>{tab===0&&<BedDouble size={21}/>}<h2>{['住宿安排','租车安排','每日时间轴'][tab]}</h2>
         {p.readOnly&&<small>只读</small>}
         <button aria-label="关闭安排" onClick={close}><X size={20}/></button>
       </header>
-      {tab!==1&&<DaySelect label={tab===0?'查看旅行日':'时间轴日期'} value={index} change={setIndex}/>}
-      {tab===0?<HotelForm key={day.id} index={index} close={close}/>:tab===1?<CarForm close={close}/>:<Schedule key={day.id} index={index} changeDay={setIndex}/>}
-    </dialog>,document.getElementById('root')!)}
+      {tab!==1&&<DaySelect label={tab===0?'查看旅行日':'时间轴日期'} value={tab===0?p.days.findIndex(d=>d.id===p.activeDayId):index} change={tab===0?viewDay:setIndex}/>}
+      {tab===0?<HotelForm key={draft} index={index} viewDay={viewDay} departure={departure} setDeparture={setDeparture} close={close}/>:tab===1?<CarForm close={close}/>:<Schedule key={day.id} index={index} changeDay={setIndex}/>}
+    </dialog>,tab===0?document.querySelector('.app .sidebar')!:document.getElementById('root')!)}
   </>;
 }
 
-function DaySelect({value,label,change,min=0,checkout=false}:{value:number;label:string;change:(i:number)=>void;min?:number;checkout?:boolean}){
+function DaySelect({value,label,change,min=0,checkout=false,start}:{value:number;label:string;change:(i:number)=>void;min?:number;checkout?:boolean;start?:string}){
   const p=usePlacesStore();
   return <label>{label}<select aria-label={label} value={value} onChange={e=>change(Number(e.target.value))}>
-    {Array.from({length:p.days.length+Number(checkout)},(_,i)=>i>=min&&<option key={i} value={i}>{dayLabel(i,p.startDate)}{i===p.days.length?'（行程后）':''}</option>)}
+    {Array.from({length:p.days.length+Number(checkout)},(_,i)=>i>=min&&<option key={i} value={i}>{
+      start!==undefined?(i===p.days.length?'行程后':'第 '+(i+1)+' 天')+(start?' · '+dayDate(start,i).slice(5).replace('-','/'):''):dayLabel(i,p.startDate)
+    }</option>)}
   </select></label>;
 }
 
-function HotelForm({index,close}:{index:number;close:()=>void}){
-  const p=usePlacesStore(),places=tripPlaces(p),today=stopsForDay(p.stops,p.days[index].id);
+function HotelForm({index,close,viewDay,departure,setDeparture}:{
+  index:number;close:()=>void;viewDay:(i:number)=>void;departure:string;setDeparture:(date:string)=>void;
+}){
+  const p=usePlacesStore(),places=useMemo(()=>tripPlaces(p),[p.customPlaces,p.onlinePlaces,p.snapshotPlaces,p.favorites]),today=stopsForDay(p.stops,p.days[index].id);
   const selected=today.find(s=>s.stay)??today.filter(s=>s.role==='lodging').at(-1);
   const stay=selected?.stay;
+  const start=p.startDate||departure;
   const booked=stay?p.days.map((d,i)=>stopsForDay(p.stops,d.id).some(s=>s.stay?.bookingId===stay.bookingId)?i:-1).filter(i=>i>=0):[];
   const [first,setFirst]=useState(booked[0]??index),[until,setUntil]=useState((booked.at(-1)??index)+1);
-  const [rooms,setRooms]=useState(stay?.rooms??1),[price,setPrice]=useState(stay?.rate??p.budget?.room??0);
+  const [rooms,setRooms]=useState(stay?.rooms??1),[amount,setAmount]=useState(()=>stay?.nightCents!=null?
+    String(p.stops.reduce((sum,s)=>sum+(s.stay?.bookingId===stay.bookingId?s.stay.nightCents??0:0),0)/100):stay?.rate?String(stay.rate):'');
+  const [basis,setBasis]=useState<'night'|'total'>(stay?.nightCents!=null?'total':'night');
+  const [imported,setImported]=useState(false);
+  const [editRevision,edited]=useState(0);
+  const price=Number(amount);
+  const nights=until-first;
+  const total=basis==='total'?Math.round(price*100):Math.round(price*100)*rooms*nights;
   const [hotel,setHotel]=useState(places.find(v=>v.id===selected?.placeId));
-  const [results,setResults]=useState<Place[]>([]),[query,setQuery]=useState(''),[message,setMessage]=useState('');
-  const controller=useRef<AbortController|null>(null);
-  useEffect(()=>()=>controller.current?.abort(),[]);
-  const end=stopsForDay(p.stops,p.days[first].id).filter(s=>s.role!=='lodging').at(-1);
-  const anchor=places.find(v=>v.id===end?.placeId);
-  const candidates=places.filter(v=>v.source==='user'||v.category==='hotel'||p.stops.some(s=>s.placeId===v.id&&s.role==='lodging'));
-  const distance=(v:Place)=>anchor?routeDistance(v.coordinate,anchor.coordinate):0;
-  async function search(nearby:boolean){
-    controller.current?.abort();
-    const current=new AbortController();controller.current=current;
-    setMessage('正在查询…');setResults([]);
-    try{
-      const items=nearby&&anchor?await onlinePlaces.hotels(anchor.coordinate,current.signal):await onlinePlaces.searchPlaces(query.trim(),current.signal);
-      if(current.signal.aborted)return;
-      const matches=items.filter(v=>v.category==='hotel').sort((a,b)=>distance(a)-distance(b));
-      setResults(matches);setMessage(matches.length?'':'未找到住宿，请换个关键词或选择地图自定义地点。');
-    }catch(e){if(!current.signal.aborted)setMessage(e instanceof Error?e.message:'查询失败');}
+  const [revision,refocus]=useState(0);
+  const resetQuote=()=>{setAmount('');setImported(false);setBasis('night');};
+  function choose(v?:Place){
+    if(hotel?.id!==v?.id)resetQuote();
+    setHotel(v);refocus(n=>n+1);
   }
+  function changeCheckin(i:number){
+    if(!stay&&stopsForDay(p.stops,p.days[i].id).some(s=>s.role==='lodging')){viewDay(i);return;}
+    // Moving an existing booking edits the same booking ID, even across days.
+    p.selectDay(p.days[i].id);
+    if(!stay)choose(undefined);
+    refocus(0);
+    if(imported||basis==='total')resetQuote();
+    setFirst(i);setUntil(Math.max(i+1,until));
+  }
+  const candidates=places.filter(v=>v.source==='user'||v.category==='hotel'||p.stops.some(s=>s.placeId===v.id&&s.role==='lodging'));
   const affected=p.days.slice(first,until).flatMap(d=>stopsForDay(p.stops,d.id));
   const conflicts=affected.filter(s=>s.role==='lodging'&&(s.stay?s.stay.bookingId!==stay?.bookingId:s.placeId!==hotel?.id));
   const occupied=affected.some(s=>s.placeId===hotel?.id&&s.role!=='lodging');
   return <form onSubmit={e=>{
     e.preventDefault();if(!hotel||p.readOnly||occupied)return;
     if(conflicts.length&&!window.confirm('将替换所选日期的已有住宿，确认继续？'))return;
-    p.bookHotel(hotel,first,until,{bookingId:stay?.bookingId??crypto.randomUUID(),rooms,rate:price});close();
+    if(!p.startDate&&departure)p.setStartDate(departure);
+    p.bookHotel(hotel,first,until,{bookingId:stay?.bookingId??crypto.randomUUID(),rooms,rate:basis==='total'?total/100/rooms/nights:price,
+      ...(basis==='total'?{totalCents:total}:{})});close();
   }}>
     <fieldset disabled={p.readOnly}>
+      {!p.startDate&&!p.readOnly&&<label>行程出发日期（保存住宿时同步）<input type="date" value={departure} onChange={e=>{if(imported)resetQuote();setDeparture(e.target.value);}}/></label>}
       <div className="journey-pair">
-        <DaySelect label="入住" value={first} change={i=>{setFirst(i);setUntil(Math.max(i+1,until));controller.current?.abort();setResults([]);setMessage('');}}/>
-        <DaySelect label="退房" min={first+1} checkout value={until} change={setUntil}/>
+        <DaySelect start={start} label="入住" value={first} change={changeCheckin}/>
+        <DaySelect start={start} label="退房" min={first+1} checkout value={until} change={i=>{if(imported||basis==='total')resetQuote();setUntil(i);}}/>
       </div>
+      {booked.length>1&&<small>原住宿连住 {booked.length} 晚，修改将应用到整段住宿。</small>}
+      <HotelSearch key={p.activeDayId} places={places} hotel={hotel} revision={revision} choose={choose}/>
       {!p.readOnly&&<>
-        {anchor&&<button type="button" className="journey-near" onClick={()=>search(true)}><MapPin size={16}/>查找「{anchor.name}」附近住宿</button>}
-        <div className="hotel-search"><input aria-label="酒店名称" placeholder="城市或酒店名称" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)}
-          onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();if(query.trim().length>=2)void search(false);}}}/>
-          <button type="button" disabled={query.trim().length<2} onClick={()=>search(false)}>搜索</button></div>
-        {message&&<small role="status">{message}</small>}
-        {!!results.length&&<div className="hotel-results">{results.map(v=><button type="button" key={v.id} aria-pressed={hotel?.id===v.id} onClick={()=>setHotel(v)}>
-          <b>{v.name}</b><small>{anchor?'直线 '+(distance(v)/1000).toFixed(1)+' km · ':''}{v.address}</small>
-        </button>)}</div>}
-        {!!candidates.length&&<label>已有住宿或自定义地点<select aria-label="选择已有地点" value={candidates.some(v=>v.id===hotel?.id)?hotel?.id:''} onChange={e=>setHotel(candidates.find(v=>v.id===e.target.value))}>
+        {!!candidates.length&&<label>已有住宿或自定义地点<select aria-label="选择已有地点" value={candidates.some(v=>v.id===hotel?.id)?hotel?.id:''} onChange={e=>choose(candidates.find(v=>v.id===e.target.value))}>
           <option value="">选择地点</option>{candidates.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
         </select></label>}
       </>}
       <div className="journey-summary">{hotel?.name??'尚未选择住宿'}</div>
+      {hotel&&!p.readOnly&&<HotelQuote key={[hotel.id,first,until,rooms,start].join(':')} hotel={hotel} rooms={rooms} editRevision={editRevision}
+        checkin={dayDate(start,first)} checkout={dayDate(start,until)}
+        apply={(value,kind)=>{setBasis(kind);setAmount(String(value));setImported(true);}}/>}
       <div className="journey-pair">
-        <label>房间数<input type="number" min="1" max="99" required defaultValue={rooms} onChange={e=>setRooms(Number(e.target.value))}/></label>
-        <label>每间每晚（元）<input type="number" min="0" max="999999" step=".01" placeholder="待填" defaultValue={price||''} onChange={e=>setPrice(Number(e.target.value))}/></label>
+        <label>房间数<input type="number" min="1" max="99" required defaultValue={rooms} onChange={e=>{if(imported||basis==='total')resetQuote();setRooms(Number(e.target.value));}}/></label>
+        <label>{basis==='total'?'整段总价（元）':'每间每晚（元）'}<input type="number" min="0" max="999999" step=".01" placeholder="待填" value={amount} onChange={e=>{edited(v=>v+1);setImported(false);setAmount(e.target.value);}}/></label>
       </div>
     </fieldset>
-    <p>{until-first} 晚 · {rooms} 间 · {price?money(Math.round(price*100)*rooms*(until-first)):'暂未计房费'}。设置住宿后按已安排的房晚计算。</p>
+    {basis==='total'&&!p.readOnly&&<button type="button" onClick={()=>{edited(v=>v+1);resetQuote();}}>改填每间每晚价格</button>}
     {occupied&&<p role="alert">该地点已安排为当天游览点或途经点，请先调整地点。</p>}
     {!!conflicts.length&&<p role="alert">保存将替换所选日期的已有住宿。</p>}
-    {!p.readOnly&&<footer>{stay&&<button type="button" onClick={()=>{p.cancelHotel(stay.bookingId);close();}}>移除此段住宿</button>}
-      <button disabled={!hotel||occupied} className="journey-save">保存住宿</button></footer>}
+    <footer><div><small>{nights} 晚 · {rooms} 间{imported?' · 携程':''}</small><strong>{price?money(total):'暂未计房费'}</strong></div>
+      {!p.readOnly&&<>{stay&&<button type="button" onClick={()=>{p.cancelHotel(stay.bookingId);close();}}>移除此段住宿</button>}
+      <button disabled={!hotel||occupied} className="journey-save">保存住宿</button></>}</footer>
   </form>;
 }
 

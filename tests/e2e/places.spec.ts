@@ -26,7 +26,7 @@ test('map bubbles, details, favorites, itinerary and restore',async({page})=>{
   await expect(page.locator('.itinerary-list li').first()).toContainText('梅里雪山');
   await page.reload();await page.getByRole('button',{name:/我的行程/}).click();
   await expect(page.locator('.itinerary-list li')).toHaveCount(2);await expect(page.locator('.itinerary-list li').first()).toContainText('梅里雪山');
-  await page.getByRole('button',{name:'我的收藏',exact:true}).click();await expect(page.locator('.saved-place-card')).toHaveCount(1);
+  await page.getByRole('button',{name:'收藏',exact:true}).click();await expect(page.locator('.saved-place-card')).toHaveCount(1);
   await expect(page.locator('.saved-place-card')).toContainText('梅里雪山');
   await page.getByRole('button',{name:/我的行程/}).click();await page.getByRole('button',{name:'移除梅里雪山'}).click();await expect(page.locator('.itinerary-list li')).toHaveCount(1);
   expect(errors).toEqual([]);
@@ -40,7 +40,7 @@ test('blank-map point creates lodging, nearby list and mobile details',async({pa
   await page.getByRole('button',{name:'设置为住宿地点'}).click();
   await expect(page.locator('.itinerary-list')).toContainText('今晚住宿');await expect(page.locator('.itinerary-list')).toContainText('住宿');
   await search(page,'香格里拉');await page.getByRole('button',{name:'查看附近已收录地点'}).click();
-  await expect(page.getByText('200 km 内已收录地点，按直线距离排序，不代表驾车距离。')).toBeVisible();await expect(page.locator('.poi-list')).toContainText('松赞林寺');
+  await expect(page.getByText('200 公里内 · 按直线距离排序')).toBeVisible();await expect(page.locator('.poi-list')).toContainText('松赞林寺');
   await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'收起旅行面板'}).click();
   await search(page,'泸沽湖');await expect(page.getByRole('button',{name:'加入行程',exact:true})).toBeVisible();
   await page.waitForTimeout(850);await page.screenshot({path:'docs/phase2-mobile.png'});

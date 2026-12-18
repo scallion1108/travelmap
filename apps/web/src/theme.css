@@ -37,8 +37,21 @@
 #root :is(.section-nav a[aria-current],.memory-view-tabs button[aria-pressed=true],.panel-tabs button.active){
   background:#fff;box-shadow:0 1px 5px #153b251c,0 1px 1px #16352608;color:var(--accent);font-weight:650;
 }
-#root .panel-tabs{margin:18px 18px 0;display:grid;grid-template-columns:auto 1fr auto}
-#root .panel-tabs button{padding:8px;gap:4px}
+#root .panel-tabs{margin:16px 12px 0;display:grid;grid-template-columns:auto 1fr 1fr 1fr}
+#root .panel-tabs button{padding:8px 4px;gap:5px;font-size:14px;white-space:nowrap}
+#root .panel-tabs button small{display:none}
+@media(max-width:390px){#root .panel-tabs button svg{display:none}}
+#root .plan-library .to-memory{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:white;width:100%;border-radius:10px;margin:12px 0 6px;min-height:40px;font-size:13px;font-weight:600}
+#root .plan-library .to-memory:hover{background:var(--pine)}
+#root .plan-library .to-memory:disabled{opacity:.5}
+#root .plan-library .favorite-route-card{overflow-wrap:anywhere}
+#root .plan-library .favorite-route-card[data-target=true]{border-color:var(--focus)}
+#root .plan-library .favorite-card-actions{display:flex;flex-wrap:wrap;gap:6px}
+#root .plan-library .favorite-route-card p{margin:6px 12px}
+#root .plan-library .plan-itinerary{color:var(--pine);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#root .plan-actions{display:flex;gap:8px;align-items:center;margin:14px 12px 12px}
+#root .plan-actions .edit-plan{white-space:nowrap;border:1px solid var(--line);border-radius:10px;height:40px;font-size:13px;padding:0 12px}
+#root .plan-actions .to-memory{margin:0;flex:1;padding:4px}
 #root .panel-tabs button:after{display:none}
 #root :is(.panel-tabs small,.count-pill){font-size:11px;font-weight:600;background:var(--mint);color:var(--accent);border-radius:6px;padding:0 6px;line-height:19px}
 #root .panel-tabs button:not(.active) small{background:#dfe9e5;color:#526a61}
@@ -52,10 +65,19 @@
 #root .panel-heading h1{font-size:23px;letter-spacing:.02em;line-height:1.35;font-weight:700;margin:0;color:#133f35}
 #root .panel-heading svg{position:absolute;right:0;bottom:0;height:100%;max-width:57%;z-index:-1}
 #root .memory-sidebar .panel-heading{margin:0 -18px}
-#root .sidebar-body{padding:20px 18px;scrollbar-color:#cddbd5 transparent;scrollbar-gutter:stable}
+#root .sidebar-body{padding:20px 18px;scrollbar-color:#cddbd5 transparent;scrollbar-gutter:stable;
+  font-family:var(--font-sans);font-size:14px;line-height:1.5;letter-spacing:normal;font-variant-numeric:tabular-nums}
 #root :is(.section-heading h2,.memory-sidebar .memory-heading h2,.route-overview h3,.driving-panel h3){font-size:16px;line-height:1.5;font-weight:650;color:var(--ink)}
 #root .section-heading>span{font-size:12px;color:var(--muted)}
 #root .section-heading{margin:0 0 12px}
+#root .sidebar-body > :is(.places-section,.favorites-center) > .section-heading:first-child{
+  min-height:38px;margin-bottom:8px;
+}
+#root .sidebar .favorites-center .favorite-filters{margin-top:0}
+#root .sidebar .section-heading h2{letter-spacing:normal;gap:8px}
+#root .sidebar .section-heading .count-pill{
+  margin-left:0;min-width:24px;text-align:center;font-variant-numeric:tabular-nums;
+}
 #root .category-filter{padding:0 0 0 3px;font-size:13px;background:none;color:var(--muted)}
 #root .category-filter select{width:66%;max-width:190px}
 #root .poi-list{max-height:clamp(315px,50vh,580px);padding-right:3px;scrollbar-color:#cbdad4 transparent}
@@ -130,6 +152,20 @@
 #root .empty-places{color:var(--muted);font-size:13px;padding:18px}
 #root .empty-places>svg{margin:0 auto 8px;color:#77a395}
 #root .empty-places button{padding:8px 16px;margin-top:8px;font-size:13px;font-weight:600;color:var(--pine);border-radius:9px;background:var(--mint)}
+#root .sidebar-body :is(.favorite-routes,.favorites-center){font-size:14px;color:var(--ink)}
+#root .sidebar-body :is(.favorite-filters input,.favorite-filters select,.trip-days select,.stop-title){font-size:13px;line-height:20px}
+#root .sidebar-body .stop-title{font-size:14px;color:var(--ink);font-weight:600}
+#root .sidebar-body :is(.stop-title small,.route-credit,.route-footnote,.plan-library .draft-prompt p,.saved-place-card>small){
+  font-size:12px;line-height:18px;color:var(--muted);font-weight:400
+}
+#root .saved-place-card>small{padding:6px 12px 0;display:block;overflow-wrap:anywhere}
+#root .sidebar-body .saved-place-card>small a{color:var(--accent)}
+#root .sidebar-body :is(.library-feedback,.favorites-center>p,.favorites-center [aria-live=polite]){
+  color:var(--muted);font-size:12px;line-height:18px;margin:6px 0
+}
+#root .sidebar-body .favorites-center [role=alert]{color:#aa3d2a}
+#root .sidebar-body .overview-days small:empty{display:none}
+#root .sidebar-body .overview-days p{font-size:13px;line-height:20px;color:var(--ink);overflow-wrap:anywhere}
 #root .memory-intro{padding:18px 0}
 #root .memory-intro>small{font-size:12px;color:var(--muted)}
 #root .memory-sidebar .memory-heading{margin:18px 0 10px}

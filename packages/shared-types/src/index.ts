@@ -10,7 +10,7 @@ export interface ReverseGeocodeResult {coordinate:Coordinate<'WGS84'>;address:st
 export interface TemporarySelection { coordinate: Coordinate<'WGS84'>; isTemporary: true; requestId:string; addressStatus: 'loading'|'ready'|'error'|'unavailable'; result?:ReverseGeocodeResult; message?:string }
 export interface FlightTiming {start:string;pickup:number;stay:number;lead:number}
 export interface Rental {endDayId:string;pickup:string;dropoff:string;from:string;to:string;rate:number;fee:number}
-export interface Stay {bookingId:string;rooms:number;rate:number}
+export interface Stay {bookingId:string;rooms:number;rate:number;nightCents?:number}
 export interface PlanDay { id: string; color?:string;flightTiming?:FlightTiming;rental?:Rental }
 export interface PlanStop { placeId: string; role: DestinationRole; dayId?: string; stay?:Stay;visitMinutes?:number;carryOver?:boolean }
 export interface POIMapState { days?:PlanDay[]; viewMode?:RouteViewMode; dayId?: string; places: Place[]; stops: PlanStop[]; selectedId: string | null; category: PlaceCategory | 'all'; favoritesOnly: boolean; favorites: string[] }

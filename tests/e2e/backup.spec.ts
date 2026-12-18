@@ -17,7 +17,7 @@ test('downloads a complete three-day backup and restores favorites and cached ro
   });
   await page.goto('/'); await page.getByRole('button', {name: /我的行程/}).click();
   const map = page.getByTestId('map-canvas'); await expect(map).toHaveAttribute('data-route-segment-count', '3');
-  await page.getByRole('button', {name: '收藏整条路线'}).click();
+  await page.getByRole('button', {name: '保存草稿'}).click();
   await page.getByRole('button', {name: '备份与恢复', exact: true}).click();
   const dialog = page.getByRole('dialog', {name: '备份与恢复'});
   const downloadPromise = page.waitForEvent('download'); await dialog.getByRole('button', {name: '下载完整备份'}).click();
@@ -39,11 +39,11 @@ test('downloads a complete three-day backup and restores favorites and cached ro
   await expect(map).toHaveAttribute('data-route-segment-count', '3'); await expect(map).toHaveAttribute('data-route-view', 'overview');
   await expect(page.getByTestId('overview-summary')).toContainText('3.6 公里');
   await page.getByRole('combobox', {name: '当前旅行日'}).selectOption('day-2'); await expect(map).toHaveAttribute('data-route-segment-count', '3'); expect(requests).toBe(count);
-  await page.getByRole('button', {name: '我的收藏', exact: true}).click(); await expect(page.getByRole('tab', {name: '地点收藏（1）'})).toBeVisible(); await expect(page.getByRole('tab', {name: '路线收藏（1）'})).toBeVisible();
-  await page.reload(); await page.getByRole('button', {name: '我的收藏', exact: true}).click(); await page.getByRole('tab', {name: /路线收藏/}).click();
-  await page.getByRole('button', {name: '打开路线', exact: true}).click(); await expect(map).toHaveAttribute('data-route-segment-count', '3');
+  await page.getByRole('button', {name: '收藏', exact: true}).click(); await expect(page.getByRole('heading',{name:'地点收藏（1）'})).toBeVisible(); await page.getByRole('button',{name:'草稿',exact:true}).click(); await expect(page.getByRole('heading',{name:'路线草稿（1）'})).toBeVisible();
+  await page.reload(); await page.getByRole('button',{name:'草稿',exact:true}).click();
+  await page.getByRole('button', {name:/预览草稿/}).click(); await expect(map).toHaveAttribute('data-route-segment-count', '3');
   await page.getByRole('button', {name: '备份与恢复', exact: true}).click(); await dialog.getByLabel('选择备份文件').setInputFiles(upload(text));
-  await expect(dialog.locator('.backup-preview')).toContainText('2 条重复收藏记录');
+  await expect(dialog.locator('.backup-preview')).toContainText('2 条重复记录');
   await dialog.getByRole('button', {name: '确认导入'}).click(); await expect(dialog.getByRole('status')).toContainText('当前行程保持不变');
   expect((await page.evaluate(() => JSON.parse(localStorage.getItem('travelmap-route-library-v1')!))).favorites).toHaveLength(1);
   expect(errors).toEqual([]);

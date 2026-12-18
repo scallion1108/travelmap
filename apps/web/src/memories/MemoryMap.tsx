@@ -1,3 +1,4 @@
+import {PlanPins} from './PlanStops';
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {LngLatBounds,Map as GLMap,Marker,NavigationControl} from 'maplibre-gl';
 import {useWorkspaceMap} from '../services/workspace-map';
@@ -37,7 +38,7 @@ export function usePhotoMap(){
   return {host,map,error};
 }
 
-export function fitPhotos(map:GLMap,photos:Photo[],duration=600){
+export function fitPhotos(map:GLMap,photos:Pick<Photo,'coordinate'>[],duration=600){
   const bounds=new LngLatBounds();
   for(const {coordinate:c} of photos){
     if(c)bounds.extend([c.longitude,c.latitude]);
@@ -84,6 +85,8 @@ export function MemoryMap({active}:{active:boolean}){
   const view=useMemo(()=>memoryView(s.data,s.albumId,s.onlyAlbum,s.filter,s.date,!overview),
     [s.data,s.albumId,s.onlyAlbum,s.filter,s.date,overview]);
   const locating=s.locating.length>0;
+  const route=!overview&&!s.hideRoute&&!locating&&s.filter==='all'&&!s.date?view.album?.route:undefined;
+  const target=route?.stops[s.focusStop??-1];
   useEffect(()=>{
     if(!map||!locating)return;
     const listener=map.on('click',e=>{
@@ -99,13 +102,19 @@ export function MemoryMap({active}:{active:boolean}){
     if(!map||!s.loaded||workspace.memoryKey===viewKey)return;
     workspace.memoryKey=viewKey;
     const box=map.getContainer();
-    const inherit=entering.current&&view.points.length>0&&view.points.every(p=>{
+    const inherit=!route&&entering.current&&view.points.length>0&&view.points.every(p=>{
       const c=p.coordinate!,point=map.project([c.longitude,c.latitude]);
       return point.x>50&&point.y>50&&point.x<box.clientWidth-50&&point.y<box.clientHeight-50;
     });
-    if(!inherit)fitPhotos(map,view.timeline,entering.current?1100:overview?900:600);
+    if(!inherit)fitPhotos(map,route?[...view.timeline,...route.stops]:view.timeline,entering.current?1100:overview?900:600);
     entering.current=false;
   },[map,s.loaded,workspace,viewKey]);
+
+  useEffect(()=>{
+    if(!map||!target)return;
+    const {longitude,latitude}=target.coordinate;
+    map.flyTo({center:[longitude,latitude],zoom:Math.max(13,map.getZoom()),duration:650});
+  },[map,s.focusStop,!!target,s.albumId]);
 
   function focus(id:string){
     const point=s.data.photos.find(p=>p.id===id)?.coordinate;
@@ -143,9 +152,10 @@ export function MemoryMap({active}:{active:boolean}){
   return <div className="memory-map" data-ready={!!map}>
     <div className="memory-stage">
       <div ref={host} className="memory-map-canvas"/>
+      {map&&route&&<PlanPins map={map} route={route}/>}
       {map&&<MemoryPins map={map} view={view} selectedId={s.selectedId} select={select} locating={locating} returning={overview && !s.date && s.filter==='all'}/>}
       {error&&<p className="memory-map-note">{error}</p>}
-      {!s.data.photos.length&&<div className="memory-map-empty">
+      {!view.album?.route&&!s.data.photos.length&&<div className="memory-map-empty">
         <Camera size={28}/><h3>导入照片，点亮地图</h3><p>自动识别拍摄位置，也可手动标点。</p>
       </div>}
       <details className="memory-legend">
