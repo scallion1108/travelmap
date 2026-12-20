@@ -4,6 +4,7 @@ import {create} from 'zustand';
 import './save-guide.css';
 
 const destinations={
+  shared:{target:'favorites',Icon:Star,label:'已收藏路线',path:'收藏 › 路线收藏'},
   place:{target:'favorites',Icon:Star,label:'已收藏地点',path:'收藏'},
   draftUpdate:{target:'drafts',Icon:FolderOpen,label:'已更新',path:'草稿'},
   route:{target:'drafts',Icon:FolderOpen,label:'已保存',path:'草稿'},

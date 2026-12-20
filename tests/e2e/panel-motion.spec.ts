@@ -1,0 +1,41 @@
+import {test,expect} from './fixtures';
+
+test('panel selection slides and the actions menu stays anchored without reflow',async({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.route('https://tile.openstreetmap.org/**',r=>r.fulfill({path:'tests/fixtures/memories/tile.png',contentType:'image/png'}));
+  await page.goto('/');
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await button('第 1 天添加梅里雪山').click();
+  await button('第 1 天 · 1 站').click();
+  await button('保存草稿').click();
+  await button('草稿').click();
+  const tab=page.locator('.panel-tabs');
+  await expect.poll(()=>tab.evaluate(el=>{
+    const css=getComputedStyle(el,'::before');
+    return Math.abs(new DOMMatrix(css.transform).m41-parseFloat(css.width)-3)<1;
+  })).toBe(true);
+  const card=page.locator('.favorite-route-card');
+  const more=button('更多草稿操作');
+  const menu=page.locator('.more-actions:popover-open');
+  const before=await card.boundingBox();
+  await more.click();
+  await expect(menu).toBeVisible();
+  await expect(button('分享行程')).toBeFocused();
+  await page.keyboard.press('ArrowDown');await expect(button('重命名')).toBeFocused();
+  expect(await card.boundingBox()).toEqual(before);
+  await page.screenshot({path:test.info().outputPath('draft-menu.png'),clip:{x:0,y:50,width:350,height:790},animations:'disabled'});
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await expect(more).toBeFocused();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.setViewportSize({width:390,height:570});
+  await more.click();
+  await expect(button('删除草稿')).toBeInViewport({ratio:1});
+  expect(await menu.evaluate(el=>el.getAnimations().length)).toBe(0);
+  await page.screenshot({path:test.info().outputPath('compact.png')});
+  await button('收藏').click();
+  await expect(menu).toHaveCount(0);
+  await button('路线收藏').click();
+  await expect(page.getByRole('heading',{name:/路线收藏/})).toBeVisible();
+  expect(await tab.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a instanceof CSSTransition&&a.transitionProperty==='transform').length)).toBe(0);
+});

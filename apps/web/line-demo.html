@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>照片连线预览 · TravelMap</title>
+<link rel="stylesheet" href="./src/memories/memories.css">
+<link rel="stylesheet" href="./src/memories/memory-map.css">
+<style>
+*{box-sizing:border-box}
+:root{--pen:"STKaiti","KaiTi","Kaiti SC",serif}
+body{margin:0;background:#eaf0e9;color:#233f38;font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+button,input{font:inherit;cursor:pointer}
+button{color:inherit;border:0;background:none}
+header,footer,.brand,footer>div{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:0 clamp(18px,3.5vw,70px);gap:16px;z-index:1;position:relative}
+header{min-height:76px;background:#fff;border-bottom:1px solid #d8ddcd}
+.brand{font:750 22px "Segoe UI",sans-serif;letter-spacing:-.75px;color:#203732}
+.brand b{color:#237361}
+.brand svg{margin-right:10px}
+.brand small{font:14px "Microsoft YaHei",sans-serif;letter-spacing:1px;color:#596c61;padding-left:19px;border-left:1px solid #d7ded6;margin-left:20px}
+#edit{border:1px solid #dce5df;border-radius:8px;padding:9px 16px;font-size:13px}
+#edit:hover{background:#edf4ef}
+#photos{height:auto;background:transparent}
+#settings{padding:0}
+#settings form{height:auto;background:white}
+#settings .memory-dialog{max-width:90vw}
+#settings h2{font:600 18px "Microsoft YaHei",sans-serif}
+#settings .memory-primary{align-self:flex-start}
+:focus-visible{outline:3px solid #29806b;outline-offset:4px}
+main{position:relative;overflow:hidden;background:#eaf0e9}
+#landscape{display:block;width:100%;height:calc(100dvh - 130px);min-height:450px;overflow:visible}
+#landscape .place{font-size:14px;fill:#75887e;letter-spacing:3px}
+#photos{position:absolute;inset:0;pointer-events:none;--album-color:#257963}
+.memory-marker{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
+#ink .leg{opacity:1;transition:opacity .23s ease}
+#ink .leg.off{opacity:0}
+footer{min-height:54px;color:#758077;background:#fff;border-top:1px solid #d6ddcf;font-size:12px}
+#status{font-size:13px;font-weight:600;color:#356254}
+footer>div{gap:20px}
+footer button{text-decoration:underline;text-underline-offset:4px;padding:5px 0}
+dialog{border:0;border-radius:16px;padding:20px 24px 24px;max-width:min(90vw,660px);color:#233f38;background:#fff;box-shadow:0 12px 44px #18322e33}
+dialog::backdrop{background:#16352fb0;backdrop-filter:blur(4px)}
+dialog h2{margin:0 40px 15px 0;font: bold 22px var(--pen)}
+dialog img{width:100%;max-height:62vh;object-fit:contain}
+dialog a{color:#276958}
+dialog p{margin:10px 0 0;font-size:13px}
+#detail button{position:absolute;top:10px;right:12px;font-size:24px;line-height:32px;width:36px}
+@media(max-width:850px){
+header{flex-wrap:wrap;padding-block:9px;gap:6px}.brand small{display:none}
+footer>div{gap:9px}footer{font-size:11px;flex-wrap:wrap;gap:4px;padding-block:8px}
+main{overflow:auto}#landscape{min-width:760px;min-height:440px;height:calc(100svh - 158px);overflow:hidden}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#23715e"/><path d="M7 26 13 9l6 11 5-8 5 14Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>Travel<b>Map</b><small>照片连线预览</small></div>
+  <button id="edit">编辑相册</button>
+</header>
+<dialog id="settings" aria-label="编辑相册">
+  <form method="dialog" class="memories-app">
+    <div class="memory-dialog">
+      <div class="memory-heading"><h2>编辑相册</h2><button value="cancel" aria-label="关闭相册编辑">×</button></div>
+      <fieldset class="album-lines">
+        <legend>照片连线</legend>
+        <label class="memory-check"><input id="same" type="checkbox" checked>同日连线<svg width="52" height="20" aria-hidden="true" viewBox="0 0 52 20"><path d="M2 14 Q12 2 25 10 T50 5" fill="none" stroke="#166651" stroke-width="3" stroke-linecap="round"/></svg></label>
+        <label class="memory-check"><input id="cross" type="checkbox" checked>跨日连线<svg width="52" height="20" aria-hidden="true" viewBox="0 0 52 20"><path d="M2 14 Q12 2 25 10 T50 5" fill="none" stroke="#bf572c" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg></label>
+        <small>仅调整本次预览，不会修改你的相册。</small>
+      </fieldset>
+      <button value="save" class="memory-primary">保存相册</button>
+    </div>
+  </form>
+</dialog>
+<main>
+<svg id="landscape" viewBox="0 0 1280 700" xmlns="http://www.w3.org/2000/svg" aria-label="滇西北三天六张旅行照片连线示意">
+  <defs>
+    <path id="river" d="M815 -400 C715 2 989 6 903 91 C829 163 992 191 909 260 S812 305 817 371 S743 398 734 480 C723 566 577 526 632 622 Q681 687 522 801L238 1166"/>
+    <path id="tributary" d="M1518 457 Q1313 331 1198 486 T920 498 Q827 434 831 373"/>
+  </defs>
+  <g fill="#dae7d7">
+    <path d="M-672 -90H480L443 72 296 102 251 195 141 204 66 332 -300 290Z"/>
+    <path d="M481 -20L518 113 661 185 716 147 822 150 760 -60Z"/>
+    <path d="M635 800L710 612 815 563 881 589 953 526 1081 560 1286 466 1733 494 1733 800Z"/>
+    <path d="M-120 729L42 583 131 614 182 583 225 662 403 668 431 782Z"/>
+    <path d="M1317 -126L1130 57 1161 138 1116 204 1254 241 1556 203 1556 -120Z"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <use href="#river" stroke="#9fbfba" stroke-width="10" opacity=".54"/>
+    <use href="#river" stroke="#c6ded8" stroke-width="6"/>
+    <use href="#tributary" stroke="#b0d2d0" stroke-width="4" opacity=".8"/>
+    <path d="M245 942 Q118 637 224 577 C418 465 200 281 363 199 Q491 130 437-115M249 566 C321 543 353 616 441 569 S575 580 645 487 C733 370 611 317 722 228 S822 78 796-42M675 427 C767 363 900 603 1011 516 S1100 285 1325 273" stroke="#d3bf98" stroke-width="3.8" opacity=".54"/>
+    <path d="M245 942 Q118 637 224 577 C418 465 200 281 363 199 Q491 130 437-115M249 566 C321 543 353 616 441 569 S575 580 645 487 C733 370 611 317 722 228 S822 78 796-42M675 427 C767 363 900 603 1011 516 S1100 285 1325 273" stroke="#fffdf5" stroke-width="2"/>
+  </g>
+  <g fill="#b8d8d6" stroke="#94bfbc" stroke-width="1.1" opacity=".73">
+    <path d="M267 284C269 260 295 234 325 228L320 244Q342 244 312 277T281 349Q246 412 243 404C220 407 265 339 256 327L245 318Z"/>
+    <path d="M1123 93Q1095 83 1126 64T1173 80Q1140 103 1123 93Z"/>
+  </g>
+  <g class="place">
+    <text x="571" y="145">玉龙雪山</text>
+    <text x="71" y="310">苍山</text>
+    <text x="713" y="548" transform="rotate(-30 713 548)">金沙江</text>
+  </g>
+  <g id="ink"></g>
+</svg>
+<div id="photos" class="memories-app"></div>
+</main>
+<footer><div id="status" role="status" aria-live="polite"></div><div><span>示意地图 · 连线按照片顺序绘制</span><button id="credit">照片来源</button></div></footer>
+<dialog id="detail"><button aria-label="关闭" onclick="this.closest('dialog').close()">×</button><h2></h2><div></div></dialog>
+<script>
+const credits = [
+  {
+    "id": "dali-old-town",
+    "author": "瑞丽江的河水",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E7%90%86%E5%8F%A4%E5%9F%8E_-_%E8%88%AA%E6%8B%8D_-_2024-10-13_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "erhai",
+    "author": "Ariel Steiner ( Asteiner )",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Erhai_lake,_Yunnan,_China.jpg",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+  },
+  {
+    "id": "shaxi",
+    "author": "Xin",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Ancient_Tea_Horse_Road_in_Sideng_Street.JPG",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "lijiang",
+    "author": "chensiyuan",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:1_lijiang_old_town_2012a.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "id": "tiger",
+    "author": "Gisling",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E8%99%8E%E8%B7%B3%E5%B3%A1.JPG",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "id": "shangrila",
+    "author": "瑞丽江的河水",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89%E5%A4%A9%E9%99%85%E7%BA%BF_-_%E8%88%AA%E6%8B%8D_-_2025-05-07_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+];
+const photos = [
+  ['大理古城',1,'09:06',141,525],
+  ['洱海',1,'16:42',350,310],
+  ['沙溪古镇',2,'08:27',502,497],
+  ['丽江古城',2,'17:38',716,292],
+  ['虎跳峡',3,'10:16',968,422],
+  ['香格里拉',3,'18:23',1091,154]
+].map(([name,day,time,x,y],i)=>({name,day,time,x,y,...credits[i]}));
+const paths=[
+  'C 165 422 122 428 153 393 S 253 396 272 339 Q 278 311 350 310',
+  'C 457 272 507 336 464 367 C 415 403 405 331 455 349 S 564 390 502 497',
+  'C 609 508 647 467 614 413 C 580 358 642 343 716 292',
+  'C 803 175 913 209 906 271 C 901 323 842 314 861 275 C 883 232 986 307 968 422',
+  'C 1063 479 1178 424 1163 354 S 1041 295 1091 154'
+];
+const $=id=>document.getElementById(id);
+const node=(name,attributes,parent)=>{
+  const element=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
+  parent.appendChild(element);
+  return element;
+};
+let seed=411;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+const point=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+const imageUrl=id=>(location.protocol==='file:'?'./public/images/':'/images/')+id+'.jpg';
+
+// Sample by arc length. The pen changes pressure gradually, and each stroke
+// keeps the same small variations when a line type is toggled back on.
+function inkLeg(from,to,path,index){
+  const cross=from.day!==to.day,kind=cross?'cross':'same';
+  const color=cross?'#bf572c':'#176752';
+  const group=node('g',{class:'leg '+kind,'data-from':from.name,'data-to':to.name},$('ink'));
+  const spine=node('path',{d:'M'+from.x+' '+from.y+path,fill:'none',stroke:'none'},group);
+  const length=spine.getTotalLength(),phase=index*7.823;
+  function at(s,offset=0){
+    const p=spine.getPointAtLength(s),a=spine.getPointAtLength(s-1),b=spine.getPointAtLength(s+1);
+    const angle=Math.atan2(b.y-a.y,b.x-a.x);
+    const shift=.82*Math.sin(s*.098+phase)+.38*Math.cos(s*.22+phase)+.19*Math.sin(s*.57)+offset;
+    return {x:p.x-Math.sin(angle)*shift,y:p.y+Math.cos(angle)*shift,angle};
+  }
+  const sketch=(d,stroke,width,opacity=1)=>node('path',{d,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',opacity},group);
+  function stroke(start,end){
+    const left=[],right=[],dry=[];
+    let center='';
+    const steps=Math.ceil((end-start)/1.25);
+    for(let k=0;k<=steps;k++){
+      const u=k/steps,s=start+u*(end-start);
+      const {x,y,angle}=at(s);
+      const radius=(cross?2.1:2.45)*(1+.16*Math.sin(s*.089)+.13*Math.sin(s*.021+phase)+random()*.09)
+        *(.5+.5*Math.min(1,(end-start)*Math.min(u,1-u)/3.4));
+      const nx=-Math.sin(angle),ny=Math.cos(angle);
+      center+=(k?'L':'M')+point(x,y);
+      left.push(point(x+nx*radius,y+ny*radius));
+      right.push(point(x-nx*radius,y-ny*radius));
+      const echo=radius+1.55+.7*Math.sin(s*.123);
+      dry.push(point(x+nx*echo,y+ny*echo));
+    }
+    sketch(center,'#fffdf3',8,.84);
+    node('path',{d:'M'+left.join('L')+'L'+right.reverse().join('L')+'Z',fill:color,opacity:.94},group);
+    sketch(center,color,1.85,.9);
+    sketch('M'+dry.join('L'),color,.88,.43);
+  }
+  if(cross){
+    for(let i=0;i<length;){
+      const end=Math.min(length,i+11+random()*8);
+      stroke(i,end);
+      i=end+8+random()*5;
+    }
+  }else stroke(0,length);
+  const anchor=at(length*[.46,.27,.51,.28,.44][index]);
+  const arrow=node('g',{transform:'translate('+point(anchor.x,anchor.y)+') rotate('+anchor.angle*180/Math.PI+')'},group);
+  for(const [paint,width] of [['#fffdf4',8],[color,3.9]]){
+    node('path',{d:'M-10 -11 Q-3 -4 10 0 Q-2 3 -11 11 M-9 -9 Q2 -3 9 0',fill:'none',stroke:paint,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'},arrow);
+  }
+}
+paths.forEach((d,i)=>inkLeg(photos[i],photos[i+1],d,i));
+function photoCard(p,i){
+  const marker=document.createElement('div');
+  marker.className='memory-marker';
+  const button=document.createElement('button');
+  button.className='memory-pin focused';
+  button.setAttribute('aria-label','查看'+p.name+'照片');
+  button.title=p.name+' · 10 月 '+p.day+' 日 '+p.time;
+  button.onclick=()=>show(p);
+  const frame=document.createElement('span');
+  frame.className='pin-frame frame-0';
+  const img=new Image();
+  img.alt='';
+  img.src=imageUrl(p.id);
+  frame.append(img);
+  button.append(frame);
+  marker.append(button);
+  if(!i||p.day!==photos[i-1].day){
+    const label=document.createElement('span');
+    label.className='memory-day-label';
+    const date=document.createElement('time');
+    date.dateTime='10-'+String(p.day).padStart(2,'0');
+    date.textContent=date.dateTime.replace('-','/');
+    const day=document.createElement('span');
+    day.textContent='Day '+p.day;
+    label.append(day,date);
+    button.append(label);
+  }
+  $('photos').append(marker);
+  return marker;
+}
+const markers=photos.map(photoCard);
+// Keep the existing fixed-size photo frames centered on the scaled SVG endpoints.
+function positionPhotos(){
+  const matrix=$('landscape').getScreenCTM();
+  const bounds=$('photos').getBoundingClientRect();
+  photos.forEach(({x,y},i)=>{
+    const point=new DOMPoint(x,y).matrixTransform(matrix);
+    markers[i].style.left=(point.x-bounds.left)+'px';
+    markers[i].style.top=(point.y-bounds.top)+'px';
+  });
+}
+new ResizeObserver(positionPhotos).observe($('landscape'));
+positionPhotos();
+function update(){
+  let count=0;
+  for(const kind of ['same','cross']){
+    const enabled=$(kind).checked;
+    document.querySelectorAll('#ink .'+kind).forEach(g=>{
+      g.classList.toggle('off',!enabled);
+      if(enabled)count++;
+    });
+  }
+  const mode=$('same').checked?($('cross').checked?'全部连线':'仅同日连线'):($('cross').checked?'仅跨日连线':'仅显示照片');
+  $('status').textContent=mode+'　·　'+count+' 段连线　·　6 张照片';
+}
+$('edit').onclick=()=>{
+  const dialog=$('settings');
+  dialog.returnValue='';
+  dialog.showModal();
+};
+$('settings').onclose=()=>{
+  if($('settings').returnValue==='save'){
+    for(const id of ['same','cross'])$(id).defaultChecked=$(id).checked;
+    update();
+  }else $('settings').querySelector('form').reset();
+};
+update();
+function show(photo){
+  const detail=$('detail'),body=detail.querySelector('div');
+  detail.querySelector('h2').textContent=photo?photo.name+' · 10 月 '+photo.day+' 日 '+photo.time:'照片来源';
+  body.replaceChildren();
+  if(photo){
+    const img=new Image();img.alt=photo.name;img.src=imageUrl(photo.id);body.append(img);
+  }
+  for(const p of photo?[photo]:photos){
+    const row=document.createElement('p'),source=document.createElement('a'),lic=document.createElement('a');
+    source.href=p.sourceUrl;source.textContent=p.name;lic.href=p.licenseUrl;lic.textContent=p.license;
+    for(const a of [source,lic]){a.target='_blank';a.rel='noopener noreferrer'}
+    row.append(source,'　'+p.author+' · ',lic);body.append(row);
+  }
+  const note=document.createElement('p');note.textContent='图片来自 Wikimedia Commons，缩略图按相框裁切显示。日期、时间与位置仅用于演示。';body.append(note);
+  detail.showModal();
+}
+$('credit').onclick=()=>show(null);
+$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()};
+</script>
+</body>
+</html>

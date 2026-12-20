@@ -1,9 +1,10 @@
 import {useTripsStore} from '../stores/trips-store';
 import {HeaderTools} from '../components/SectionNav';
+import {ImportRouteButton} from '../components/Itinerary/ImportRoute';
 import {JourneyEntry} from '../components/Itinerary/JourneyEntry';
 import {BackupDialog} from '../components/Itinerary/BackupDialog';
 import { tripPlaces } from '../services/trip-catalog';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Download, ArrowDownLeft, ArrowUpRight, CarFront, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, FolderOpen, Info, Layers, LocateFixed, MapPin, Mountain, Route, Search, Star, SlidersHorizontal, TrainFront, X } from 'lucide-react';
 import { regions } from '@travelmap/geo-utils';
 import {FullscreenControl} from '../components/Map/FullscreenControl';
@@ -20,6 +21,15 @@ export function ExplorePage({active}:{active:boolean}) {
   const s = useMapStore();
   const tripError = useTripsStore(s => s.error);
   const p = usePlacesStore();
+  const content=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const panel=content.current;
+    if(!panel)return;
+    panel.scrollTop=0;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const fade=panel.animate([{opacity:.3},{opacity:1}],{duration:190,easing:'ease-out'});
+    return ()=>fade.cancel();
+  },[p.tab]);
   const allPlaces=tripPlaces(p);
   const currentPlace=allPlaces.find(place=>place.id===p.selectedId);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -61,7 +71,8 @@ export function ExplorePage({active}:{active:boolean}) {
           <button data-save-target="plans" className={p.tab==='plans'?'active':''} onClick={()=>p.setTab('plans')}><Route size={15}/>计划</button>
           <button data-save-target="favorites" className={p.tab==='favorites'?'active':''} onClick={()=>p.setTab('favorites')}><Star size={15}/>收藏</button>
         </div>
-        <div className="sidebar-body">
+        <div className="sidebar-body" ref={content}>
+          {p.tab==='explore'&&!p.nearbyPoint&&<ImportRouteButton/>}
           <PlacePanel/>
           {p.tab==='explore' && <>
           <div className="section-heading"><h2>从这里出发</h2><span>中国西南</span></div>

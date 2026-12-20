@@ -15,10 +15,16 @@
 }
 .travel-shell[data-section=memories] .section-nav::before{transform:translateX(calc(100% + 3px))}
 #root .travel-shell .section-nav a[aria-current]{background:transparent;box-shadow:none}
+@keyframes side-arrive{from{opacity:.55;translate:var(--panel-entry) 0}to{opacity:1;translate:0 0}}
 @keyframes workspace-enter{from{opacity:.15;translate:0 4px}to{opacity:1;translate:0 0}}
 @keyframes photo-arrive{from{opacity:0;scale:.76}to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:no-preference){
-  .travel-section:not([hidden]) :is(.sidebar,.memory-sidebar,.memory-toolbar,.map-top,.memory-timeline),
+  .travel-shell[data-section=plan]{--panel-entry:-12px}
+  .travel-shell[data-section=memories]{--panel-entry:12px}
+  .travel-section:not([hidden]) :is(.sidebar,.memory-sidebar){
+    animation:side-arrive .3s cubic-bezier(.2,.75,.25,1)
+  }
+  .travel-section:not([hidden]) :is(.memory-toolbar,.map-top,.memory-timeline,.memory-wall,.memory-album-grid),
   .workspace-tools>.header-right{animation:workspace-enter .28s ease-out}
   .workspace-canvas .memory-pin .frame-0{animation:photo-arrive .32s cubic-bezier(.2,.82,.32,1.16)}
   .travel-section .memory-directions{animation:workspace-enter .32s ease-out}
@@ -35,4 +41,32 @@
 @media(prefers-reduced-motion:reduce){
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   ::view-transition-old(root){display:none}
+}
+
+/* Keep the navigation rails mounted. Only their selection moves. */
+#root .sidebar :is(.panel-tabs,.collection-switch){
+  position:relative;isolation:isolate;--step:0;--tab-gap:3px;--tab-inset:4px;
+}
+#root .sidebar .collection-switch{--tab-gap:4px}
+#root .sidebar :is(.panel-tabs,.collection-switch)::before{
+  position:absolute;content:"";z-index:-1;pointer-events:none;
+  inset:var(--tab-inset) auto var(--tab-inset) var(--tab-inset);
+  width:calc((100% - 17px)/4);border-radius:9px;background:white;
+  box-shadow:0 1px 5px #153b251c,0 1px 1px #16352608;
+  transform:translateX(calc(var(--step)*(100% + var(--tab-gap))));
+}
+#root .sidebar .collection-switch::before{width:calc((100% - 12px)/2)}
+#root .sidebar .panel-tabs:not(:has(.active))::before{opacity:0}
+#root .sidebar .panel-tabs:has(:nth-child(2).active),
+#root .sidebar .collection-switch:has(:nth-child(2)[aria-pressed=true]){--step:1}
+#root .sidebar .panel-tabs:has(:nth-child(3).active){--step:2}
+#root .sidebar .panel-tabs:has(:nth-child(4).active){--step:3}
+#root .sidebar .panel-tabs button.active,
+#root .sidebar .collection-switch button[aria-pressed=true]{background:transparent;box-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+  #root .sidebar :is(.panel-tabs,.collection-switch)::before {
+    transition:transform .25s cubic-bezier(.2,.8,.25,1),opacity .15s;
+  }
+  #root .sidebar .collection-switch+div,
+  #root .sidebar .collection-switch+.favorite-routes {animation:workspace-enter .2s ease-out}
 }

@@ -1,3 +1,6 @@
+import {useState} from 'react';
+import {ImportRouteButton} from './ImportRoute';
+import {SharedRoutes} from './SharedRoutes';
 import {Star} from 'lucide-react';
 import {CountedHeading} from './CountedHeading';
 import {PlanningGuide} from './PlanningGuide';
@@ -18,11 +21,21 @@ function prepare(place:Place){
 }
 export function FavoritesCenter(){
   const s=useFavoritesStore(),p=usePlacesStore(),f=s.placeFilters;
+  const {bookmarks,viewingShared}=useRouteLibrary();
+  const [routes,setRoutes]=useState(p.planTarget==='shared-routes'||viewingShared&&bookmarks.length>0);
   const regions=[...new Set(s.places.map(x=>placeRegion(x.place)))].sort();
   const records=sortFavorites(s.places.filter(x=>x.place.name.toLocaleLowerCase().includes(f.query.toLocaleLowerCase())&&(!f.region||placeRegion(x.place)===f.region)&&(!f.category||x.place.category===f.category)),f.sort,x=>x.place.name,x=>x.favoritedAt);
   const locate=(place:Place,exit:boolean)=>{prepare(place);const current=usePlacesStore.getState();if(exit)current.setTab('explore');current.select(place.id,true);if(window.innerWidth<=760)useMapStore.setState({panelOpen:false});};
-  return <section className="favorites-center" aria-label="地点收藏">
-    <div className="section-heading"><CountedHeading title="地点收藏" count={s.places.length}/></div>
+  return <section className="favorites-center" aria-label={routes?'路线收藏':'地点收藏'}>
+    <div className="section-heading">
+      <CountedHeading title={routes?'路线收藏':'地点收藏'} count={routes?bookmarks.length:s.places.length}/>
+      {routes&&<ImportRouteButton compact/>}
+    </div>
+    <div className="collection-switch" role="group" aria-label="收藏分类">
+      <button aria-pressed={!routes} onClick={()=>setRoutes(false)}>地点收藏</button>
+      <button aria-pressed={routes} onClick={()=>setRoutes(true)}>路线收藏</button>
+    </div>
+    {routes?<SharedRoutes/>:<>
     <div aria-label="地点收藏">{!!s.places.length&&<FavoriteFilterBar kind="places" regions={regions}/>}
     {(s.message||s.error)&&<p aria-live="polite">{s.error||s.message}</p>}
     {!s.places.length?<PlanningGuide section="favorites"/>:!records.length&&<div className="empty-places">没有符合条件的收藏地点
@@ -44,5 +57,6 @@ export function FavoritesCenter(){
           <button onClick={()=>locate(place,false)}>查看详情</button>
           <button aria-label="在地图上定位" onClick={()=>locate(place,true)}>地图定位</button>
           </div>{p.customPlaces.some(x=>x.id===place.id)&&<CustomPlaceActions place={place}/>}</div></article>;})}</div>
+    </>}
   </section>;
 }

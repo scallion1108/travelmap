@@ -1,7 +1,8 @@
 import {beforeEach, afterEach, it, expect, vi} from 'vitest';
 import {gzipSync} from 'node:zlib';
 import {defaultBudget} from '../apps/web/src/services/budget';
-import {createShareLink, readShareLink, MAX_SHARE_BYTES} from '../apps/web/src/services/trip-share';
+import {exportBackup,importBackup,storageFingerprint} from "../apps/web/src/services/travel-backup";
+import {defaultShare,shareDocument,readShareFile,createShareLink, readShareLink, MAX_SHARE_BYTES} from '../apps/web/src/services/trip-share';
 import {captureTrip, useRouteLibrary} from '../apps/web/src/stores/route-library-store';
 import {restoreSaved, usePlacesStore, STORAGE_KEY} from '../apps/web/src/stores/places-store';
 import {useTripsStore, initializeTrips, TRIPS_KEY} from '../apps/web/src/stores/trips-store';
@@ -16,7 +17,7 @@ beforeEach(() => {
   const data = new Map<string, string>();
   vi.stubGlobal('localStorage', {getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k, v), removeItem: (k: string) => data.delete(k)});
   useFavoritesStore.setState({places: [], error: '', message: ''});
-  useRouteLibrary.setState({favorites: [], backup: null, viewingShared: false, viewingId: null, editingId: null, error: ''});
+  useRouteLibrary.setState({favorites: [], bookmarks: [], backup: null, viewingShared: false, viewingId: null, editingId: null, error: ''});
   useTripsStore.setState({plans: [], activeTripId: '', error: ''});
   usePlacesStore.setState({...restoreSaved({tripId: 'original', tripName: '两日云南旅行', days: [{id: 'day-1'}, {id: 'day-2'}], stops: seedPlaces.slice(0, 2).map(p => ({placeId: p.id, role: 'visit', dayId: 'day-1'}))}), readOnly: false});
   useRouteStore.getState().hydrate('original', 'recommended', {});
@@ -108,4 +109,66 @@ it('keeps the shared view and recipient data intact when saving a copy fails', (
   vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {if (key === IMPORT_JOURNAL_KEY) throw new Error('quota'); write(key, value);});
   expect(useTripsStore.getState().saveSharedCopy(snapshot)).toBe(false);
   expect(localStorage.getItem(TRIPS_KEY)).toBe(before); expect(usePlacesStore.getState().readOnly).toBe(true); expect(useRouteLibrary.getState().viewingShared).toBe(true);
+});
+
+it('redacts lodging, date, notes and related geometry from the serialized document',async()=>{
+  const original=withRoad();
+  original.trip.stops[1].role='lodging';
+  original.trip.startDate='2032-12-23';
+  original.trip.snapshotPlaces[0].description='私人留言';
+  original.trip.snapshotPlaces[1].name='私人旅馆';
+  original.trip.budget={...defaultBudget,people:2,room:888};
+  const doc=shareDocument(original,{...defaultShare,dates:false,lodging:false});
+  const raw=JSON.stringify(doc);
+  for(const secret of ['私人旅馆','私人留言','测试道路','2032-12-23',original.trip.stops[1].placeId])
+    expect(raw).not.toContain(secret);
+  expect(doc.snapshot.trip.budget).toBeNull();
+  expect(doc.snapshot.cache).toEqual({});
+  expect(doc.snapshot.trip.stops).toHaveLength(1);
+  const extra=shareDocument(original,{...defaultShare,notes:true,budget:true});
+  expect(extra.snapshot.trip.budget?.room).toBe(888);
+  expect(extra.snapshot.trip.snapshotPlaces[0].description).toBe('私人留言');
+  expect(extra.snapshot.trip.stops).toHaveLength(2);
+});
+
+it('keeps the same source across file, link and old snapshots without allowing silent replacement',async()=>{
+  dispose=initializeTrips();
+  const original=captureTrip();
+  const link=await createShareLink(original,'https://example.com');
+  const first=(await readShareLink(new URL(link.url).hash)).snapshot;
+  const legacy=(await readShareLink(packed({format:'TravelMapShare',version:1,snapshot:original}))).snapshot;
+  original.trip.tripName='改版';
+  const file=new File([JSON.stringify(shareDocument(original))],'example.json');
+  const next=(await readShareFile(file)).snapshot;
+  expect(first.trip.tripId).toBe(next.trip.tripId);
+  expect(first.trip.tripId).toBe(legacy.trip.tripId);
+  const lib=useRouteLibrary.getState();
+  expect(lib.bookmark(first)).toBe(true);
+  expect(lib.bookmark(next)).toBe(false);
+  expect(useRouteLibrary.getState().bookmarks[0].favoriteName).toBe('两日云南旅行');
+  expect(lib.bookmark(next,true)).toBe(true);
+  expect(useRouteLibrary.getState().bookmarks).toHaveLength(1);
+  const trips=useTripsStore.getState();
+  expect(trips.saveSharedCopy(first)).toBe(true);
+  expect(trips.saveSharedCopy(next)).toBe(true);
+  expect(useRouteLibrary.getState().favorites).toHaveLength(1);
+  const backup=exportBackup();
+  useRouteLibrary.getState().unbookmark(first.trip.tripId);
+  expect(useRouteLibrary.getState().bookmarks).toHaveLength(0);
+  importBackup(backup,{restoreWorkspace:false,duplicates:'keep'},storageFingerprint());
+  expect(useRouteLibrary.getState().bookmarks[0].favoriteName).toBe('改版');
+  expect(useRouteLibrary.getState().favorites[0].snapshot.sharedOrigin).toBe(first.trip.tripId);
+  expect(trips.saveSharedCopy(next,true)).toBe(true);
+  expect(useRouteLibrary.getState().favorites).toHaveLength(2);
+});
+
+it('includes flight prices only when both flight and date sharing are enabled',async()=>{
+  const row={date:'2027-01-22',origin:'sha',destination:'ljg',number:'MU1234',depart:'09:00',arrive:'12:45',
+    price:1200,from:'虹桥机场',to:'三义机场',overnight:false,captured:Date.now(),source:'page' as const};
+  usePlacesStore.getState().addFlight(row);
+  const snapshot=captureTrip();
+  const link=await createShareLink(snapshot,'https://example.com',{...defaultShare,flights:true});
+  expect((await readShareLink(new URL(link.url).hash)).snapshot.trip.flights).toEqual([row]);
+  expect(shareDocument(snapshot,{...defaultShare,dates:false,flights:true}).snapshot.trip.flights).toHaveLength(0);
+  await expect(readShareFile(new File(['{}'],'x.json'))).rejects.toThrow();
 });

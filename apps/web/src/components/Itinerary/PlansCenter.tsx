@@ -1,7 +1,8 @@
+import {MoreActions} from './MoreActions';
 import {CountedHeading} from './CountedHeading';
 import {PlanningGuide} from './PlanningGuide';
 import {useEffect,useRef,useState} from 'react';
-import {Ellipsis} from 'lucide-react';
+import {Pencil,Trash2} from 'lucide-react';
 import {sameContent,similarRoute} from '../../services/route-drafts';
 import {useMemories,chooseAlbum} from '../../memories/store';
 import {useNavigate} from 'react-router-dom';
@@ -44,15 +45,15 @@ export function PlansCenter(){
           <div className="plan-actions">
             <button className="edit-plan" onClick={()=>activate(t.tripId)}>编辑计划</button>
             <ToMemory snapshot={plan} name={t.tripName}/>
-            <button className="edit-plan" aria-label="更多计划操作" aria-expanded={menu===t.tripId} onClick={()=>{setAction(null);setMenu(menu===t.tripId?'':t.tripId);}}><Ellipsis size={16}/></button>
+            <MoreActions label="更多计划操作" snapshot={plan} onOpen={()=>setMenu('')} actions={[
+              {text:'重命名计划',icon:Pencil,run:()=>{setMenu(t.tripId);setName(t.tripName);setAction('rename');}},
+              {text:'删除计划',icon:Trash2,danger:true,run:()=>{setMenu(t.tripId);setAction('delete');}}
+            ]}/>
           </div>
           {album&&<div className="draft-actions"><button onClick={()=>{
             chooseAlbum(album.id);useMemories.setState({view:'map',onlyAlbum:true});navigate('/memories');
           }}>查看旅行记忆 · {album.name}</button></div>}
-          {menu===t.tripId&&(!action?<div className="draft-more">
-            <button onClick={()=>{setName(t.tripName);setAction('rename');}}>重命名计划</button>
-            <button onClick={()=>setAction('delete')}>删除计划</button>
-          </div>:action==='delete'?<div className="draft-prompt" role="group" aria-label="删除计划确认">
+          {menu===t.tripId&&(action==='delete'?<div className="draft-prompt" role="group" aria-label="删除计划确认">
             <p>删除计划「{t.tripName}」？草稿和旅行记忆会保留。</p>
             <button className="danger" onClick={()=>{if(remove(t.tripId)){setMenu('');setTab('plans');}}}>确认删除计划</button>
             <button onClick={()=>setMenu('')}>取消</button>

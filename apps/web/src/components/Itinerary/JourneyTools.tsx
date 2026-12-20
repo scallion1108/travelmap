@@ -37,6 +37,7 @@ export function JourneyTools(){
   const day=p.days[index];
   return <>
     <div className="journey-tools">{tabs.map(([title,Icon],i)=>
+      p.readOnly&&((i===0&&!p.stops.some(s=>s.role==='lodging'))||(i===1&&!p.days.some(d=>d.rental)))?null:
       <button key={title} onClick={()=>{
         const current=p.routeViewMode==='overview'?0:p.days.findIndex(d=>d.id===p.activeDayId);
         if(i===0){setDeparture('');viewDay(current);}else setIndex(current);

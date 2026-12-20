@@ -17,6 +17,7 @@ export interface TravelBackup {
   workspace: {draft: TripSnapshot; returnTrip: TripSnapshot | null; editingRouteId: string | null};
   favoritePlaces: FavoritePlace[];
   favoriteRoutes: FavoriteRoute[];
+  bookmarks?: FavoriteRoute[];
 }
 export interface BackupPreview {data: TravelBackup; warnings: string[]}
 type ObjectValue = Record<string, any>;
@@ -124,7 +125,7 @@ function snapshot(value: unknown, warnings: string[]): TripSnapshot {
     } as DrivingRoute;
     cache[id] = {inputKey: e.inputKey, route};
   }
-  const clean = validateSnapshot({snapshotVersion: 1, trip: plan, strategy: raw.strategy, cache,sourceFavoriteId:raw.sourceFavoriteId,sourceTripId:raw.sourceTripId,sourceRevision:raw.sourceRevision});
+  const clean = validateSnapshot({snapshotVersion: 1, trip: plan, strategy: raw.strategy, cache,sharedOrigin:raw.sharedOrigin,sourceFavoriteId:raw.sourceFavoriteId,sourceTripId:raw.sourceTripId,sourceRevision:raw.sourceRevision});
   if (!clean) throw new Error('路线策略不支持。');
   if (Object.keys(clean.cache).length !== Object.keys(cache).length) warnings.push('部分道路缓存失效，已保留地点和规划参数，打开时可重新计算。');
   // Recompute totals from validated roads; never trust imported summary numbers.
@@ -159,6 +160,13 @@ export function validateBackup(value: unknown): BackupPreview {
     if (f.tripId !== route.trip.tripId) throw new Error('路线草稿与旅行 ID 不匹配。');
     return {id: string(f.id, '收藏 ID'), tripId: f.tripId, favoriteName: string(f.favoriteName, '收藏名称', 80), favoritedAt: date(f.favoritedAt, '收藏日期'), snapshot: route};
   });
+  const bookmarks = array(raw.bookmarks??[], '路线收藏', 10000).map(f=>{
+    object(f,'路线收藏');
+    const clean=snapshot(f.snapshot,warnings), {tripId,tripName}=clean.trip;
+    if(!/^shared-[0-9a-f]{64}$/.test(tripId)||tripId!==f.tripId)throw new Error('分享路线 ID 不匹配。');
+    return {id:tripId,tripId,favoriteName:tripName,favoritedAt:date(f.favoritedAt,'收藏日期'),snapshot:clean};
+  });
+  unique(bookmarks,b=>b.tripId,'路线收藏');
   unique(favoritePlaces, f => f.id, '地点收藏'); unique(favoritePlaces, f => f.destinationId, '地点收藏');
   unique(favoriteRoutes, f => f.id, '路线草稿'); unique(favoriteRoutes, f => f.tripId, '路线草稿');
   const editingRouteId = workspace.editingRouteId === null ? null : string(workspace.editingRouteId, '编辑中的收藏 ID');
@@ -173,7 +181,7 @@ export function validateBackup(value: unknown): BackupPreview {
   if (returnTrip && !plans.some(p => p.trip.tripId === returnTrip.trip.tripId)) throw new Error('返回行程不在备份计划库中。');
   if (raw.version === 1) warnings.push('已兼容读取旧版备份，原行程和编辑副本将作为独立计划恢复。');
   return {data: {format: 'TravelMapBackup', version: 2, plans, activeTripId, exportedAt: date(raw.exportedAt, '备份日期'),
-    workspace: {draft, returnTrip, editingRouteId: returnTrip && favoriteRoutes.some(f => f.id === editingRouteId) ? editingRouteId : null}, favoritePlaces, favoriteRoutes}, warnings: [...new Set(warnings)]};
+    workspace: {draft, returnTrip, editingRouteId: returnTrip && favoriteRoutes.some(f => f.id === editingRouteId) ? editingRouteId : null}, favoritePlaces, favoriteRoutes, bookmarks}, warnings: [...new Set(warnings)]};
 }
 
 export function parseBackup(text: string): BackupPreview {

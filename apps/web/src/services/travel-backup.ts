@@ -18,7 +18,7 @@ export function exportBackup(): TravelBackup {
   const allPlans = plans.some(p => p.trip.tripId === draft.trip.tripId) ? plans.map(p => p.trip.tripId === draft.trip.tripId ? draft : p) : [...plans, draft];
   return validateBackup({format: 'TravelMapBackup', version: 2, plans: allPlans, activeTripId: draft.trip.tripId, exportedAt: new Date().toISOString(),
     workspace: {draft, returnTrip: readonly ? null : library.backup, editingRouteId: readonly ? null : library.editingId},
-    favoritePlaces: useFavoritesStore.getState().places, favoriteRoutes: library.favorites}).data;
+    favoritePlaces: useFavoritesStore.getState().places, favoriteRoutes: library.favorites, bookmarks:library.bookmarks}).data;
 }
 
 export function backupJson() {
@@ -39,6 +39,7 @@ function merge<T extends {id: string}>(existing: T[], incoming: T[], key: (x: T)
 export function previewImport(data: TravelBackup, options: ImportOptions) {
   const places = merge<FavoritePlace>(useFavoritesStore.getState().places, data.favoritePlaces, f => f.destinationId, options.duplicates === 'replace');
   const routes = merge<FavoriteRoute>(useRouteLibrary.getState().favorites, data.favoriteRoutes, f => f.tripId, options.duplicates === 'replace');
+  const bookmarks = merge(useRouteLibrary.getState().bookmarks,data.bookmarks??[],b=>b.tripId,options.duplicates==='replace');
   const local = collectPlans().filter(p => !(options.restoreWorkspace && p.trip.tripId.startsWith('initial-') &&
     isEmptyWorkspace(p.trip) && p.strategy==='recommended' && !p.sourceFavoriteId &&
     !useRouteLibrary.getState().favorites.some(d=>d.tripId===p.trip.tripId)));
@@ -66,17 +67,17 @@ export function previewImport(data: TravelBackup, options: ImportOptions) {
   const returnId = data.workspace.returnTrip?.trip.tripId;
   encodePlans(plans.records.map(p => p.snapshot), restoredId);
   if (routes.records.length > 30) throw new Error('合并后超过 30 条路线草稿，请先整理现有草稿；没有记录被删除。');
-  return {places, routes, plans, restoredId, restoredReturnId:returnId && (ids.get(returnId) ?? returnId)};
+  return {places, routes, bookmarks, plans, restoredId, restoredReturnId:returnId && (ids.get(returnId) ?? returnId)};
 }
 
 export function importBackup(raw: TravelBackup, options: ImportOptions, expectedStorage: string) {
   if (storageFingerprint() !== expectedStorage) throw new Error('本机数据在预览后发生了变化，请重新选择文件并核对导入预览。');
-  const data = validateBackup(raw).data, {places, routes, plans, restoredId, restoredReturnId} = previewImport(data, options);
+  const data = validateBackup(raw).data, {places, routes, bookmarks, plans, restoredId, restoredReturnId} = previewImport(data, options);
   const library = useRouteLibrary.getState(), p = usePlacesStore.getState();
   const editing = data.favoriteRoutes.find(f => f.id === data.workspace.editingRouteId);
   const editingId = options.restoreWorkspace && editing ? routes.records.find(f => f.tripId === editing.tripId)?.id ?? null : null;
   const planRecords = plans.records.map(p => p.snapshot);
-  const nextLibrary = {version: 1, favorites: routes.records,
+  const nextLibrary = {version: 1, favorites: routes.records, bookmarks:bookmarks.records,
     backup: options.restoreWorkspace ? planRecords.find(p => p.trip.tripId === restoredReturnId) ?? null : library.backup,
     editingId: options.restoreWorkspace ? editingId : library.editingId};
   const libraryJson = JSON.stringify(nextLibrary);
@@ -99,8 +100,8 @@ export function importBackup(raw: TravelBackup, options: ImportOptions, expected
   }
   commitImport(values, () => {
     useFavoritesStore.setState({places: places.records, message: '已导入备份', error: ''});
-    useRouteLibrary.setState({favorites: routes.records, backup: nextLibrary.backup, editingId: nextLibrary.editingId,
-      viewingId: options.restoreWorkspace ? null : library.viewingId, viewingShared: options.restoreWorkspace ? false : library.viewingShared, message: '备份已恢复，现有其他收藏仍保留。', error: ''});
+    useRouteLibrary.setState({favorites: routes.records, bookmarks:bookmarks.records, backup: nextLibrary.backup, editingId: nextLibrary.editingId,
+      sharedPreview: options.restoreWorkspace ? null : library.sharedPreview, viewingId: options.restoreWorkspace ? null : library.viewingId, viewingShared: options.restoreWorkspace ? false : library.viewingShared, message: '备份已恢复，现有其他收藏仍保留。', error: ''});
     useTripsStore.setState({plans: planRecords, activeTripId, error: '', message: '旅行计划已恢复'});
     if (options.restoreWorkspace) {
       clearShareUrl();

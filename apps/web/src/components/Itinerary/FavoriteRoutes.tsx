@@ -1,10 +1,11 @@
+import {MoreActions} from './MoreActions';
 import {CountedHeading} from './CountedHeading';
 import {PlanningGuide} from './PlanningGuide';
 import {usePlacesStore} from '../../stores/places-store';
 import {belongsTo,planNeedsUpdate,sameContent,similarRoute} from '../../services/route-drafts';
 import {stopsForDay} from '../../services/trip-days';
 import type {FavoriteRoute} from '../../stores/route-library-store';
-import {ChevronRight,Ellipsis,FolderPlus,Plus,Route} from 'lucide-react';
+import {ChevronRight,Copy,Pencil,Trash2,FolderPlus,Plus} from 'lucide-react';
 import {showSaveGuide} from '../SaveGuide';
 import {useTripsStore} from '../../stores/trips-store';
 import {FavoriteFilterBar} from './FavoriteFilterBar';
@@ -12,14 +13,8 @@ import {emptyFilters,useFavoritesStore,placeRegion,sortFavorites} from '../../st
 import {useEffect,useRef,useState} from 'react';
 import {useRouteLibrary,type TripSnapshot} from '../../stores/route-library-store';
 import {tripPlaces} from '../../services/trip-catalog';
-import {dayColor} from '../../services/trip-days';
+import {RouteThumbnail} from './RouteThumbnail';
 import {formatDistance,formatDuration} from './RoutePanel';
-function RouteThumbnail({snapshot}:{snapshot:TripSnapshot}){
-  const lines=snapshot.trip.days.map((day,i)=>({color:dayColor(day,i),segments:snapshot.cache[day.id]?.route.segments.filter(s=>s.status==='ready')??[]}));const points=lines.flatMap(l=>l.segments.flatMap(s=>s.geometry));
-  if(!points.length)return <span className="route-icon" aria-hidden="true"><Route size={19}/></span>;
-  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),minX=xs.reduce((a,b)=>Math.min(a,b),Infinity),maxX=xs.reduce((a,b)=>Math.max(a,b),-Infinity),minY=ys.reduce((a,b)=>Math.min(a,b),Infinity),maxY=ys.reduce((a,b)=>Math.max(a,b),-Infinity),scale=Math.min(270/Math.max(maxX-minX,.0001),90/Math.max(maxY-minY,.0001));
-  return <svg className="route-thumbnail" viewBox="0 0 300 120" role="img" aria-label="路线道路缩略图"><rect width="300" height="120" fill="#ecf2e9"/>{lines.flatMap((line,i)=>line.segments.map((segment,j)=><polyline key={`${i}-${j}`} points={segment.geometry.map(([x,y])=>`${150+(x-(minX+maxX)/2)*scale},${60-(y-(minY+maxY)/2)*scale}`).join(' ')} fill="none" stroke={line.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>))}</svg>;
-}
 export function RouteCardHeader({snapshot,name,label,onOpen,date,status}:{
   snapshot:TripSnapshot;name:string;label:string;onOpen:()=>void;date?:string;status?:string;
 }){
@@ -73,7 +68,7 @@ function DraftCard({draft}:{draft:FavoriteRoute}){
   const card=useRef<HTMLElement>(null);
   useEffect(()=>{if(isTarget)card.current?.scrollIntoView({block:'nearest'});},[isTarget]);
   const library=useRouteLibrary(),trips=useTripsStore(),setTab=usePlacesStore(s=>s.setTab);
-  const [action,setAction]=useState<'menu'|'rename'|'delete'|'update'|'review'|null>(null);
+  const [action,setAction]=useState<'rename'|'delete'|'update'|'review'|null>(null);
   const [title,setTitle]=useState(name);
   const linked=trips.plans.find(plan=>belongsTo(plan,draft));
   const work=trips.plans.find(plan=>plan.trip.tripId===draft.tripId);
@@ -99,16 +94,15 @@ function DraftCard({draft}:{draft:FavoriteRoute}){
         else if(matches.length)setAction('review');
         else promote(e.currentTarget);
       }}><FolderPlus size={16}/>{!stops.length?'去添加地点':update?'更新旅行计划':linked?'查看旅行计划':'加入旅行计划'}</button>
-      <button className="edit-plan" aria-label="更多草稿操作" aria-expanded={action==='menu'} onClick={()=>setAction(action==='menu'?null:'menu')}><Ellipsis size={17}/></button>
+      <MoreActions label="更多草稿操作" snapshot={snapshot} onOpen={()=>setAction(null)} actions={[
+        {text:'重命名',icon:Pencil,run:()=>{setTitle(name);setAction('rename');}},
+        {text:'另存为新草稿',icon:Copy,run:button=>{
+          const from=button.getBoundingClientRect();
+          if(trips.saveDraft(name.slice(0,74)+' · 副本',id))showSaveGuide('route',from);
+        }},
+        {text:'删除草稿',icon:Trash2,danger:true,run:()=>setAction('delete')}
+      ]}/>
     </div>
-    {action==='menu'&&<div className="draft-more">
-      <button onClick={()=>{setTitle(name);setAction('rename');}}>重命名</button>
-      <button onClick={e=>{
-        const from=e.currentTarget.getBoundingClientRect();
-        if(trips.saveDraft(name.slice(0,74)+' · 副本',id))showSaveGuide('route',from);
-      }}>另存为新草稿</button>
-      <button onClick={()=>setAction('delete')}>删除草稿</button>
-    </div>}
     {action==='rename'&&<form className="draft-prompt" onSubmit={e=>{e.preventDefault();if(trips.renameDraft(id,title))setAction(null);}}>
       <input aria-label="草稿名称" autoFocus maxLength={80} value={title} onChange={e=>setTitle(e.target.value)}/>
       <button disabled={!title.trim()}>保存名称</button><button type="button" onClick={()=>setAction(null)}>取消</button>

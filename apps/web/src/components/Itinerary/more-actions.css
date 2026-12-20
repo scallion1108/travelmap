@@ -1,0 +1,50 @@
+#root .plan-actions > .more-trigger {
+  width:40px;flex:none;padding:0;display:grid;place-items:center;
+  background:#fff;color:var(--pine);border:1px solid var(--line);border-radius:10px;
+}
+#root .sidebar button.more-trigger {transition:background-color .16s,color .16s,border-color .16s}
+#root .sidebar button.more-trigger:is(:hover,[aria-expanded=true]) {
+  color:var(--accent);background:var(--mint);border-color:#add7ca;
+}
+#root .more-actions {
+  position:fixed;inset:auto;margin:0;padding:6px;
+  width:min(184px,calc(100vw - 16px));box-sizing:border-box;overflow:auto;
+  border:1px solid #dce8e3;border-radius:14px;background:#fff;color:var(--ink);
+  box-shadow:0 10px 30px #10382a1c,0 2px 6px #10382a0d;
+  transform-origin:top right;--entry-offset:-5px;
+}
+#root .more-actions[data-side=up]{transform-origin:bottom right;--entry-offset:5px}
+#root .more-actions > button {
+  display:flex;align-items:center;gap:11px;width:100%;min-height:40px;
+  border:0;padding:9px 12px;border-radius:8px;
+  background:transparent;color:inherit;text-align:left;
+  font:inherit;font-size:14px;font-weight:500;line-height:20px;cursor:pointer;
+}
+#root .more-actions > button svg{color:var(--accent);flex:none}
+#root .more-actions > button:disabled{opacity:.45;cursor:default}
+#root .more-actions > button:enabled:is(:hover,:focus-visible){background:var(--wash);color:var(--accent)}
+#root .more-actions > button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#root .more-actions > button.destructive{position:relative;margin-top:9px;color:#b63e35}
+#root .more-actions > button.destructive::before{
+  content:"";position:absolute;inset:-5px 6px auto;height:1px;background:var(--line);
+}
+#root .more-actions > button.destructive svg{color:inherit}
+#root .more-actions > button.destructive:is(:hover,:focus-visible){background:#fff1ef;color:#a6322b;outline-color:#b63e35}
+#root .favorite-route-card .draft-prompt{margin:0 12px 12px;padding:12px;gap:8px}
+#root .draft-prompt button{font-size:13px;min-height:36px;font-weight:550}
+#root .draft-prompt button.danger{border-color:#f0d1cb;background:#fff7f6}
+#root .draft-prompt button.danger:hover{background:#b63e35;color:white}
+#root .draft-prompt input:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+
+@media(prefers-reduced-motion:no-preference){
+  #root .more-actions {
+    transition:opacity .14s,transform .16s ease-out,display .16s allow-discrete,overlay .16s allow-discrete;
+    opacity:0;transform:translateY(var(--entry-offset)) scale(.97);pointer-events:none;
+  }
+  #root .more-actions:popover-open{opacity:1;transform:none;pointer-events:auto}
+  @starting-style {
+    #root .more-actions:popover-open {opacity:0;transform:translateY(var(--entry-offset)) scale(.97)}
+  }
+  #root .draft-prompt{animation:prompt-in .18s ease-out}
+}
+@keyframes prompt-in{from{opacity:.3;translate:0 -4px}}

@@ -37,7 +37,7 @@ test('the four planning panels share heading and counter typography',async({page
     styles.push(await heading.evaluate(el=>[el,el.querySelector('.count-pill')!].map(node=>{
       const s=getComputedStyle(node);
       const rect=node.getBoundingClientRect();
-      return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing,s.columnGap,s.color,s.backgroundColor,s.borderRadius,rect.left,rect.top,rect.height];
+      return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing,s.columnGap,s.color,s.backgroundColor,s.borderRadius,rect.left,rect.top-el.closest(".places-section,.favorites-center")!.getBoundingClientRect().top,rect.height];
     })));
     await page.screenshot({path:test.info().outputPath(tab+'.png'),clip:{x:0,y:190,width:344,height:330}});
   }

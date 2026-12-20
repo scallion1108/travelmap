@@ -1,0 +1,84 @@
+#root .sidebar button:is(.route-import-entry,.route-import-small){
+  display:flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;
+  color:var(--accent);font-size:13px;font-weight:600;background:var(--mint);
+  border:1px solid transparent;border-radius:10px;cursor:pointer;
+}
+#root .sidebar button.route-import-entry{
+  width:100%;margin-bottom:12px;padding:10px 12px;gap:10px;min-height:44px;
+  background:#f3f9f6;border-color:#d7e9e1;font-size:14px;border-radius:12px;
+}
+.route-import-entry svg:last-child{margin-left:auto}
+#root .sidebar button:is(.route-import-entry,.route-import-small):hover{background:#deefe7;border-color:#b8ddcd}
+
+.import-dialog {
+  width:min(452px,calc(100vw - 28px));max-height:calc(100dvh - 32px);box-sizing:border-box;
+  margin:auto;padding:22px;border:1px solid var(--line);border-radius:20px;
+  color:var(--ink);background:white;box-shadow:0 20px 80px #11382c38;
+  font:14px/1.5 var(--font-sans);overscroll-behavior:contain;overflow-wrap:anywhere;
+}
+.import-dialog::backdrop{background:#0d2e2860;backdrop-filter:blur(4px)}
+.import-dialog[data-dragging=true]{outline:3px solid var(--accent);outline-offset:-5px}
+.import-dialog :is(header,h2,button,.import-result,.import-buttons){
+  display:flex;align-items:center;gap:8px;
+}
+.import-dialog header{justify-content:space-between;margin-bottom:16px}
+.import-dialog h2{font-size:19px;line-height:28px;font-weight:650;margin:0}
+.import-dialog h2 svg,.import-dialog .import-drop svg{color:var(--accent)}
+.import-dialog button{
+  justify-content:center;padding:0 12px;min-height:40px;cursor:pointer;
+  font:inherit;font-weight:600;color:var(--pine);border:1px solid var(--line);
+  background:white;border-radius:10px;
+}
+.import-dialog button:enabled:hover{background:var(--wash)}
+.import-dialog button:disabled{color:var(--muted);cursor:default;background:var(--wash)}
+.import-dialog header button{border:none;padding:0;width:36px;min-height:36px;margin:-4px}
+.import-modes{display:grid;grid-template-columns:1.2fr 1fr .9fr;gap:3px;padding:4px;border-radius:12px;background:#eff4f2}
+.import-modes button{padding:0;font-size:13px;min-height:36px;border:0;background:transparent;color:var(--muted);font-weight:500}
+.import-modes button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 5px #153b251c;font-weight:650}
+.import-dialog textarea{
+  display:block;width:100%;padding:12px 14px;margin:16px 0 12px;font:inherit;
+  color:var(--ink);background:white;border-radius:12px;border:1px solid #ccdcd6;
+  resize:vertical;min-height:96px;max-height:28dvh;word-break:break-all;
+}
+.import-dialog textarea:focus{outline:3px solid #15756016;border-color:var(--accent)}
+.import-dialog textarea::placeholder{color:#72877e}
+.import-dialog .import-primary{
+  background:var(--accent);color:white;border-color:transparent;min-height:44px;
+}
+.import-dialog>.import-primary{width:100%}
+.import-dialog button.import-primary:enabled:hover{background:var(--pine)}
+.import-dialog .import-drop{
+  width:100%;min-height:168px;flex-direction:column;margin-top:16px;gap:8px;
+  border-radius:14px;border:1px dashed #a1c6b7;background:#fafcfb;
+}
+.import-dialog .import-drop span,.import-dialog p{font-size:13px;color:var(--muted);font-weight:400}
+.import-dialog p{margin:12px 0 0}
+.import-dialog p[role]{text-align:center}
+.import-dialog p[role=alert]{color:#ab392d}
+.import-result{margin-bottom:12px;color:var(--accent);font-size:13px;font-weight:600}
+.import-dialog .import-result button,.import-dialog .import-saved{border:0;min-height:28px;padding:0 4px;font-size:13px}
+.import-result button{margin-left:auto}
+.import-dialog .import-saved{display:inline-flex}
+.import-summary{padding:14px;background:#f3f8f5;border:1px solid #e3ede8;border-radius:14px}
+.import-summary>svg{
+  display:block;width:100%;height:118px;border-radius:9px;
+  background-color:#ecf2e9;background-image:radial-gradient(#bbd4c4 .8px,transparent .9px);background-size:12px 12px;
+}
+.import-summary .route-thumbnail rect{fill:transparent}
+.import-summary h3{font-size:18px;font-weight:700;line-height:1.45;margin:12px 0 4px}
+.import-summary div{font-size:13px;color:var(--accent);font-weight:600}
+.import-summary p span{display:inline-block;max-width:100%;white-space:pre-wrap}
+.import-summary p{text-wrap:balance;margin-top:8px;max-height:72px;overflow:auto}
+.import-buttons{margin-top:18px;flex-wrap:wrap}
+.import-buttons button{flex:1;min-width:max-content;min-height:44px}
+.import-buttons .import-primary{flex:1.45}
+@media(max-width:400px){
+  .import-dialog{padding:16px}
+  .import-dialog button{gap:5px;font-size:13px}
+  .import-buttons button{padding-inline:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .import-dialog[open],.import-summary{animation:import-arrive .2s ease-out}
+  .import-dialog button{transition:background .15s,color .15s}
+}
+@keyframes import-arrive{from{opacity:0;transform:translateY(6px)}}

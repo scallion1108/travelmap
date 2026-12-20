@@ -17,3 +17,41 @@
 .share-dialog .share-route-note{font-size:12px;margin:10px 0 4px}.share-dialog .share-note{margin:4px 0 16px;font-size:12px}
 .share-dialog .backup-message,.share-dialog .backup-error{margin:12px 0 0}
 @media(max-width:480px){.share-dialog{padding:20px}.share-dialog header{margin-bottom:18px}.share-dialog .share-trip-summary{padding:14px}.share-dialog .share-privacy p{font-size:11px}}
+
+/* Shared trips and saved originals */
+#root .collection-switch,#root .shared-actions,.share-dialog .share-buttons,.shared-top {
+  display:flex;align-items:center;gap:8px;
+}
+#root .collection-switch {background:var(--wash);border-radius:12px;padding:4px;margin:12px 0 16px;gap:4px}
+#root .collection-switch button {flex:1;min-height:36px;font-size:13px;color:var(--muted);border-radius:9px}
+#root .collection-switch button[aria-pressed=true] {background:white;color:var(--accent);box-shadow:0 1px 4px #183c3020;font-weight:650}
+#root .shared-top {justify-content:space-between;font-size:13px;color:var(--muted)}
+#root .shared-top button {color:var(--accent);font-weight:600;font-size:13px;padding:6px 0}
+#root .shared-actions {flex-wrap:wrap;margin:10px 0}
+#root .favorite-route-card .shared-actions {margin:12px}
+#root .shared-actions button,.share-dialog .share-buttons button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:13px;font-weight:600;
+  line-height:1.35;min-height:41px;padding:8px 10px;border-radius:10px;border:1px solid #cddfd8;
+  color:var(--pine,#20584c);background:white;white-space:nowrap;cursor:pointer;
+}
+#root .shared-actions .use-route,.share-dialog .share-buttons .backup-primary {
+  flex:1;min-width:max-content;background:var(--accent,#156e5d);color:white;border-color:transparent;
+}
+#root .shared-actions .use-route:hover,.share-dialog .share-buttons .backup-primary:hover {background:var(--pine,#155344)}
+#root .shared-actions button[aria-pressed=true],#root .shared-actions .unbookmark {color:#a36410;background:#fff9eb;border-color:#f0ddb5}
+#root .shared-actions .another-copy {order:2;width:100%;font-weight:500;min-height:30px;padding:4px;border:0;color:var(--accent)}
+.shared-empty {display:grid;justify-items:center;text-align:center;padding:28px 0 18px;gap:10px;font-size:13px;color:var(--muted)}
+.shared-empty strong {font-size:15px;color:var(--pine)}
+.share-dialog .share-trip-summary {display:flex;align-items:center;gap:12px;justify-content:space-between}
+.share-dialog .share-trip-summary .route-thumbnail {width:36%;height:auto;flex:none;border-radius:8px}
+.share-dialog .share-fields {border:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 18px;margin:18px 0}
+.share-dialog .share-fields legend {padding:0;font-size:14px;font-weight:650;margin-bottom:12px}
+.share-dialog .share-fields label {display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin:0}
+.share-dialog .share-fields input {width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.share-dialog .share-fields label:has(:disabled) {opacity:.6}
+.share-dialog:has(.share-qr){width:min(608px,calc(100vw - 32px))}
+.share-dialog .share-qr {display:flex;justify-content:center}
+.share-dialog .share-qr svg {max-width:100%;height:auto}
+.share-dialog .share-buttons {margin-top:14px;flex-wrap:wrap}
+.share-dialog .share-buttons .backup-primary {width:auto}
+@media(max-width:440px){.share-dialog .share-buttons .backup-primary{flex-basis:100%}.share-dialog .share-buttons button{flex:1}}

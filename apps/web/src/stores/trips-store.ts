@@ -23,6 +23,7 @@ export function encodePlans(plans: TripSnapshot[], activeTripId: string) {
 function withCurrentCache(current: TripSnapshot, previous?: TripSnapshot) {
   const valid = validateSnapshot({...current, cache: {...previous?.cache, ...current.cache}})!;
   // Only explicit promotion from a saved draft creates a plan. Normal edits keep its provenance.
+  if(previous?.sharedOrigin)valid.sharedOrigin=previous.sharedOrigin;
   if(previous?.sourceFavoriteId){
     valid.sourceFavoriteId=previous.sourceFavoriteId;
     valid.sourceTripId=previous.sourceTripId;
@@ -45,7 +46,7 @@ interface TripsState {
   plans: TripSnapshot[]; activeTripId: string; error: string; message: string;
   activate(id: string): boolean; createPlan(name: string): boolean; copyPlan(id: string): boolean;
   rename(id: string, name: string): boolean; remove(id: string): boolean; flush(): boolean;
-  saveSharedCopy(snapshot: TripSnapshot): boolean;
+  saveSharedCopy(snapshot: TripSnapshot,another?:boolean): boolean;
   addFavorite(id:string):boolean;
   updatePlan(draftId:string,planId:string):boolean;
   editDraft(id:string):boolean;
@@ -77,7 +78,7 @@ export const useTripsStore = create<TripsState>((set, get) => {
       const selected = plans.find(p => p.trip.tripId === activeTripId);
       if (!selected) throw new Error('旅行计划不存在。');
       const library = useRouteLibrary.getState(), p = usePlacesStore.getState();
-      const nextLibrary = {version: 1, favorites: drafts??library.favorites, backup: open ? null : backup, editingId: open ? null : library.editingId};
+      const nextLibrary = {version: 1, bookmarks:library.bookmarks, favorites: drafts??library.favorites, backup: open ? null : backup, editingId: open ? null : library.editingId};
       if(nextLibrary.favorites.length>30||JSON.stringify(nextLibrary).length>4000000)throw new Error('草稿空间不足，请备份并整理草稿后重试。');
       const values: Record<string, string> = {[TRIPS_KEY]: encodePlans(plans, activeTripId), [LIBRARY_KEY]: JSON.stringify(nextLibrary)};
       if (open || !p.readOnly) {
@@ -86,7 +87,7 @@ export const useTripsStore = create<TripsState>((set, get) => {
       }
       commitImport(values, () => {
         set({plans, activeTripId, message, error: ''});
-        useRouteLibrary.setState({favorites:nextLibrary.favorites,backup: nextLibrary.backup, editingId: nextLibrary.editingId, message:'',error:'', ...(open ? {viewingId: null, viewingShared: false} : {})});
+        useRouteLibrary.setState({favorites:nextLibrary.favorites,backup: nextLibrary.backup, editingId: nextLibrary.editingId, message:'',error:'', ...(open ? {viewingId: null, sharedPreview:null, viewingShared: false} : {})});
         if (open) {clearShareUrl();showPlan(selected);}
         else if (!p.readOnly && p.tripId === selected.trip.tripId) usePlacesStore.setState({tripName: selected.trip.tripName});
       });
@@ -104,6 +105,7 @@ export const useTripsStore = create<TripsState>((set, get) => {
       set({error:'计划关联已变化，请重新打开草稿。'});return false;
     }
     const plan=clone(draft.snapshot),now=new Date().toISOString();
+    delete plan.sharedOrigin;
     plan.sourceFavoriteId=id;plan.sourceTripId=draft.tripId;plan.sourceRevision=revisionOf(draft);
     plan.trip={...plan.trip,tripName:draft.favoriteName,tripId:prior?.trip.tripId??'trip-'+crypto.randomUUID(),
       createdAt:prior?.trip.createdAt??now,updatedAt:now};
@@ -122,7 +124,7 @@ export const useTripsStore = create<TripsState>((set, get) => {
       if(!working||(!copyName&&working.sourceFavoriteId))return false;
       const snapshot=clone(working),now=new Date().toISOString();
       if(copyName){
-        delete snapshot.sourceFavoriteId;delete snapshot.sourceTripId;delete snapshot.sourceRevision;
+        delete snapshot.sharedOrigin;delete snapshot.sourceFavoriteId;delete snapshot.sourceTripId;delete snapshot.sourceRevision;
         snapshot.trip={...snapshot.trip,tripName:copyName.trim().slice(0,80),tripId:'trip-'+crypto.randomUUID(),createdAt:now};
       }
       snapshot.trip.updatedAt=now;
@@ -147,11 +149,17 @@ export const useTripsStore = create<TripsState>((set, get) => {
       return save(collectPlans().map(rename),get().activeTripId,'已重命名草稿',false,library.backup?rename(library.backup):null,
         library.favorites.map(d=>d.id===id?{...d,favoriteName:name,favoritedAt:now,snapshot:rename(d.snapshot)}:d));
     },
-    saveSharedCopy: snapshot => {
+    saveSharedCopy: (snapshot,another=false) => {
+      const drafts=useRouteLibrary.getState().favorites;
+      const origin=snapshot.trip.tripId;
+      const existing=drafts.find(d=>d.snapshot.sharedOrigin===origin);
+      if(existing&&!another)return get().editDraft(existing.id);
       const plan = clone(snapshot);
+      plan.sharedOrigin=origin;
       delete plan.sourceFavoriteId;delete plan.sourceTripId;delete plan.sourceRevision;
       plan.trip = {...plan.trip, tripId: `trip-${crypto.randomUUID()}`, tripName: `${plan.trip.tripName.slice(0, 75)} · 副本`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
-      return save(upsert(collectPlans(), plan), plan.trip.tripId, '已保存为独立行程，可以继续编辑。', true);
+      const draft={id:crypto.randomUUID(),tripId:plan.trip.tripId,favoriteName:plan.trip.tripName,favoritedAt:plan.trip.updatedAt,snapshot:clone(plan)};
+      return save(upsert(collectPlans(),plan),plan.trip.tripId,'已存为独立草稿',true,null,[draft,...drafts]);
     },
     flush: () => {
       try {
@@ -174,6 +182,7 @@ export const useTripsStore = create<TripsState>((set, get) => {
       const plans = collectPlans(), original = plans.find(p => p.trip.tripId === id); if (!original) return false;
       const plan = clone(original); plan.trip = {...plan.trip, tripId: `trip-${crypto.randomUUID()}`, tripName: `${plan.trip.tripName.slice(0, 75)} · 副本`, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
       delete plan.sourceFavoriteId;delete plan.sourceTripId;delete plan.sourceRevision;
+      delete plan.sharedOrigin;
       return save([...plans, plan], plan.trip.tripId, '已复制为独立行程', true);
     },
     rename: (id, name) => {
