@@ -1,3 +1,4 @@
+import {flushPlanner,usePlannerStatus} from '../services/planner-storage';
 import {useLayoutEffect,useRef} from 'react';
 import {Camera,Check,FolderOpen,Star} from 'lucide-react';
 import {create} from 'zustand';
@@ -17,7 +18,11 @@ type Guide={kind:keyof typeof destinations;from:DOMRect};
 const useGuide=create<{guide:Guide|null}>(()=>({guide:null}));
 
 // Capture the starting position before a successful save replaces its card.
-export function showSaveGuide(kind:Guide['kind'],from:DOMRect){
+export async function showSaveGuide(kind:Guide['kind'],from:DOMRect){
+  if(kind!=='memory'){
+    await flushPlanner();
+    if(usePlannerStatus.getState().phase!=='saved')return;
+  }
   useGuide.setState({guide:{kind,from}});
 }
 

@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect} from './fixtures';
 const onlinePlace={id:'amap-BTEST12345',source:'amap',sourceId:'BTEST12345',name:'联网测试观景台',category:'viewpoint',address:'合成测试地址',updatedAt:'2026-12-09',coordinate:{longitude:98.7,latitude:28.5,coordinateSystem:'WGS84'},originalCoordinate:{longitude:98.701,latitude:28.497,coordinateSystem:'GCJ-02'},coordinateConversion:'gcj02-iterative-approx',coordinateRole:'representative'};
 
@@ -16,7 +17,7 @@ test('online search debounces, ignores stale results and saves stable scenic ref
   await page.getByRole('button',{name:'加入行程',exact:true}).click();await expect(page.getByLabel('地点编号 S1')).toBeVisible();await page.getByRole('button',{name:'收藏景点',exact:true}).click();
   await page.waitForTimeout(1400);await expect(page.getByText('旧结果',{exact:true})).toHaveCount(0);
   await page.screenshot({path:'docs/phase3-online-fixture.png'});
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(saved.stops[0].placeId).toBe(onlinePlace.id);expect(saved.onlinePlaces[0].originalCoordinate.coordinateSystem).toBe('GCJ-02');
+  const saved=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(saved.stops[0].placeId).toBe(onlinePlace.id);expect(saved.onlinePlaces[0].originalCoordinate.coordinateSystem).toBe('GCJ-02');
   await page.reload();await page.getByRole('button',{name:/我的行程/}).click();await expect(page.locator('.itinerary-list')).toContainText('联网测试观景台');await expect(page.locator('.stop-number')).toHaveText('S1');
   await input.fill('测试');await input.fill('测试较长');await input.fill('测试最终');await expect.poll(()=>queries.includes('测试最终')).toBe(true);expect(queries).not.toContain('测试较长');
 });
@@ -35,7 +36,7 @@ test('reverse geocode keeps the click coordinate and never applies a stale addre
   expect(await marker.getAttribute('data-longitude')).toBe(longitude);expect(await marker.getAttribute('data-latitude')).toBe(latitude);
   await popup.getByRole('textbox',{name:'自定义地点名称'}).fill('地址测试点');await popup.getByRole('button',{name:'添加为自定义目的地'}).click();
   await expect(page.getByRole('region',{name:'景点详情'})).toContainText('当前测试地址');await expect(page.getByLabel('地点编号 C1')).toBeVisible();
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(saved.customPlaces[0].coordinate.longitude).toBe(Number(longitude));expect(saved.customPlaces[0].addressProvider).toBe('amap');
+  const saved=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(saved.customPlaces[0].coordinate.longitude).toBe(Number(longitude));expect(saved.customPlaces[0].addressProvider).toBe('amap');
 });
 
 test('online quota errors and missing configuration leave local workflows usable',async({page})=>{

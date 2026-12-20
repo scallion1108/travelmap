@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect} from './fixtures';
 import type {RoutingPoint} from '../../packages/shared-types/src';
 const customPlaces=['a','b'].map((id,i)=>({id:`custom-${id}`,name:`多日测试${id}`,source:'user',sourceId:`custom-${id}`,address:'合成测试地点',updatedAt:'2026-12-10',category:'viewpoint',coordinate:{longitude:100.2+i*.05,latitude:26.8+i*.03,coordinateSystem:'WGS84'}}));
@@ -24,7 +25,7 @@ test('legacy draft becomes multiple days with independent routes, codes, moves, 
   await day.selectOption(second);await page.getByRole('button',{name:'删除当前旅行日'}).click();await page.getByRole('button',{name:'取消删除旅行日'}).click();await expect(day.locator('option:not([value=overview])')).toHaveCount(2);
   await page.getByRole('button',{name:'删除当前旅行日'}).click();await page.getByRole('button',{name:'确认删除这一天'}).click();await expect(day).toHaveValue('day-1');await expect(page.getByRole('button',{name:'删除当前旅行日'})).toBeDisabled();
   await page.getByRole('button',{name:'探索',exact:true}).click();await expect(page.locator('.poi-list-item[data-place-id="custom-b"]')).toContainText('多日测试b');
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(saved.favorites).toContain('custom-b');expect(saved.days).toMatchObject([{id:'day-1'}]);expect(saved.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['lijiang','custom-a']);
+  const saved=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(saved.favorites).toContain('custom-b');expect(saved.days).toMatchObject([{id:'day-1'}]);expect(saved.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['lijiang','custom-a']);
 });
 
 test('mobile day controls allow repeat visits and block duplicate moves without losing places',async({page})=>{

@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {chromium,expect,test} from '@playwright/test';
 import {resolve} from 'node:path';
 
@@ -49,7 +50,7 @@ test('hotel sidebar previews locations and imports only the matching Ctrip quote
     await expect(tab).toHaveURL(/cityId=37.*checkin=2031-03-01.*checkout=2031-03-03.*crn=2/);
     await expect(drawer.getByLabel('整段总价（元）')).toHaveValue('1200.01',{timeout:8000});
     await expect(drawer.locator('footer')).toContainText('¥1,200.01');
-    expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!).stops)).toHaveLength(0);
+    expect(await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!).stops)).toHaveLength(0);
     await page.bringToFront();
     await click('保存住宿');
     await expect(page.locator('.hotel-map-pin')).toHaveCount(0);

@@ -7,7 +7,7 @@ import {validateSnapshot, type TripSnapshot, type FavoriteRoute} from '../stores
 import type {FavoritePlace} from '../stores/favorites-store';
 import {validStartDate} from './trip-days';
 
-export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 64 * 1024 * 1024;
 export interface TravelBackup {
   format: 'TravelMapBackup';
   version: 2;
@@ -185,7 +185,7 @@ export function validateBackup(value: unknown): BackupPreview {
 }
 
 export function parseBackup(text: string): BackupPreview {
-  if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('备份文件不能超过 10 MB。');
+  if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('备份文件不能超过 64 MB。');
   let raw: unknown;
   try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Error('文件不是有效的 JSON，原有数据未修改。'); }
   return validateBackup(raw);

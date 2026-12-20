@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect,type Page} from './fixtures';
 
 async function openHotels(page:Page,overnight=false){
@@ -89,7 +90,7 @@ test('hotel origins follow the day, map picks search once and never create a rou
   await canvas.click({position:{x:box.width*.7,y:box.height*.65}});
   await expect(page.locator('.map-selection-popup')).toBeVisible();
   expect(queries).toHaveLength(4);
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!).stops)).toEqual(seed.stops);
+  expect(await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!).stops)).toEqual(seed.stops);
 });
 
 test('a second night uses the viewed day stops without rewriting the multi-night booking',async({page})=>{

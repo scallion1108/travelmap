@@ -1,3 +1,4 @@
+import {plannerData,freshPlanner} from './planner-data';
 import {test,expect} from './fixtures';
 test('guided planning adds places in the list and leads to the corresponding draft and plan',async({page})=>{
   await page.goto('/');
@@ -62,13 +63,13 @@ test('empty entry starts a journey and the active route resumes by name',async({
 });
 
 test('restoring just an old route draft does not replace the empty workspace or lose the route',async({page})=>{
-  await page.goto('/');
-  await page.evaluate(()=>{
-    localStorage.clear();
+  await page.addInitScript(()=>{
+    if(sessionStorage.getItem('seeded'))return;
+    sessionStorage.setItem('seeded','1');
     localStorage.setItem('travelmap-phase2-v1',JSON.stringify({tripId:'trip-local',tripName:'雪山旧路线',
       stops:[{placeId:'meili',dayId:'day-1',role:'visit'}],days:[{id:'day-1'}],activeDayId:'day-1'}));
   });
-  await page.reload();
+  await page.goto('/');
   const entry=page.getByRole('button',{name:/我的行程/});
   const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
   await entry.click();await click('保存草稿');await click('备份与恢复');
@@ -77,7 +78,7 @@ test('restoring just an old route draft does not replace the empty workspace or 
   const file=await downloaded;
   const path=await file.path();
   // Clear after the previous page's pagehide handler flushes its work.
-  await page.addInitScript(()=>localStorage.clear());await page.reload();
+  await freshPlanner(page);
   await expect(entry).toContainText('点击开启新旅程');
   await click('备份与恢复');await page.getByLabel('选择备份文件').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:await (await import('node:fs/promises')).readFile(path)});
   await click('确认导入');await click('关闭备份与恢复');
@@ -98,8 +99,8 @@ test('draft overwrite, re-save, explicit update and plan deletion keep destinati
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
   const click=(name:string)=>button(name).click({timeout:7000});
   const entry=page.getByRole('button',{name:/我的行程/});
-  const plan=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-trips-v1')!).plans.filter((p:any)=>p.sourceFavoriteId));
-  const drafts=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-route-library-v1')!).favorites);
+  const plan=async()=>plannerData(page,'travelmap-trips-v1').then(raw=>JSON.parse(raw!).plans.filter((p:any)=>p.sourceFavoriteId));
+  const drafts=async()=>plannerData(page,'travelmap-route-library-v1').then(raw=>JSON.parse(raw!).favorites);
   await page.goto('/');await entry.click();
   await click('保存草稿');await expect(button('已保存')).toBeDisabled();
   const first=(await drafts())[0];

@@ -1,3 +1,4 @@
+import {plannerStorage,hasPlannerDatabase} from '../services/planner-storage';
 import {useFavoritesStore} from './favorites-store';
 import {clearShareUrl} from '../services/share-url';
 import {create} from 'zustand';
@@ -60,7 +61,7 @@ function restoreBookmarks(value:unknown):FavoriteRoute[]{
   return [...items.values()];
 }
 function restoreLibrary(){
-  try{const raw=JSON.parse(localStorage.getItem(LIBRARY_KEY)||'{}');const favorites:FavoriteRoute[]=Array.isArray(raw.favorites)?raw.favorites.flatMap((f:FavoriteRoute)=>{const snapshot=validateSnapshot(f?.snapshot);return snapshot&&typeof f.id==='string'&&typeof f.favoriteName==='string'&&f.favoriteName.trim()&&typeof f.favoritedAt==='string'?[{...f,tripId:snapshot.trip.tripId,favoriteName:f.favoriteName.slice(0,80),snapshot}]:[];}).slice(0,30):[];return {favorites,bookmarks:restoreBookmarks(raw.bookmarks),backup:validateSnapshot(raw.backup),editingId:typeof raw.editingId==='string'?raw.editingId:null};}catch{return {favorites:[],bookmarks:[],backup:null,editingId:null};}
+  try{const raw=JSON.parse(plannerStorage.getItem(LIBRARY_KEY)||'{}');const favorites:FavoriteRoute[]=Array.isArray(raw.favorites)?raw.favorites.flatMap((f:FavoriteRoute)=>{const snapshot=validateSnapshot(f?.snapshot);return snapshot&&typeof f.id==='string'&&typeof f.favoriteName==='string'&&f.favoriteName.trim()&&typeof f.favoritedAt==='string'?[{...f,tripId:snapshot.trip.tripId,favoriteName:f.favoriteName.slice(0,80),snapshot}]:[];}).slice(0,30):[];return {favorites,bookmarks:restoreBookmarks(raw.bookmarks),backup:validateSnapshot(raw.backup),editingId:typeof raw.editingId==='string'?raw.editingId:null};}catch{return {favorites:[],bookmarks:[],backup:null,editingId:null};}
 }
 interface LibraryState {
   bookmarks:FavoriteRoute[];
@@ -74,7 +75,7 @@ function apply(snapshot:TripSnapshot,readOnly:boolean){
   usePlacesStore.setState({...copy(snapshot.trip),favorites:useFavoritesStore.getState().places.map(f=>f.destinationId),readOnly,routeViewMode:'overview',viewRevision:usePlacesStore.getState().viewRevision+1,selectedId:null,focusId:null,temporarySelection:null,tab:'plan',nearbyPoint:null});
 }
 export const useRouteLibrary=create<LibraryState>((set,get)=>{
-  const persist=(next:Partial<LibraryState>)=>{const state={...get(),...next};try{const json=JSON.stringify({version:1,favorites:state.favorites,bookmarks:state.bookmarks,backup:state.backup,editingId:state.editingId});if(json.length>4000000)throw new Error('full');localStorage.setItem(LIBRARY_KEY,json);set({...next,error:''});return true;}catch{set({error:'操作未保存。本机存储空间不足或不可用，请整理草稿和收藏后重试。',message:''});return false;}};
+  const persist=(next:Partial<LibraryState>)=>{const state={...get(),...next};try{const json=JSON.stringify({version:1,favorites:state.favorites,bookmarks:state.bookmarks,backup:state.backup,editingId:state.editingId});if(!hasPlannerDatabase()&&json.length>4000000)throw new Error('full');plannerStorage.setItem(LIBRARY_KEY,json);set({...next,error:''});return true;}catch{set({error:'操作未保存。本机存储空间不足或不可用，请整理草稿和收藏后重试。',message:''});return false;}};
   const save=(replaceId?:string)=>{
     const snapshot=captureTrip(),existing=get().favorites.find(f=>replaceId?f.id===replaceId:f.tripId===snapshot.trip.tripId);
     if(existing)snapshot.trip.tripId=existing.tripId;

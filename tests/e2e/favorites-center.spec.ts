@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect} from './fixtures';
 test('unified favorites migrate places, retain filters, locate, add, and persist both categories',async({page})=>{
   await page.addInitScript(()=>{if(!localStorage.getItem('travelmap-phase2-v1'))localStorage.setItem('travelmap-phase2-v1',JSON.stringify({favorites:['meili'],stops:[{placeId:'meili',role:'visit'}]}));});
@@ -18,8 +19,8 @@ test('custom place favorites keep coordinates, rename in cards, and separate unf
   await page.addInitScript(()=>localStorage.setItem('travelmap-phase2-v1',JSON.stringify({favorites:['custom-saved'],customPlaces:[{id:'custom-saved',sourceId:'custom-saved',name:'自定义地点',source:'user',category:'viewpoint',address:'云南 · 停车点',description:'日落拍摄备注',updatedAt:'2026-12-10',coordinate:{longitude:100.2,latitude:26.8,coordinateSystem:'WGS84'}}],stops:[{placeId:'custom-saved',role:'visit'}]})));
   await page.goto('/');await page.getByRole('button',{name:'收藏',exact:true}).click();const card=page.locator('.saved-place-card');await expect(card).toContainText('日落拍摄备注');
   await card.getByRole('button',{name:'重命名自定义地点',exact:true}).click();await card.getByLabel('地点名称').fill('日落停车点');await card.getByRole('button',{name:'保存名称',exact:true}).click();await expect(card.getByRole('heading',{name:'日落停车点'})).toBeVisible();
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-saved-places-v1')!).places[0]);expect(saved.destinationId).toBe('custom-saved');expect(saved.place.coordinate).toEqual({longitude:100.2,latitude:26.8,coordinateSystem:'WGS84'});
-  await card.getByRole('button',{name:'取消收藏',exact:true}).click();await expect(card).toHaveCount(0);const draft=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(draft.customPlaces[0].name).toBe('日落停车点');expect(draft.stops).toHaveLength(1);
+  const saved=await plannerData(page,'travelmap-saved-places-v1').then(raw=>JSON.parse(raw!).places[0]);expect(saved.destinationId).toBe('custom-saved');expect(saved.place.coordinate).toEqual({longitude:100.2,latitude:26.8,coordinateSystem:'WGS84'});
+  await card.getByRole('button',{name:'取消收藏',exact:true}).click();await expect(card).toHaveCount(0);const draft=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(draft.customPlaces[0].name).toBe('日落停车点');expect(draft.stops).toHaveLength(1);
   await page.getByRole('button',{name:/我的行程/}).click();await page.locator('.stop-title').filter({hasText:'日落停车点'}).click();await page.getByRole('region',{name:'景点详情'}).getByRole('button',{name:'收藏景点',exact:true}).click();
-  await page.getByRole('button',{name:'收藏',exact:true}).click();await card.getByRole('button',{name:'删除日落停车点',exact:true}).click();await card.getByRole('button',{name:'确认删除',exact:true}).click();await expect(card).toHaveCount(0);expect((await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!))).stops).toHaveLength(0);
+  await page.getByRole('button',{name:'收藏',exact:true}).click();await card.getByRole('button',{name:'删除日落停车点',exact:true}).click();await card.getByRole('button',{name:'确认删除',exact:true}).click();await expect(card).toHaveCount(0);expect((await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!))).stops).toHaveLength(0);
 });

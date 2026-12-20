@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect} from './fixtures';
 import type {RoutingPoint} from '../../packages/shared-types/src';
 const customPlaces=Array.from({length:6},(_,i)=>({id:`custom-overview-${i}`,name:`总览测试地点${i+1}`,source:'user',sourceId:`custom-overview-${i}`,address:'合成测试地点',updatedAt:'2026-12-10',category:i%2?'hotel':'viewpoint',coordinate:{longitude:100.15+i*.08,latitude:26.8+(i%3)*.1,coordinateSystem:'WGS84'}}));
@@ -27,10 +28,10 @@ test('three-day overview, stable highlights, favorite snapshots, read-only reope
   await page.getByRole('button',{name:'保存草稿'}).click();await expect(page.getByRole('button',{name:'已保存'})).toBeDisabled();
   await page.reload();await page.getByRole('button',{name:/我的行程/}).click();await expect(page.getByRole('button',{name:'已保存'})).toBeVisible();await expect(map).toHaveAttribute('data-route-segment-count','3');
   await page.getByRole('button',{name:'草稿',exact:true}).click();await expect(page.getByRole('region',{name:'路线草稿'})).toContainText('三日川滇藏测试');await page.screenshot({path:'docs/phase6-favorites-fixture.png'});
-  const storedBefore=await page.evaluate(()=>localStorage.getItem('travelmap-phase2-v1'));const snapshotBefore=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-route-library-v1')!).favorites[0].snapshot);const countBefore=requests;
+  const storedBefore=await plannerData(page,'travelmap-phase2-v1');const snapshotBefore=await plannerData(page,'travelmap-route-library-v1').then(raw=>JSON.parse(raw!).favorites[0].snapshot);const countBefore=requests;
   await page.getByRole('button',{name:'预览草稿三日川滇藏测试'}).click();await expect(day).toHaveValue('overview');await expect(map).toHaveAttribute('data-route-segment-count','3');await expect(page.getByLabel('旅行名称',{exact:true})).toHaveAttribute('readonly','');
   await day.selectOption('day-2');await expect(page.getByRole('button',{name:'移除总览测试地点3'})).toBeDisabled();await expect(page.getByRole('button',{name:'新增旅行日'})).toBeDisabled();await expect(map).toHaveAttribute('data-route-segment-count','3');
-  await page.getByRole('button',{name:/^(返回)?路线总览$/}).click();await page.waitForTimeout(900);expect(requests).toBe(countBefore);expect(await page.evaluate(()=>localStorage.getItem('travelmap-phase2-v1'))).toBe(storedBefore);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-route-library-v1')!).favorites[0].snapshot)).toEqual(snapshotBefore);
+  await page.getByRole('button',{name:/^(返回)?路线总览$/}).click();await page.waitForTimeout(900);expect(requests).toBe(countBefore);expect(await plannerData(page,'travelmap-phase2-v1')).toBe(storedBefore);expect(await plannerData(page,'travelmap-route-library-v1').then(raw=>JSON.parse(raw!).favorites[0].snapshot)).toEqual(snapshotBefore);
   await page.getByRole('button',{name:'继续编辑',exact:true}).click();await page.getByRole('button',{name:'更多行程操作'}).click(); await page.getByRole('button',{name:'另存为新草稿'}).click();
   await page.getByLabel('新草稿名称').fill('编辑后的独立副本');await page.getByRole('button',{name:'确认另存为'}).click();
   await page.getByRole('button',{name:'草稿',exact:true}).click(); const cards=page.locator('.favorite-route-card');await expect(cards).toHaveCount(2);
@@ -40,7 +41,7 @@ test('three-day overview, stable highlights, favorite snapshots, read-only reope
     const draft=cards.filter({hasText:name});
     for(const action of ['更多草稿操作','删除草稿','确认删除草稿'])await draft.getByRole('button',{name:action,exact:true}).click();
   }
-  await expect(cards).toHaveCount(0);expect((await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!))).stops).toHaveLength(6);expect(errors).toEqual([]);
+  await expect(cards).toHaveCount(0);expect((await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!))).stops).toHaveLength(6);expect(errors).toEqual([]);
 });
 
 test('partial routes remain visible, removed days clean their layers, and mobile overview fits',async({page})=>{

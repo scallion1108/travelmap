@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test, expect, type Page} from './fixtures';
 const places = Array.from({length: 4}, (_, i) => ({id: `custom-share-${i}`, sourceId: `custom-share-${i}`, source: 'user', name: `分享测试地点${i + 1}`, address: '合成测试地址', category: i % 2 ? 'hotel' : 'viewpoint', updatedAt: '2026-12-11', coordinate: {longitude: 100.1 + i * .05, latitude: 27 + i * .03, coordinateSystem: 'WGS84'}}));
 const draft = {tripId: 'share-source', tripName: '朋友的两日旅行', days: [{id: 'day-1'}, {id: 'day-2'}], customPlaces: places, stops: places.map((p, i) => ({placeId: p.id, dayId: `day-${Math.floor(i / 2) + 1}`, role: i % 2 ? 'lodging' : 'visit'}))};
@@ -17,7 +18,7 @@ async function createLink(page: Page) {
 }
 
 test('independent browser reads all days without new route requests, preserves local plans and saves an editable copy', async ({page, browser}) => {
-  const link = await createLink(page), sender = await page.evaluate(() => localStorage.getItem('travelmap-phase2-v1'));
+  const link = await createLink(page), sender = await plannerData(page,'travelmap-phase2-v1');
   const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
   try {
     await context.route('**/api/**', r => r.fulfill({status: 503, json: {error: {message: '验收不调用在线服务'}}}));
@@ -29,14 +30,14 @@ test('independent browser reads all days without new route requests, preserves l
     await expect(viewer.getByText('分享行程 · 只读查看', {exact: true})).toBeVisible();
     await expect(map).toHaveAttribute('data-route-view', 'overview'); await expect(map).toHaveAttribute('data-route-segment-count', '2');
     await expect(viewer.getByTestId('overview-summary')).toContainText('2.4 公里');
-    const original = await viewer.evaluate(() => localStorage.getItem('travelmap-phase2-v1'));
+    const original = await plannerData(viewer,'travelmap-phase2-v1');
     for (const id of ['day-1', 'day-2']) {
       await viewer.getByRole('combobox', {name: '当前旅行日'}).selectOption(id);
       await expect(map).toHaveAttribute('data-route-view', id); await expect(map).toHaveAttribute('data-route-segment-count', '2');
       await expect(viewer.getByRole('button', {name: '新增旅行日'})).toBeDisabled();
     }
     await expect(viewer.getByRole('button', {name: '移除分享测试地点3'})).toBeDisabled();
-    expect(await viewer.evaluate(() => localStorage.getItem('travelmap-phase2-v1'))).toBe(original);
+    expect(await plannerData(viewer,'travelmap-phase2-v1')).toBe(original);
     await viewer.reload(); await expect(map).toHaveAttribute('data-route-view', 'overview'); await expect(map).toHaveAttribute('data-route-segment-count', '2');
     expect(requests).toBe(0); await viewer.screenshot({path: test.info().outputPath('share-view-desktop.png')});
     await viewer.setViewportSize({width: 390, height: 844});
@@ -51,7 +52,7 @@ test('independent browser reads all days without new route requests, preserves l
     await expect(viewer.getByLabel('旅行名称', {exact: true})).toHaveValue('我的独立副本');
     await viewer.getByRole('combobox', {name: '当前旅行计划'}).selectOption('recipient-plan');
     await expect(viewer.getByLabel('旅行名称', {exact: true})).toHaveValue('我原来的计划');
-    expect(await page.evaluate(() => localStorage.getItem('travelmap-phase2-v1'))).toBe(sender);
+    expect(await plannerData(page,'travelmap-phase2-v1')).toBe(sender);
     expect(errors).toEqual([]);
   } finally {await context.close();}
 });
@@ -64,17 +65,17 @@ test('clipboard fallback, return to draft and damaged-link recovery', async ({pa
   await page.goto(link); await expect(page.getByText('分享行程 · 只读查看', {exact: true})).toBeVisible();
   await page.getByRole('button', {name: '返回原行程', exact: true}).click();
   expect(new URL(page.url()).hash).toBe(''); await expect(page.getByLabel('旅行名称', {exact: true})).not.toHaveAttribute('readonly', '');
-  const before = await page.evaluate(() => localStorage.getItem('travelmap-phase2-v1'));
+  const before = await plannerData(page,'travelmap-phase2-v1');
   await page.goto('/#trip=v1.corrupt'); await expect(page.getByRole('alert')).toContainText('分享链接');
   await page.getByRole('button', {name: '返回我的地图'}).click();
   expect(new URL(page.url()).hash).toBe('');
-  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('travelmap-phase2-v1')!))).stops).toEqual(JSON.parse(before!).stops);
+  expect((await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!))).stops).toEqual(JSON.parse(before!).stops);
 });
 
 test('saved originals survive refresh, versions and independent draft edits',async({page})=>{
   const link=await createLink(page);
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
-  const library=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-route-library-v1')!));
+  const library=()=>plannerData(page,'travelmap-route-library-v1').then(raw=>JSON.parse(raw!));
   await page.goto(link);
   await button('收藏路线').click();
   await expect(button('已收藏')).toBeVisible();
@@ -123,7 +124,7 @@ test('private file and QR options reset and open from favorites',async({page})=>
   await button('查看完整路线').click();
   await expect(button('收藏路线')).toBeVisible();
   await button('收藏路线').click();
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-route-library-v1')!).bookmarks[0].snapshot);
+  const saved=await plannerData(page,'travelmap-route-library-v1').then(raw=>JSON.parse(raw!).bookmarks[0].snapshot);
   expect(saved.trip.stops).toHaveLength(2);expect(saved.trip.customPlaces).toHaveLength(2);
   expect(saved.trip.startDate).toBe('');expect(JSON.stringify(saved)).not.toContain('分享测试地点2');
 });
@@ -143,7 +144,7 @@ test('draft and plan share their own saved content without switching the editor'
     await button('生成分享链接').click();
     await expect(dialog.getByLabel('行程分享链接',{exact:true})).toBeVisible();
     await button('关闭分享行程').click();
-    expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!).tripId)).toBe('share-source');
+    expect(await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!).tripId)).toBe('share-source');
   }
 });
 
@@ -152,7 +153,7 @@ test('import chat text without navigating, save original once and open a read-on
   page.on('request',r=>{if(r.url().includes('example.invalid'))calls.push(r.url());});
   const link=await createLink(page);
   const button=(name:string)=>page.getByRole('button',{name,exact:true});
-  const original=await page.evaluate(()=>localStorage.getItem('travelmap-phase2-v1'));
+  const original=await plannerData(page,'travelmap-phase2-v1');
   const input=page.getByLabel('好友分享链接',{exact:true});
   const dialog=page.getByRole('dialog',{name:'导入路线'});
   const chat='看看这条路线 https://example.invalid/'+new URL(link).hash+'。下周出发！';
@@ -178,7 +179,7 @@ test('import chat text without navigating, save original once and open a read-on
   await button('查看完整路线').click();
   await expect(page.getByTestId('map-canvas')).toHaveAttribute('data-route-view','overview');
   await expect(page.getByLabel('旅行名称',{exact:true})).toHaveAttribute('readonly','');
-  expect(await page.evaluate(()=>localStorage.getItem('travelmap-phase2-v1'))).toBe(original);
+  expect(await plannerData(page,'travelmap-phase2-v1')).toBe(original);
   expect(calls).toEqual([]);
   expect(new URL(page.url()).hash).toBe('');
   await button('使用此路线').click();

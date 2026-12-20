@@ -1,4 +1,4 @@
-import '../services/storage-transaction';
+import {plannerStorage} from '../services/planner-storage';
 import {create} from 'zustand';
 import type {DrivingRoute,RoutingPoint,RouteStrategy,DailyRouteCache} from '@travelmap/shared-types';
 import {MAX_ROUTE_POINTS,routeInputKey,routeStrategies} from '../../../../packages/geo-utils/src/route-plan';
@@ -13,7 +13,7 @@ interface RouteState extends DailyRouteState {
   setStrategy(strategy:RouteStrategy):void;retry():void;retryAll():void;focus():void;
 }
 const idle=():DailyRouteState=>({points:[],inputKey:'',status:'idle',route:null,error:''});
-function savedStrategy():RouteStrategy{try{const value=localStorage.getItem('travelmap-route-strategy');if(value&&Object.hasOwn(routeStrategies,value))return value as RouteStrategy;}catch{}return 'recommended';}
+function savedStrategy():RouteStrategy{try{const value=plannerStorage.getItem('travelmap-route-strategy');if(value&&Object.hasOwn(routeStrategies,value))return value as RouteStrategy;}catch{}return 'recommended';}
 export function createRouteStore(provider:DrivingProvider,initialStrategy:RouteStrategy='recommended'){
   let epoch=0,active=0;const jobs=new Map<string,{version:number;timer?:ReturnType<typeof setTimeout>;controller?:AbortController}>();let queue:(()=>Promise<void>)[]=[];
   let seeds:Record<string,DailyRouteCache>={};
@@ -48,7 +48,7 @@ export function createRouteStore(provider:DrivingProvider,initialStrategy:RouteS
     return {...idle(),hydrationRevision:0,tripId:'default',dayId:'day-1',strategy:initialStrategy,dailyRoutes:{},focusRevision:0,
       sync:(points,dayId='day-1')=>syncTrip(get().tripId,[{dayId,points}],dayId),syncTrip,
       hydrate:(tripId,strategy,cache)=>{reset();seeds=cache;set({...idle(),hydrationRevision:get().hydrationRevision+1,tripId,strategy,dailyRoutes:{}});},
-      setStrategy:strategy=>{if(!Object.hasOwn(routeStrategies,strategy)||get().strategy===strategy)return;try{localStorage.setItem('travelmap-route-strategy',strategy);}catch{}set({strategy});for(const [id,day]of Object.entries(get().dailyRoutes))schedule(id,day.points);},
+      setStrategy:strategy=>{if(!Object.hasOwn(routeStrategies,strategy)||get().strategy===strategy)return;try{plannerStorage.setItem('travelmap-route-strategy',strategy);}catch{}set({strategy});for(const [id,day]of Object.entries(get().dailyRoutes))schedule(id,day.points);},
       retry:()=>schedule(get().dayId,get().points,true),retryAll:()=>{for(const [id,day]of Object.entries(get().dailyRoutes))schedule(id,day.points,true);},focus:()=>set(s=>({focusRevision:s.focusRevision+1})),
     };
   });

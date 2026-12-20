@@ -1,3 +1,4 @@
+import {SaveStatus} from '../components/Itinerary/StorageStatus';
 import {useTripsStore} from '../stores/trips-store';
 import {HeaderTools} from '../components/SectionNav';
 import {ImportRouteButton} from '../components/Itinerary/ImportRoute';
@@ -57,7 +58,7 @@ export function ExplorePage({active}:{active:boolean}) {
           </button>
           {modeOpen && <div className="popover mode-menu"><strong><CarFront size={17}/>中国自驾 <Check size={16}/></strong><span><TrainFront size={17}/>日本公共交通 <small>开发中</small></span></div>}
         </div>
-        <span className="phase-label">仅保存在此浏览器</span>
+        <SaveStatus onBackup={()=>setBackupOpen(true)}/>
         <button className="icon-button" aria-label="备份与恢复" title="备份与恢复" onClick={() => setBackupOpen(true)}><Download size={16}/><span className="memory-backup-label">备份</span></button>
         <button className="icon-button" aria-label="使用帮助" onClick={() => setHelpOpen(!helpOpen)}><Info size={19}/></button>
       </div>

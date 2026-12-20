@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect} from './fixtures';
 
 test('rename and delete same-named custom places from the catalog and details',async({page})=>{
@@ -15,7 +16,7 @@ test('rename and delete same-named custom places from the catalog and details',a
   await first.getByRole('textbox',{name:'地点名称'}).fill('  ');await expect(first.getByRole('button',{name:'保存名称'})).toBeDisabled();
   await first.getByRole('textbox',{name:'地点名称'}).fill('  山间停车与观景点  ');await first.getByRole('button',{name:'保存名称'}).click();
   await expect(first.locator('strong')).toHaveText('山间停车与观景点');await expect(second.locator('strong')).toHaveText('自定义地点');await expect(detail.getByRole('heading')).toHaveText('山间停车与观景点');await expect(page.getByRole('region',{name:'地图选点'})).toHaveCount(0);
-  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(before.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['custom-a','custom-b']);
+  const before=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(before.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['custom-a','custom-b']);
   // Cancel a name change in details without affecting the selected place.
   await detail.getByRole('button',{name:'重命名山间停车与观景点'}).click();await detail.getByRole('textbox',{name:'地点名称'}).fill('不保存');await detail.getByRole('textbox').press('Escape');await expect(detail.getByRole('heading')).toHaveText('山间停车与观景点');
   await page.reload();await expect(first.locator('strong')).toHaveText('山间停车与观景点');
@@ -24,7 +25,7 @@ test('rename and delete same-named custom places from the catalog and details',a
   await expect(first).toHaveCount(0);await expect(second).toHaveCount(1);await expect(detail).toHaveCount(0);await expect(page.getByRole('region',{name:'地图选点'})).toHaveCount(0);
   await page.getByRole('button',{name:/我的行程/}).click();await expect(page.locator('.stop-number')).toHaveText(['C1']);
   await page.reload();await page.getByRole('button',{name:'探索',exact:true}).click();await expect(first).toHaveCount(0);await expect(second).toHaveCount(1);
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(saved.favorites).toEqual([]);expect(saved.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['custom-b']);
+  const saved=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(saved.favorites).toEqual([]);expect(saved.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['custom-b']);
   // The same operations remain usable in a narrow sidebar.
   await page.setViewportSize({width:390,height:844});await second.getByRole('button',{name:'重命名自定义地点'}).click();await second.getByRole('textbox',{name:'地点名称'}).fill('手机上的观景点');
   await page.screenshot({path:'docs/custom-place-edit-mobile.png'});

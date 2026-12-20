@@ -1,3 +1,4 @@
+import {plannerStorage,hasPlannerDatabase} from '../services/planner-storage';
 import {routeStops} from '../services/journey';
 import {belongsTo,isEmptyWorkspace,linkLegacy,revisionOf} from '../services/route-drafts';
 import type {FavoriteRoute} from './route-library-store';
@@ -17,7 +18,7 @@ const upsert = (plans: TripSnapshot[], plan: TripSnapshot) => plans.some(p => p.
 export function encodePlans(plans: TripSnapshot[], activeTripId: string) {
   if (plans.length > MAX_PLANS) throw new Error('最多保留 30 份旅行计划，请先备份并整理已有计划。');
   const json = JSON.stringify({version: 1, activeTripId, plans});
-  if (json.length > 4000000) throw new Error('旅行计划超出本机容量预算，请先下载备份并整理计划。');
+  if (!hasPlannerDatabase() && json.length > 4000000) throw new Error('旅行计划超出本机容量预算，请先下载备份并整理计划。');
   return json;
 }
 function withCurrentCache(current: TripSnapshot, previous?: TripSnapshot) {
@@ -79,7 +80,7 @@ export const useTripsStore = create<TripsState>((set, get) => {
       if (!selected) throw new Error('旅行计划不存在。');
       const library = useRouteLibrary.getState(), p = usePlacesStore.getState();
       const nextLibrary = {version: 1, bookmarks:library.bookmarks, favorites: drafts??library.favorites, backup: open ? null : backup, editingId: open ? null : library.editingId};
-      if(nextLibrary.favorites.length>30||JSON.stringify(nextLibrary).length>4000000)throw new Error('草稿空间不足，请备份并整理草稿后重试。');
+      if(nextLibrary.favorites.length>30||(!hasPlannerDatabase()&&JSON.stringify(nextLibrary).length>4000000))throw new Error('草稿空间不足，请备份并整理草稿后重试。');
       const values: Record<string, string> = {[TRIPS_KEY]: encodePlans(plans, activeTripId), [LIBRARY_KEY]: JSON.stringify(nextLibrary)};
       if (open || !p.readOnly) {
         values[STORAGE_KEY] = JSON.stringify({version: 3, ...selected.trip, favorites: useFavoritesStore.getState().places.map(f => f.destinationId), ...(open ? {routeViewMode: 'overview'} : {})});
@@ -165,9 +166,9 @@ export const useTripsStore = create<TripsState>((set, get) => {
       try {
         const plans = collectPlans(), activeTripId = usePlacesStore.getState().readOnly ? get().activeTripId : usePlacesStore.getState().tripId;
         const json = encodePlans(plans, activeTripId);
-        if (localStorage.getItem(TRIPS_KEY) !== json) localStorage.setItem(TRIPS_KEY, json);
+        if (plannerStorage.getItem(TRIPS_KEY) !== json) plannerStorage.setItem(TRIPS_KEY, json);
         const strategy = plans.find(p => p.trip.tripId === activeTripId)?.strategy;
-        if (strategy && localStorage.getItem('travelmap-route-strategy') !== strategy) localStorage.setItem('travelmap-route-strategy', strategy);
+        if (strategy && plannerStorage.getItem('travelmap-route-strategy') !== strategy) plannerStorage.setItem('travelmap-route-strategy', strategy);
         set({plans, activeTripId, error: ''}); return true;
       } catch (e) { set({error: e instanceof Error ? `${e.message} 当前行程仍在页面中，请先导出备份。` : '旅行计划未保存，请先导出备份。'}); return false; }
     },
@@ -210,7 +211,7 @@ let dispose: (() => void) | undefined;
 export function initializeTrips() {
   if (dispose) return dispose;
   try {
-    const raw = JSON.parse(localStorage.getItem(TRIPS_KEY) || 'null');
+    const raw = JSON.parse(plannerStorage.getItem(TRIPS_KEY) || 'null');
     const plans: TripSnapshot[] = raw?.version === 1 && Array.isArray(raw.plans) ? raw.plans.map(validateSnapshot).filter((p: TripSnapshot | null): p is TripSnapshot => !!p) : [];
     const drafts=useRouteLibrary.getState().favorites;
     // Only the unused default workspace gets a new ID. Previously every

@@ -1,3 +1,4 @@
+import {plannerData} from './planner-data';
 import {test,expect,type Page} from './fixtures';
 const detail=(page:Page)=>page.getByRole('region',{name:'景点详情'});
 const temporary=(page:Page)=>page.getByRole('region',{name:'地图选点'});
@@ -30,12 +31,13 @@ test('bubble center, icon, text edge and transparent halo share deterministic cl
 });
 test('temporary crosshair is geographic, movable, cancellable and never persisted before confirmation',async({page})=>{
   await ready(page);const map=page.getByTestId('map-canvas'),box=(await map.boundingBox())!;
+  const baseline=await plannerData(page,'travelmap-phase2-v1');
   await map.click({position:{x:340,y:320}});
   const marker=page.getByRole('img',{name:'临时地图选点准星'});
   await expect(marker).toBeVisible();await expect(temporary(page)).toBeVisible();
   const bounds=(await marker.boundingBox())!;expect(bounds.x+bounds.width/2).toBeCloseTo(box.x+340,0);expect(bounds.y+bounds.height/2).toBeCloseTo(box.y+320,0);
   const original=await marker.getAttribute('data-longitude'),latitude=await marker.getAttribute('data-latitude');
-  const savedBefore=await page.evaluate(()=>localStorage.getItem('travelmap-phase2-v1'));expect(savedBefore).toBeNull();
+  const savedBefore=await plannerData(page,'travelmap-phase2-v1');expect(savedBefore).toBe(baseline);expect(JSON.parse(savedBefore!).temporarySelection).toBeUndefined();
   // Drag away from the popup. Position on screen changes; geographic coordinate does not.
   await page.mouse.move(box.x+750,box.y+500);await page.mouse.down();await page.mouse.move(box.x+820,box.y+560,{steps:12});await page.mouse.up();await page.waitForTimeout(450);
   expect(await marker.getAttribute('data-longitude')).toBe(original);expect(await marker.getAttribute('data-latitude')).toBe(latitude);
@@ -67,7 +69,7 @@ test('S/C codes remain independent across reorder, deletion and reload',async({p
   const reorderedIds=await page.locator('.itinerary-list li').evaluateAll(rows=>rows.map(row=>row.getAttribute('data-place-id')));expect([...reorderedIds].sort()).toEqual([...ids].sort());
   await page.getByRole('button',{name:'移除丽江古城'}).click();await expect(page.locator('.stop-number')).toHaveText(['S1','C1','C2']);
   await page.reload();await page.getByRole('button',{name:/我的行程/}).click();await expect(page.locator('.stop-number')).toHaveText(['S1','C1','C2']);
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('travelmap-phase2-v1')!));expect(saved.stops.every((s:object)=>!('displayCode' in s))).toBe(true);expect(saved.temporarySelection).toBeUndefined();
+  const saved=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(saved.stops.every((s:object)=>!('displayCode' in s))).toBe(true);expect(saved.temporarySelection).toBeUndefined();
   await page.getByRole('button',{name:'地图标识'}).click();await expect(page.getByText('自定义地点编号')).toBeVisible();
 });
 test.describe('touch target',()=>{test.use({hasTouch:true,deviceScaleFactor:2});test('transparent halo responds to touch in CSS pixels',async({page})=>{await ready(page);await find(page,'四姑娘山');await closeDetail(page);const box=(await page.getByTestId('map-canvas').boundingBox())!;await page.touchscreen.tap(box.x+box.width/2-120+57,box.y+box.height/2);await expect(detail(page)).toBeVisible();await expect(temporary(page)).toHaveCount(0);});});

@@ -1,3 +1,4 @@
+import {usePlannerStatus} from '../../services/planner-storage';
 import {MoreActions} from './MoreActions';
 import {useDraftStatus} from './JourneyEntry';
 import {openDrafts} from './PlanningGuide';
@@ -18,6 +19,8 @@ export function TripHeader(){
   const p=usePlacesStore(),library=useRouteLibrary(),[name,setName]=useState(p.tripName);useEffect(()=>setName(p.tripName),[p.tripName]);
   const [shareOpen,setShareOpen]=useState(false);
   const trips=useTripsStore();
+  const phase=usePlannerStatus(s=>s.phase);
+  const failed=phase!=='saved' && phase!=='saving';
   const {dirty:changed,plan,draft}=useDraftStatus();
   const dirty=changed||!!name.trim()&&name.trim()!==p.tripName;
   const next=!p.readOnly&&!!(plan||draft&&!dirty);
@@ -48,8 +51,8 @@ export function TripHeader(){
       <button disabled={!copyName.trim()}>确认另存为</button><button type="button" onClick={()=>setCopyName(null)}>取消</button>
     </form>}
     {!shared&&<div className="draft-toolbar" data-guided={next}>
-      {!p.readOnly&&(plan?<p>{trips.error?'保存失败':'自动保存'}</p>:<button className="save-draft" disabled={!dirty} onClick={e=>save(e.currentTarget)}>
-        {draft&&!dirty?<><Check size={16}/>已保存</>:<><Save size={16}/>{draft?'保存修改':'保存草稿'}</>}
+      {!p.readOnly&&(plan?<p>{trips.error||failed?'未保存':'自动保存'}</p>:<button className="save-draft" disabled={!dirty} onClick={e=>save(e.currentTarget)}>
+        {draft&&!dirty?(failed?'未保存':phase==='saving'?'保存中…':<><Check size={16}/>已保存</>):<><Save size={16}/>{draft?'保存修改':'保存草稿'}</>}
       </button>)}
       {next&&(!p.stops.length?<button className="next-step" onClick={()=>p.setTab('explore')}><MapPin size={15}/>添加地点</button>:
         <button className="next-step" onClick={()=>plan?p.setTab('plans',plan.sourceTripId):openDrafts(p.tripId)}>

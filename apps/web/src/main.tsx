@@ -1,18 +1,5 @@
-import {initializeTrips} from './stores/trips-store';
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import {createBrowserRouter,RouterProvider} from 'react-router-dom';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import './styles.css';
-import './places.css';
-import './interactions.css';
-import './custom-places.css';
-import './online-places.css';
-import './routes.css';
-import './share.css';
-import './theme.css';
-import './controls.css';
-import {Workspace} from './components/Workspace';
-initializeTrips();
-const router=createBrowserRouter([{path:'*',element:<Workspace/>}]);
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><RouterProvider router={router}/></React.StrictMode>);
+import {initializePlanner} from './services/planner-storage';
+import {readLegacyPlanner} from './services/storage-transaction';
+
+// Persisted stores read their initial state when their modules are evaluated.
+void initializePlanner(readLegacyPlanner).then(() => import('./bootstrap'));

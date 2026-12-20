@@ -1,3 +1,4 @@
+import {plannerStorage,hasPlannerDatabase} from './planner-storage';
 import {useFavoritesStore, FAVORITES_KEY, type FavoritePlace} from '../stores/favorites-store';
 import {useRouteLibrary, LIBRARY_KEY, captureTrip, type FavoriteRoute} from '../stores/route-library-store';
 import {usePlacesStore, STORAGE_KEY} from '../stores/places-store';
@@ -9,7 +10,7 @@ import {isEmptyWorkspace,linkLegacy} from './route-drafts';
 import {clearShareUrl} from './share-url';
 
 const STRATEGY_KEY = 'travelmap-route-strategy';
-export const storageFingerprint = () => JSON.stringify(storageKeys.map(key => localStorage.getItem(key)));
+export const storageFingerprint = () => JSON.stringify(storageKeys.map(key => plannerStorage.getItem(key)));
 export interface ImportOptions {duplicates: 'keep' | 'replace'; restoreWorkspace: boolean}
 export function exportBackup(): TravelBackup {
   const library = useRouteLibrary.getState(), readonly = usePlacesStore.getState().readOnly;
@@ -22,8 +23,8 @@ export function exportBackup(): TravelBackup {
 }
 
 export function backupJson() {
-  const json = JSON.stringify(exportBackup(), null, 2);
-  if (new Blob([json]).size > MAX_BACKUP_BYTES) throw new Error('备份超过 10 MB，请先整理不需要的收藏后重试。');
+  const json = JSON.stringify(exportBackup());
+  if (new Blob([json]).size > MAX_BACKUP_BYTES) throw new Error('备份超过 64 MB，请先整理不需要的收藏后重试。');
   return json;
 }
 
@@ -81,7 +82,7 @@ export function importBackup(raw: TravelBackup, options: ImportOptions, expected
     backup: options.restoreWorkspace ? planRecords.find(p => p.trip.tripId === restoredReturnId) ?? null : library.backup,
     editingId: options.restoreWorkspace ? editingId : library.editingId};
   const libraryJson = JSON.stringify(nextLibrary);
-  if (libraryJson.length > 4000000) throw new Error('合并后的路线草稿超过本机容量预算，请先整理草稿。');
+  if (!hasPlannerDatabase() && libraryJson.length > 4000000) throw new Error('合并后的路线草稿超过本机容量预算，请先整理草稿。');
   const values: Record<string, string> = {
     [FAVORITES_KEY]: JSON.stringify({version: 1, places: places.records}), [LIBRARY_KEY]: libraryJson,
   };
@@ -93,7 +94,7 @@ export function importBackup(raw: TravelBackup, options: ImportOptions, expected
     values[STORAGE_KEY] = JSON.stringify({version: 3, ...draft.trip, favorites, routeViewMode: 'overview'});
     values[STRATEGY_KEY] = draft.strategy;
   } else {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = plannerStorage.getItem(STORAGE_KEY);
     const working = planRecords.find(plan => plan.trip.tripId === p.tripId);
     if (!p.readOnly && working) values[STORAGE_KEY] = JSON.stringify({version: 3, ...working.trip, favorites});
     else if (saved) values[STORAGE_KEY] = JSON.stringify({...JSON.parse(saved), favorites});

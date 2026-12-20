@@ -1,3 +1,4 @@
+import {plannerStorage} from '../services/planner-storage';
 import {bookStay,readStay,readRental} from '../services/journey';
 import type {Rental,Stay} from '@travelmap/shared-types';
 import {normalizeBudget,type Budget} from '../services/budget';
@@ -46,7 +47,7 @@ export function restoreSaved(value: unknown): Saved {
   }
   return {...empty,budget:normalizeBudget(v.budget,days,stops),flights:restoreFlights(v.flights),region:typeof v.region==='string'&&v.region.trim()?v.region.slice(0,80):empty.region,tripId:typeof v.tripId==='string'&&/^[\w-]{1,100}$/.test(v.tripId)?v.tripId:empty.tripId,tripName:typeof v.tripName==='string'&&v.tripName.trim()?v.tripName.trim().slice(0,80):empty.tripName,createdAt:typeof v.createdAt==='string'?v.createdAt:empty.createdAt,updatedAt:typeof v.updatedAt==='string'?v.updatedAt:empty.updatedAt,routeViewMode:v.routeViewMode==='overview'?'overview':'day',snapshotPlaces,days,activeDayId,startDate:validStartDate(v.startDate)?v.startDate:'',customPlaces:uniqueCustom,favorites,stops,onlinePlaces:savedOnline.filter(p=>favorites.includes(p.id)||stops.some(s=>s.placeId===p.id))};
 }
-function loadSaved(): Saved {try {return restoreSaved(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'));}catch{return restoreSaved(null);}}
+function loadSaved(): Saved {try {return restoreSaved(JSON.parse(plannerStorage.getItem(STORAGE_KEY)||'null'));}catch{return restoreSaved(null);}}
 export interface PlacesState extends Saved {
   readOnly:boolean;viewRevision:number;setOverview():void;renameTrip(name:string):void;
   bookHotel(place:Place,first:number,until:number,stay:Stay & {totalCents?:number}):void;
@@ -146,7 +147,7 @@ usePlacesStore.subscribe((state,previous)=>{
   if(state.readOnly||applyingImport)return;
   const keys=['budget','flights','tripId','tripName','days','activeDayId','startDate','routeViewMode','favorites','stops','customPlaces','onlinePlaces','snapshotPlaces'] as const;
   if(!keys.some(key=>state[key]!==previous[key])&&state.readOnly===previous.readOnly)return;
-  try {localStorage.setItem(STORAGE_KEY,JSON.stringify({version:3,...savedFromState(state)}));if(state.storageError)usePlacesStore.setState({storageError:false});}
+  try {plannerStorage.setItem(STORAGE_KEY,JSON.stringify({version:3,...savedFromState(state)}));if(state.storageError)usePlacesStore.setState({storageError:false});}
   catch {usePlacesStore.setState({storageError:true});}
 });
 

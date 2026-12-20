@@ -2,13 +2,14 @@ import {useEffect, useRef, useState} from 'react';
 import {Download, Upload, X} from 'lucide-react';
 import {backupJson, importBackup, previewImport, storageFingerprint, type ImportOptions} from '../../services/travel-backup';
 import {MAX_BACKUP_BYTES, parseBackup, type BackupPreview} from '../../services/backup-format';
-import {importRecoveryError} from '../../services/storage-transaction';
+import {StorageSummary} from './StorageStatus';
+import {flushPlanner,usePlannerStatus} from '../../services/planner-storage';
 
 export function BackupDialog({onClose}: {onClose: () => void}) {
   const dialog = useRef<HTMLDialogElement>(null), revision = useRef(0), fingerprint = useRef('');
   const [preview, setPreview] = useState<BackupPreview | null>(null), [filename, setFilename] = useState('');
   const [options, setOptions] = useState<ImportOptions>({duplicates: 'keep', restoreWorkspace: false});
-  const [error, setError] = useState(importRecoveryError), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
+  const [error, setError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => { dialog.current?.showModal(); return () => { revision.current++; }; }, []);
   let summary: ReturnType<typeof previewImport> | undefined, previewError = '';
   if (preview) try { summary = previewImport(preview.data, options); } catch (e) { previewError = (e as Error).message; }
@@ -18,7 +19,7 @@ export function BackupDialog({onClose}: {onClose: () => void}) {
     if (!file) { setBusy(false); return; }
     setBusy(true);
     try {
-      if (file.size > MAX_BACKUP_BYTES) throw new Error('备份文件不能超过 10 MB。');
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('备份文件不能超过 64 MB。');
       const parsed = parseBackup(await file.text());
       if (current !== revision.current) return;
       fingerprint.current = storageFingerprint();
@@ -36,18 +37,21 @@ export function BackupDialog({onClose}: {onClose: () => void}) {
       setMessage('备份下载已开始，请妥善保存文件。');
     } catch (e) { setError(e instanceof Error ? e.message : '备份导出失败。'); }
   }
-  function restore() {
+  async function restore() {
     if (!preview || busy) return;
     try {
+      setBusy(true);
       importBackup(preview.data, options, fingerprint.current);
+      await flushPlanner();
+      if(usePlannerStatus.getState().phase !== 'saved') throw new Error('导入内容暂未写入本机，请先备份并检查保存状态。');
       setPreview(null); setError(''); setMessage(options.restoreWorkspace ? '导入完成，行程已恢复并打开路线总览。' : '导入完成，收藏已合并；当前行程保持不变。');
-    } catch (e) { setError(e instanceof Error ? e.message : '导入失败，原有数据未修改。'); }
+    } catch (e) { setError(e instanceof Error ? e.message : '导入失败，原有数据未修改。'); } finally { setBusy(false); }
   }
   return <dialog ref={dialog} className="backup-dialog" aria-labelledby="backup-title" onCancel={onClose}>
     <header><h2 id="backup-title">备份与恢复</h2><button autoFocus aria-label="关闭备份与恢复" onClick={onClose}><X size={20}/></button></header>
-    <p>将旅行计划、地点收藏、路线收藏和草稿保存为文件，在其他浏览器中也可以恢复。</p>
+    <StorageSummary/>
     <section><h3>导出备份</h3><p>包含全部旅行计划、地点收藏、路线收藏、草稿及道路快照，同时保留当前计划和返回行程。文件包含地点坐标和备注，不包含 API 密钥。</p><button className="backup-primary" onClick={download}><Download size={16}/>下载完整备份</button></section>
-    <section><h3>导入恢复</h3><label className="backup-file"><Upload size={16}/>选择备份文件<input aria-label="选择备份文件" type="file" accept=".json,application/json" onChange={e => {void choose(e.target.files?.[0]); e.target.value = '';}}/></label><small>支持 TravelMap 备份文件，最大 10 MB。选择文件不会立即写入数据。</small>
+    <section><h3>导入恢复</h3><label className="backup-file"><Upload size={16}/>选择备份文件<input aria-label="选择备份文件" type="file" accept=".json,application/json" onChange={e => {void choose(e.target.files?.[0]); e.target.value = '';}}/></label><small>支持 TravelMap 备份文件，最大 64 MB。选择文件不会立即写入数据。</small>
       {busy && <p role="status">正在校验备份…</p>}
       {preview && <div className="backup-preview" aria-label="导入预览"><h3>导入预览</h3><p className="backup-filename">{filename}</p><p>备份时间：{new Date(preview.data.exportedAt).toLocaleString('zh-CN')}</p>
         <dl><dt>全部旅行</dt><dd>{preview.data.plans.length} 份计划</dd><dt>当前计划</dt><dd>{preview.data.workspace.draft.trip.tripName}</dd><dt>行程规模</dt><dd>{preview.data.workspace.draft.trip.days.length} 天 · {preview.data.workspace.draft.trip.stops.length} 个目的地安排</dd><dt>地点收藏</dt><dd>{preview.data.favoritePlaces.length} 个</dd><dt>路线草稿</dt><dd>{preview.data.favoriteRoutes.length} 条</dd><dt>路线收藏</dt><dd>{preview.data.bookmarks?.length??0} 条</dd></dl>

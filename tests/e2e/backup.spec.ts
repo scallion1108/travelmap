@@ -1,3 +1,4 @@
+import {plannerData,freshPlanner} from './planner-data';
 import {readFile} from 'node:fs/promises';
 import {test, expect} from './fixtures';
 const places = Array.from({length: 6}, (_, i) => ({id: `custom-backup-${i}`, sourceId: `custom-backup-${i}`, source: 'user', name: `备份地点${i + 1}`, address: '云南 · 测试地点', category: i % 2 ? 'hotel' : 'viewpoint', description: '备份备注', updatedAt: '2026-12-10', coordinate: {longitude: 100.2 + i * .05, latitude: 26.8 + i * .04, coordinateSystem: 'WGS84'}}));
@@ -25,7 +26,7 @@ test('downloads a complete three-day backup and restores favorites and cached ro
   const text = await readFile(path, 'utf8'), data = JSON.parse(text);
   expect(data.favoritePlaces).toHaveLength(1); expect(data.favoriteRoutes).toHaveLength(1); expect(Object.keys(data.workspace.draft.cache)).toHaveLength(3);
   expect(data.workspace.draft.trip.customPlaces[0].coordinate).toEqual(places[0].coordinate);
-  await page.evaluate(() => localStorage.clear()); await page.reload();
+  await freshPlanner(page);
   await page.getByRole('button', {name: '备份与恢复', exact: true}).click();
   await dialog.getByLabel('选择备份文件').setInputFiles(upload(text));
   await expect(dialog.locator('.backup-preview')).toContainText('3 天 · 6 个目的地安排');
@@ -45,17 +46,17 @@ test('downloads a complete three-day backup and restores favorites and cached ro
   await page.getByRole('button', {name: '备份与恢复', exact: true}).click(); await dialog.getByLabel('选择备份文件').setInputFiles(upload(text));
   await expect(dialog.locator('.backup-preview')).toContainText('2 条重复记录');
   await dialog.getByRole('button', {name: '确认导入'}).click(); await expect(dialog.getByRole('status')).toContainText('当前行程保持不变');
-  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('travelmap-route-library-v1')!))).favorites).toHaveLength(1);
+  expect((await plannerData(page,'travelmap-route-library-v1').then(raw=>JSON.parse(raw!))).favorites).toHaveLength(1);
   expect(errors).toEqual([]);
 });
 
 test('invalid files and cancelled imports leave data unchanged, and backup controls fit on mobile', async ({page}) => {
   await page.goto('/'); await page.getByRole('button', {name: '备份与恢复', exact: true}).click();
   const dialog = page.getByRole('dialog', {name: '备份与恢复'});
-  const saved = await page.evaluate(() => JSON.stringify({...localStorage}));
+  const saved = await plannerData(page);
   await dialog.getByLabel('选择备份文件').setInputFiles(upload('{not json'));
   await expect(dialog.getByRole('alert')).toContainText('JSON'); await expect(dialog.getByRole('button', {name: '确认导入'})).toHaveCount(0);
-  expect(await page.evaluate(() => JSON.stringify({...localStorage}))).toBe(saved);
+  expect(await plannerData(page)).toBe(saved);
   const downloaded = page.waitForEvent('download'); await dialog.getByRole('button', {name: '下载完整备份'}).click();
   const file = await downloaded; const stream = await file.createReadStream(); const chunks: Buffer[] = []; for await (const chunk of stream!) chunks.push(chunk as Buffer);
   const text = Buffer.concat(chunks).toString('utf8');
@@ -64,7 +65,7 @@ test('invalid files and cancelled imports leave data unchanged, and backup contr
   expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   const box = await dialog.boundingBox(); expect(Math.abs(box!.x + box!.width / 2 - 195)).toBeLessThan(2);
-  await dialog.getByRole('button', {name: '取消导入'}).click(); expect(await page.evaluate(() => JSON.stringify({...localStorage}))).toBe(saved);
+  await dialog.getByRole('button', {name: '取消导入'}).click(); expect(await plannerData(page)).toBe(saved);
   const future = JSON.parse(text); future.version = 999; await dialog.getByLabel('选择备份文件').setInputFiles(upload(JSON.stringify(future))); await expect(dialog.getByRole('alert')).toContainText('版本不支持');
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0);
 });
