@@ -40,6 +40,6 @@ function TripManagerDialog({onClose}: {onClose: () => void}) {
       {renaming === id && <form onSubmit={e => {e.preventDefault(); if (trips.rename(id, name)) setRenaming(null);}}><input aria-label="行程新名称" autoFocus maxLength={80} value={name} onChange={e => setName(e.target.value)}/><button disabled={!name.trim()}>保存行程名称</button><button type="button" onClick={() => setRenaming(null)}>取消</button></form>}
       {deleting === id && <div role="group" aria-label={`删除旅行计划${t.tripName}`}><p>删除“{t.tripName}”这份行程？已保存的草稿和旅行记忆仍保留。</p><button onClick={() => {if (trips.remove(id)) setDeleting(null);}}>确认删除行程</button><button onClick={() => setDeleting(null)}>取消</button></div>}
     </article>;})}</div>
-    <small>草稿和旅行计划共可保留 30 份。数据保存在本浏览器，可通过右上角“备份与恢复”导出全部计划。</small>
+    <small>草稿和旅行计划共可保留 30 份。可通过右上角「备份与恢复」导出全部计划。</small>
   </dialog>;
 }

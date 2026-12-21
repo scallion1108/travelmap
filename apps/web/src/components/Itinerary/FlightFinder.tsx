@@ -1,3 +1,4 @@
+import {localNamespace} from '../../account/auth';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowLeftRight,Bookmark,ChevronRight,Search,Plane,X} from 'lucide-react';
@@ -22,7 +23,7 @@ export function FlightFinder(){
 function FlightDialog({trip,initial,day,close}:{trip:string;initial:string;day:number;close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null);
   const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
-  const storage='travelmap:flight-picks:'+trip;
+  const storage=localNamespace('travelmap:flight-picks:'+trip);
   const [saved,setSaved]=useState(()=>readSaved(storage));
   const p=usePlacesStore();
   const [mode,setMode]=useState<TripMode>('single');

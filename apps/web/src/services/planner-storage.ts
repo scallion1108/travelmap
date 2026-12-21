@@ -71,6 +71,31 @@ export function flushPlanner(): Promise<void> {
 }
 
 export function hasPlannerDatabase() { return !!db; }
+export function savedRevision() {
+  return db && !dirty && !pending && usePlannerStatus.getState().phase==='saved' ? revision : undefined;
+}
+
+// Sync metadata lives alongside this account's planner, outside exported
+// records. A stale tab must not adopt another tab's cloud checkpoint.
+export type SyncCheckpoint = {revision:string; hash:string; updated_at:string};
+export type SyncMeta = {base?:SyncCheckpoint; fallback?:string; paused?:boolean};
+export function syncMetadata(next?:SyncMeta) {
+  return new Promise<SyncMeta>((resolve,reject)=>{
+    if(!db || dirty || pending || usePlannerStatus.getState().phase!=='saved'){
+      reject(new StaleWorkspace());return;
+    }
+    const tx=db.transaction('records',next?'readwrite':'readonly');
+    const store=tx.objectStore('records');
+    const check=store.get('revision'), current=store.get('cloud-sync');
+    const expected=revision;
+    check.onsuccess=()=>{
+      if(check.result!==expected){tx.abort();return;}
+      if(next)store.put(next,'cloud-sync');
+    };
+    tx.onabort=()=>reject(tx.error??new StaleWorkspace());
+    tx.oncomplete=()=>resolve(next??current.result??{});
+  });
+}
 
 export async function initializePlanner(readLegacy: () => Values) {
   // Never open an empty writable workspace over unreadable data.

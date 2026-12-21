@@ -1,3 +1,4 @@
+import {localNamespace} from '../account/auth';
 // Persist only the planning workspace. Photo files have their own database.
 export const storageKeys = ['travelmap-phase2-v1', 'travelmap-saved-places-v1', 'travelmap-route-library-v1', 'travelmap-route-strategy', 'travelmap-trips-v1'];
 type Records = Record<string, string>;
@@ -45,9 +46,10 @@ export function unpackPlanner({records, roads}: Packed): Records {
   });
 }
 
+const guestDatabase = 'travelmap-planning';
 export function openPlanner() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open('travelmap-planning', 1);
+    const req = indexedDB.open(localNamespace(guestDatabase), 1);
     req.onupgradeneeded = () => {
       req.result.createObjectStore('records');
       req.result.createObjectStore('roads');
@@ -59,6 +61,22 @@ export function openPlanner() {
       resolve(req.result);
     };
   });
+}
+
+// Read the original, unscoped database without changing the active planner.
+// Abort creation on browsers where guest data still only exists in localStorage.
+export async function readGuestPlanner() {
+  const db = await new Promise<IDBDatabase | null>((resolve,reject)=>{
+    const req = indexedDB.open(guestDatabase);
+    req.onupgradeneeded = () => {req.transaction!.abort();resolve(null);};
+    req.onerror = event => {event.preventDefault();reject(req.error);};
+    req.onsuccess = () => resolve(req.result);
+  });
+  if (!db) return null;
+  try {
+    const {revision,packed}=await readPlanner(db);
+    return revision ? {revision,records:unpackPlanner(packed)} : null;
+  } finally { db.close(); }
 }
 
 export function readPlanner(db: IDBDatabase) {

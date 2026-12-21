@@ -1,6 +1,8 @@
 import {useEffect, useState} from 'react';
 import {flushPlanner, usePlannerStatus} from '../../services/planner-storage';
 import './storage-status.css';
+import {account} from '../../account/auth';
+import {syncLabels,useCloudSync} from '../../account/planner-sync';
 
 function size(bytes:number) {
   return bytes < 1048576 ? Math.ceil(bytes / 1024)+' KB' : (bytes / 1048576).toFixed(1)+' MB';
@@ -28,9 +30,13 @@ export function StorageSummary() {
 
 export function SaveStatus({onBackup}:{onBackup:()=>void}) {
   const phase=usePlannerStatus(s=>s.phase);
+  const sync=useCloudSync(s=>s.phase);
   const failure=phase!=='saved' && phase!=='saving';
   return <>
-    <span className="phase-label" data-save-state={phase}>{labels[phase]}</span>
+    {account.user&&phase==='saved'?
+      <button className="phase-label" data-save-state={phase} data-sync={sync} title="查看规划云同步"
+        onClick={()=>window.dispatchEvent(new Event('travelmap:sync-panel'))}>{syncLabels[sync]}</button>:
+      <span className="phase-label" data-save-state={phase}>{labels[phase]}</span>}
     {failure && <div className="planner-warning" role="alert">
       <span>{labels[phase]}。{phase==='unavailable'?'当前显示的可能是旧版数据，请勿清除站点数据。':phase==='conflict'?'已暂停写入，请先备份本页修改再刷新。':'请先备份，暂勿关闭页面。'}</span>
       {phase==='failed' && <button onClick={()=>void flushPlanner()}>重试保存</button>}

@@ -4,8 +4,11 @@ import {backupJson, importBackup, previewImport, storageFingerprint, type Import
 import {MAX_BACKUP_BYTES, parseBackup, type BackupPreview} from '../../services/backup-format';
 import {StorageSummary} from './StorageStatus';
 import {flushPlanner,usePlannerStatus} from '../../services/planner-storage';
+import {account} from '../../account/auth';
+import {useCloudSync} from '../../account/planner-sync';
 
 export function BackupDialog({onClose}: {onClose: () => void}) {
+  const sync=useCloudSync(s=>s.phase);
   const dialog = useRef<HTMLDialogElement>(null), revision = useRef(0), fingerprint = useRef('');
   const [preview, setPreview] = useState<BackupPreview | null>(null), [filename, setFilename] = useState('');
   const [options, setOptions] = useState<ImportOptions>({duplicates: 'keep', restoreWorkspace: false});
@@ -61,6 +64,7 @@ export function BackupDialog({onClose}: {onClose: () => void}) {
         {summary && <p>将新增 {summary.places.added} 个地点收藏、{summary.routes.added} 条路线草稿、{summary.bookmarks.added} 条路线收藏。{summary.places.duplicates + summary.routes.duplicates + summary.bookmarks.duplicates} 条重复记录将{options.duplicates === 'keep' ? '保留本机版本' : '采用备份版本'}。其他记录保留。{options.restoreWorkspace && `将新增 ${summary.plans.added} 份旅行计划，${summary.plans.duplicates} 份重复计划按上述设置处理。`}</p>}
         <label className="backup-checkbox"><input type="checkbox" checked={options.restoreWorkspace} onChange={e => setOptions({...options, restoreWorkspace: e.target.checked})}/>同时恢复备份中的旅行计划</label>
         <p>{options.restoreWorkspace ? '确认后合并全部备份计划，并打开备份中的当前计划。重复计划按上述设置处理，其他本机计划保留。' : '只合并收藏和草稿，不替换当前旅行计划。'}</p>
+        {account.user&&sync!=='paused'&&<p className="backup-warning">导入的数据将参与当前账号的云同步。</p>}
         <div className="backup-actions"><button className="backup-primary" disabled={!!previewError || busy} onClick={restore}>确认导入</button><button onClick={() => {setPreview(null); setError('');}}>取消导入</button></div>
       </div>}
     </section>

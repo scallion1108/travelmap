@@ -104,7 +104,7 @@ export function ExplorePage({active}:{active:boolean}) {
       </main>
     </div>
     {backupOpen && <BackupDialog onClose={() => setBackupOpen(false)}/>}
-    {helpOpen && <div className="dialog-shade" onClick={() => setHelpOpen(false)}><section role="dialog" aria-modal="true" aria-label="使用帮助" className="help-dialog" onClick={e => e.stopPropagation()}><button autoFocus className="close-card" aria-label="关闭帮助" onClick={() => setHelpOpen(false)}><X size={20}/></button><Compass size={32}/><h2>从一张地图开始</h2><p>拖动地图探索区域，滚动鼠标缩放；按住鼠标右键拖动，可旋转和倾斜地图。点击指南针恢复朝北。</p><p>点击景点气泡查看详情、收藏或加入行程。点击聚合数字放大展开；点击空白处可添加目的地、住宿或途经点。</p><div className="help-note">当前提供首批地点探索和本机行程草稿，自动保存在此浏览器。已配置在线服务时支持高德地点搜索和地址反查。行程支持多日安排、跨日移动和每天独立驾车路线。云同步尚未接入。</div><button className="primary-button" onClick={() => setHelpOpen(false)}>开始探索 <ArrowUpRight size={17}/></button></section></div>}
+    {helpOpen && <div className="dialog-shade" onClick={() => setHelpOpen(false)}><section role="dialog" aria-modal="true" aria-label="使用帮助" className="help-dialog" onClick={e => e.stopPropagation()}><button autoFocus className="close-card" aria-label="关闭帮助" onClick={() => setHelpOpen(false)}><X size={20}/></button><Compass size={32}/><h2>从一张地图开始</h2><p>拖动地图探索区域，滚动鼠标缩放；按住鼠标右键拖动，可旋转和倾斜地图。点击指南针恢复朝北。</p><p>点击景点气泡查看详情、收藏或加入行程。点击聚合数字放大展开；点击空白处可添加目的地、住宿或途经点。</p><div className="help-note">登录后自动同步行程、草稿、计划和收藏。点击右上角头像可查看同步状态。游客数据和照片只保存在此浏览器。</div><button className="primary-button" onClick={() => setHelpOpen(false)}>开始探索 <ArrowUpRight size={17}/></button></section></div>}
     {tripError && p.tab!=='plan' && <div className="notice" role="alert">{tripError}</div>}
     {p.storageError&&<div className="notice" role="alert">本机存储不可用，本次修改尚未保存，请勿关闭页面。</div>}
   </div>;

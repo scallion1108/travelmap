@@ -1,6 +1,6 @@
 import {plannerStorage,hasPlannerDatabase} from './planner-storage';
 import {useFavoritesStore, FAVORITES_KEY, type FavoritePlace} from '../stores/favorites-store';
-import {useRouteLibrary, LIBRARY_KEY, captureTrip, type FavoriteRoute} from '../stores/route-library-store';
+import {useRouteLibrary, LIBRARY_KEY, captureTrip, validateSnapshot, type FavoriteRoute, type TripSnapshot} from '../stores/route-library-store';
 import {usePlacesStore, STORAGE_KEY} from '../stores/places-store';
 import {useRouteStore} from '../stores/route-store';
 import {commitImport, storageKeys} from './storage-transaction';
@@ -12,14 +12,16 @@ import {clearShareUrl} from './share-url';
 const STRATEGY_KEY = 'travelmap-route-strategy';
 export const storageFingerprint = () => JSON.stringify(storageKeys.map(key => plannerStorage.getItem(key)));
 export interface ImportOptions {duplicates: 'keep' | 'replace'; restoreWorkspace: boolean}
-export function exportBackup(): TravelBackup {
+export function exportBackup(includeRoads=true): TravelBackup {
   const library = useRouteLibrary.getState(), readonly = usePlacesStore.getState().readOnly;
   const plans = collectPlans();
   const draft = readonly && library.backup ? plans.find(p => p.trip.tripId === library.backup!.trip.tripId) ?? library.backup : plans.find(p => p.trip.tripId === usePlacesStore.getState().tripId) ?? captureTrip();
   const allPlans = plans.some(p => p.trip.tripId === draft.trip.tripId) ? plans.map(p => p.trip.tripId === draft.trip.tripId ? draft : p) : [...plans, draft];
-  return validateBackup({format: 'TravelMapBackup', version: 2, plans: allPlans, activeTripId: draft.trip.tripId, exportedAt: new Date().toISOString(),
-    workspace: {draft, returnTrip: readonly ? null : library.backup, editingRouteId: readonly ? null : library.editingId},
-    favoritePlaces: useFavoritesStore.getState().places, favoriteRoutes: library.favorites, bookmarks:library.bookmarks}).data;
+  const snapshot=(s:TripSnapshot)=>includeRoads?s:{...s,cache:{}};
+  const route=(r:FavoriteRoute)=>({...r,snapshot:snapshot(r.snapshot)});
+  return validateBackup({format: 'TravelMapBackup', version: 2, plans: allPlans.map(snapshot), activeTripId: draft.trip.tripId, exportedAt: new Date().toISOString(),
+    workspace: {draft:snapshot(draft), returnTrip: readonly || !library.backup ? null : snapshot(library.backup), editingRouteId: readonly ? null : library.editingId},
+    favoritePlaces: useFavoritesStore.getState().places, favoriteRoutes: library.favorites.map(route), bookmarks:library.bookmarks.map(route)}).data;
 }
 
 export function backupJson() {
@@ -71,9 +73,29 @@ export function previewImport(data: TravelBackup, options: ImportOptions) {
   return {places, routes, bookmarks, plans, restoredId, restoredReturnId:returnId && (ids.get(returnId) ?? returnId)};
 }
 
-export function importBackup(raw: TravelBackup, options: ImportOptions, expectedStorage: string) {
+// An exact restore also propagates deletions. Keep the original merge behaviour
+// for file imports and reuse only caches that still match the new trip inputs.
+function cloudRecords(data:TravelBackup){
+  const local=new Map(collectPlans().map(s=>[s.trip.tripId,s]));
+  function cached(s:TripSnapshot,prev?:TripSnapshot){
+    if(!prev || prev.strategy!==s.strategy)return s;
+    return {...s,cache:validateSnapshot({...s,cache:prev.cache})?.cache??{}};
+  }
+  const library=useRouteLibrary.getState();
+  function routes(items:FavoriteRoute[],prev:FavoriteRoute[]){
+    return items.map(r=>({...r,snapshot:cached(r.snapshot,prev.find(p=>p.id===r.id)?.snapshot)}));
+  }
+  return {
+    places:{records:data.favoritePlaces},routes:{records:routes(data.favoriteRoutes,library.favorites)},
+    bookmarks:{records:routes(data.bookmarks??[],library.bookmarks)},
+    plans:{records:data.plans.map(s=>({snapshot:cached(s,local.get(s.trip.tripId))}))},
+    restoredId:data.activeTripId,restoredReturnId:data.workspace.returnTrip?.trip.tripId
+  };
+}
+
+export function importBackup(raw: TravelBackup, options: ImportOptions, expectedStorage: string, exact=false) {
   if (storageFingerprint() !== expectedStorage) throw new Error('本机数据在预览后发生了变化，请重新选择文件并核对导入预览。');
-  const data = validateBackup(raw).data, {places, routes, bookmarks, plans, restoredId, restoredReturnId} = previewImport(data, options);
+  const data = validateBackup(raw).data, {places, routes, bookmarks, plans, restoredId, restoredReturnId} = exact?cloudRecords(data):previewImport(data, options);
   const library = useRouteLibrary.getState(), p = usePlacesStore.getState();
   const editing = data.favoriteRoutes.find(f => f.id === data.workspace.editingRouteId);
   const editingId = options.restoreWorkspace && editing ? routes.records.find(f => f.tripId === editing.tripId)?.id ?? null : null;
@@ -102,11 +124,12 @@ export function importBackup(raw: TravelBackup, options: ImportOptions, expected
   commitImport(values, () => {
     useFavoritesStore.setState({places: places.records, message: '已导入备份', error: ''});
     useRouteLibrary.setState({favorites: routes.records, bookmarks:bookmarks.records, backup: nextLibrary.backup, editingId: nextLibrary.editingId,
-      sharedPreview: options.restoreWorkspace ? null : library.sharedPreview, viewingId: options.restoreWorkspace ? null : library.viewingId, viewingShared: options.restoreWorkspace ? false : library.viewingShared, message: '备份已恢复，现有其他收藏仍保留。', error: ''});
-    useTripsStore.setState({plans: planRecords, activeTripId, error: '', message: '旅行计划已恢复'});
+      sharedPreview: options.restoreWorkspace ? null : library.sharedPreview, viewingId: options.restoreWorkspace ? null : library.viewingId, viewingShared: options.restoreWorkspace ? false : library.viewingShared, message: exact?'':'备份已恢复，现有其他收藏仍保留。', error: ''});
+    useTripsStore.setState({plans: planRecords, activeTripId, error: '', message: exact?'':'旅行计划已恢复'});
     if (options.restoreWorkspace) {
       clearShareUrl();
       showPlan(draft);
+      if(exact)usePlacesStore.setState({tab:p.tab});
     }
   });
 }

@@ -1,10 +1,23 @@
 import {createServer,request,type Server} from 'node:http';
-import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,dirname,resolve,basename} from 'node:path';
 import {beforeAll,afterAll,it,expect} from 'vitest';
 import {AmapClient} from '../apps/api/src/amap';
 import {createWebHandler} from '../apps/api/src/web-handler';
+
+it('keeps the web release version consistent',async()=>{
+  const [root,web,lock,html,notes]=await Promise.all(
+    ['package.json','apps/web/package.json','package-lock.json','apps/web/index.html','docs/versions.md']
+      .map(file=>readFile(resolve(file),'utf8'))
+  );
+  const {version}=JSON.parse(root);
+  const {version:locked,packages}=JSON.parse(lock);
+  for(const value of [JSON.parse(web).version,locked,packages[''].version,packages['apps/web'].version])
+    expect(value).toBe(version);
+  expect(html).toContain(`name="application-version" content="${version}"`);
+  expect(notes.match(/^## (\d+\.\d+\.\d+)\s*$/m)?.[1]).toBe(version);
+});
 
 let folder:string,server:Server,port:number;
 beforeAll(async()=>{

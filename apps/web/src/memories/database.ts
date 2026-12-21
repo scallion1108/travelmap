@@ -1,5 +1,6 @@
+import {localNamespace} from '../account/auth';
 import {emptyData,readAlbum,type MemoryData} from './model';
-const DB='travelmap-memories-v1';
+const DB=localNamespace('travelmap-memories-v1');
 let opening:Promise<IDBDatabase>|undefined;
 function open(){return opening??=new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{req.result.createObjectStore('state');req.result.createObjectStore('files');};req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();opening=undefined;};resolve(req.result);};req.onerror=()=>{opening=undefined;reject(req.error);};});}
 export async function loadMemories():Promise<MemoryData>{const db=await open();return new Promise((resolve,reject)=>{const r=db.transaction('state').objectStore('state').get('library');r.onsuccess=()=>{

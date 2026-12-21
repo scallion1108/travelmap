@@ -12,7 +12,7 @@ export function HeaderTools({children}:{children:ReactNode}){
 
 export function SectionNav() {
   return <>
-    <Link className="brand" to="/" aria-label="TravelMap 首页" title="TravelMap 0.3">
+    <Link className="brand" to="/" aria-label="TravelMap 首页" title="TravelMap">
       <span className="brand-mark"><Mountain size={23}/></span>
       Travel<span>Map</span>
     </Link>

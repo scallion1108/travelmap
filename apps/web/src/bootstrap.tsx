@@ -1,4 +1,5 @@
 import {initializeTrips} from './stores/trips-store';
+import {startPlannerSync} from './account/planner-sync';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {createBrowserRouter,RouterProvider} from 'react-router-dom';
@@ -14,5 +15,6 @@ import './theme.css';
 import './controls.css';
 import {Workspace} from './components/Workspace';
 initializeTrips();
+startPlannerSync();
 const router=createBrowserRouter([{path:'*',element:<Workspace/>}]);
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><RouterProvider router={router}/></React.StrictMode>);

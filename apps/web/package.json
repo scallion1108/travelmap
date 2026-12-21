@@ -1,6 +1,6 @@
 {
   "name": "@travelmap/web",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
     "@travelmap/geo-utils": "*",
     "@travelmap/map-core": "*",
     "@travelmap/shared-types": "*",

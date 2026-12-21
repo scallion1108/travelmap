@@ -1,3 +1,4 @@
+import {AccountControl} from '../account/AccountControl';
 import {useEffect,useLayoutEffect,useState} from 'react';
 import {Navigate,useLocation} from 'react-router-dom';
 import {MapContext,WorkspaceMap} from '../services/workspace-map';
@@ -24,6 +25,7 @@ export function Workspace(){
       <header className="topbar">
         <SectionNav/>
         <div className="workspace-tools" ref={setTools}/>
+        <AccountControl/>
       </header>
       <ToolsContext.Provider value={tools}>
         {(visitedBoth||!initial||!memories)&&<div className="travel-section" hidden={memories}>
