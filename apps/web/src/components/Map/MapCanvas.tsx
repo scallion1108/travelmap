@@ -6,6 +6,7 @@ import {useWorkspaceMap} from '../../services/workspace-map';
 import { useMapStore } from '../../stores/map-store';
 import { usePlacesStore } from '../../stores/places-store';
 import { MapSelectionPopup } from '../PlaceDetail/MapSelectionPopup';
+import { PlaceDetail } from '../PlaceDetail/PlaceDetail';
 import { useRouteStore } from '../../stores/route-store';
 import {useFlightPlan,useFlightRoutes} from '../../stores/flight-routes';
 import { roadPoints } from '../../services/journey';
@@ -24,7 +25,9 @@ export function MapCanvas({retry,active}: {retry: number;active:boolean}) {
   const placePreview=p.tab==='favorites';
   const routing=useRouteStore();
   const places=useMemo(()=>tripPlaces(p),[p.customPlaces,p.onlinePlaces,p.snapshotPlaces,p.favorites]);
-  const poiState=useMemo(()=>({places,stops:placePreview?[]:p.stops,days:p.days,viewMode:p.routeViewMode,dayId:p.activeDayId,selectedId:p.selectedId,category:placePreview?'all' as const:p.category,favoritesOnly:placePreview,favorites:p.favorites}),[placePreview,places,p.stops,p.days,p.routeViewMode,p.activeDayId,p.selectedId,p.category,p.tab,p.favorites]);
+  const draggableId=!p.readOnly&&!placePreview&&!p.stops.some(t=>t.placeId===p.selectedId&&t.stay)
+    ?p.customPlaces.find(v=>v.id===p.selectedId)?.id:undefined;
+  const poiState=useMemo(()=>({places,draggableId,stops:placePreview?[]:p.stops,days:p.days,viewMode:p.routeViewMode,dayId:p.activeDayId,selectedId:p.selectedId,category:placePreview?'all' as const:p.category,favoritesOnly:placePreview,favorites:p.favorites}),[draggableId,placePreview,places,p.stops,p.days,p.routeViewMode,p.activeDayId,p.selectedId,p.category,p.tab,p.favorites]);
   useEffect(()=>{if(!placePreview)return;const points=places.filter(place=>p.favorites.includes(place.id)).map(place=>place.coordinate);if(!points.length)return;provider.current?.fitBounds([[Math.min(...points.map(p=>p.longitude))-.01,Math.min(...points.map(p=>p.latitude))-.01],[Math.max(...points.map(p=>p.longitude))+.01,Math.max(...points.map(p=>p.latitude))+.01]]);},[placePreview,p.favorites]);
   const dayInputs=p.days.map(day=>({dayId:day.id,points:roadPoints(p,places,day.id)}));
   const routeKey=JSON.stringify([routing.hydrationRevision,p.tripId,p.activeDayId,dayInputs.map(d=>[d.dayId,routeInputKey(d.points,routing.strategy)])]);
@@ -61,7 +64,11 @@ export function MapCanvas({retry,active}: {retry: number;active:boolean}) {
   useEffect(() => provider.current?.setMapStyle(theme), [theme]);
   useEffect(()=>provider.current?.updatePlaces(poiState),[poiState,active,retry]);
   useEffect(()=>{const place=places.find(x=>x.id===p.focusId);if(place)provider.current?.flyTo({center:place.coordinate,zoom:10.5,bearing:0,pitch:0});},[p.focusId,p.focusRevision]);
-  useEffect(()=>provider.current?.setTemporarySelection(p.temporarySelection?.coordinate??null,popupRoot),[p.temporarySelection,popupRoot,active,retry]);
+  const currentPlace=places.find(place=>place.id===p.selectedId);
+  const selection=p.temporarySelection?.coordinate;
+  const point=selection??(currentPlace?.source==='user'?currentPlace.coordinate:null);
+  const mode=selection?'selection':'custom';
+  useLayoutEffect(()=>provider.current?.setPointPopup(point,popupRoot,mode),[point,mode,popupRoot,active,retry]);
   useEffect(()=>provider.current?.setDailyRoutes(routeView),[routeView,active,retry]);
   useEffect(()=>{if(active)workspace.provider.setFlights(flightView);},[flightView,active,retry,workspace]);
   useEffect(()=>{if(p.flights.length&&!placePreview)pendingFit.current=true;},[p.flights,p.startDate]);
@@ -73,5 +80,10 @@ export function MapCanvas({retry,active}: {retry: number;active:boolean}) {
     provider.current?.fitRoutes(selectedDayId);pendingFit.current=false;
   },[routeView,p.viewRevision,active,p.flights,p.startDate]);
   useEffect(()=>{if(routing.focusRevision>0)provider.current?.fitRoutes(selectedDayId);},[routing.focusRevision]);
-  return <><div className="map-canvas" ref={element} onPointerDown={()=>{pendingFit.current=false;}} onWheel={()=>{pendingFit.current=false;}} aria-label="川滇藏交互式地图"/>{p.temporarySelection&&createPortal(<MapSelectionPopup key={`${p.temporarySelection.coordinate.longitude},${p.temporarySelection.coordinate.latitude}`} point={p.temporarySelection.coordinate}/>,popupRoot)}</>;
+  const card=selection?<MapSelectionPopup key={`${selection.longitude},${selection.latitude}`} point={selection}/>:
+    currentPlace&&<PlaceDetail key={currentPlace.id} place={currentPlace}/>;
+  return <>
+    <div className="map-canvas" ref={element} onPointerDown={()=>{pendingFit.current=false;}} onWheel={()=>{pendingFit.current=false;}} aria-label="川滇藏交互式地图"/>
+    {point?createPortal(card,popupRoot):card}
+  </>;
 }

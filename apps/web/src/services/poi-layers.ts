@@ -1,4 +1,4 @@
-import { Popup, type Map as LibreMap, type GeoJSONSource, type MapMouseEvent, type MapGeoJSONFeature } from 'maplibre-gl';
+import { Marker, Popup, type Map as LibreMap, type GeoJSONSource, type MapMouseEvent, type MapGeoJSONFeature } from 'maplibre-gl';
 import type { FeatureCollection, Point } from 'geojson';
 import type { POIMapState, Place } from '@travelmap/shared-types';
 import { POIBubble, clusterBubble } from '../components/POIBubble/POIBubble';
@@ -22,14 +22,18 @@ export class POILayers {
   private hoveredId: string | null = null;
   private disposed = false;
   private active = true;
+  private dragMarker?:Marker;
+  private dragging=false;
   setActive(active:boolean){
+    if(this.active===active)return;
     this.active=active;
+    this.syncDragMarker();
     if(!active){
       this.clearHover();
       this.map.getCanvas().style.cursor='';
     }
   }
-  constructor(private map: LibreMap,private onSelect:(id:string)=>void) {
+  constructor(private map: LibreMap,private onSelect:(id:string)=>void,private relocate:(id:string,point:Place['coordinate'])=>void) {
     map.addSource('pois',{type:'geojson',data:collection([],this.state),cluster:true,clusterRadius:65,clusterMaxZoom:12});
     map.addSource('plan-pois',{type:'geojson',data:collection([],this.state)});
     map.addSource('selected-poi',{type:'geojson',data:collection([],this.state)});
@@ -49,7 +53,9 @@ export class POILayers {
     const memberships=new Map<string,string[]>();
     (state.days??[{id:state.dayId??'day-1'}]).forEach((day,index)=>{for(const row of destinationDisplays(state.stops,state.places,day.id)){const list=memberships.get(row.id)??[];list.push(`D${index+1}:${row.displayCode}`);memberships.set(row.id,list);}});
     for(const [id,labels]of memberships)if(state.viewMode==='overview'||!codes.has(id))codes.set(id,labels.slice(0,2).join(' / ')+(labels.length>2?` +${labels.length-2}`:''));
-    const hotels=new Set(state.stops.filter(s=>s.role==='lodging').map(s=>s.placeId));
+    const today=new Set(state.stops.filter(s=>stopDay(s)===state.dayId).map(s=>s.placeId));
+    const hotels=new Set(state.stops.filter(s=>s.role==='lodging'&&
+      (state.viewMode==='overview'||!today.has(s.placeId)||stopDay(s)===state.dayId)).map(s=>s.placeId));
     for(const place of state.places) {
       const code=codes.get(place.id)??'',favorite=state.favorites.includes(place.id);
       const markerPlace=hotels.has(place.id)?{...place,name:'宿 · '+place.name}:place;
@@ -71,7 +77,47 @@ export class POILayers {
     this.updateSource('pois',visiblePlaces(state),state);
     this.updateSource('plan-pois',planned,state);
     this.updateSource('selected-poi',chosen,state,true);
+    this.syncDragMarker();
     this.clearHover();
+  }
+  private clearDrag(){
+    this.dragMarker?.remove();
+    this.dragMarker=undefined;
+    this.dragging=false;
+    this.map.getContainer().classList.remove('moving-custom');
+  }
+  // Only the selected editable bubble gets a DOM hit area. Other POIs stay in WebGL.
+  private syncDragMarker(){
+    const {selectedId,draggableId,places,stops}=this.state;
+    // A previous drop's address can arrive while the same marker is being dragged again.
+    if(this.active&&this.dragging&&draggableId&&selectedId===draggableId&&
+      this.dragMarker?.getElement().dataset.placeId===draggableId)return;
+    this.clearDrag();
+    if(!this.active||!draggableId||draggableId!==selectedId)return;
+    const place=places.find(p=>p.id===draggableId&&p.source==='user');
+    const size=this.sizes.get(draggableId);
+    if(!place||!size)return;
+    const el=document.createElement('div');
+    el.className='custom-grab';
+    el.dataset.placeId=place.id;
+    el.style.width=size.width+'px';
+    el.title=stops.filter(t=>t.placeId===place.id).length>1?'拖动定位 · 同步所有使用此地点的日期':'拖动调整位置';
+    el.setAttribute('aria-label',el.title);
+    const origin:[number,number]=[place.coordinate.longitude,place.coordinate.latitude];
+    const marker=new Marker({element:el,draggable:true,clickTolerance:5}).setLngLat(origin).addTo(this.map);
+    this.dragMarker=marker;
+    marker.on('dragstart',()=>{
+      this.clearHover();
+      this.dragging=true;
+      this.map.getContainer().classList.add('moving-custom');
+    });
+    marker.on('dragend',()=>{
+      this.dragging=false;
+      this.map.getContainer().classList.remove('moving-custom');
+      const {lng,lat}=marker.getLngLat();
+      if(Math.abs(lng)>180||Math.abs(lat)>85.051129){marker.setLngLat(origin);return;}
+      this.relocate(place.id,{longitude:lng,latitude:lat,coordinateSystem:'WGS84'});
+    });
   }
   private updateSource(id:string,places:Place[],state:POIMapState,selected=false){
     const data=collection(places,state,selected);
@@ -83,6 +129,10 @@ export class POILayers {
     (this.map.getSource(id) as GeoJSONSource).setData(data);
   }
   handleClick(e: MapMouseEvent): boolean {
+    if(this.dragMarker&&e.originalEvent.target===this.dragMarker.getElement()){
+      this.onSelect(this.state.draggableId!);
+      return true;
+    }
     const feature=this.hit(e.point);
     if(!feature)return false;
     if(feature.properties.cluster_id!==undefined && feature.geometry.type==='Point') {
@@ -92,11 +142,11 @@ export class POILayers {
     return true;
   }
   private onMove = (e: MapMouseEvent) => {
-    if(!this.active||this.map.isMoving())return;
+    if(!this.active||this.dragging||this.map.isMoving())return;
     const feature=this.hit(e.point);
     this.map.getCanvas().style.cursor=feature?'pointer':'';
     const id=feature?.properties.id as string|undefined;
-    if(!id){this.clearHover();return;}
+    if(!id||id===this.state.selectedId){this.clearHover();return;}
     if(this.hoveredId===id)return;
     this.hoveredId=id;
     const place=this.state.places.find(p=>p.id===id);if(!place)return;
@@ -124,5 +174,5 @@ export class POILayers {
     return pickHit(point,[...candidates.values()]);
   }
   private clearHover = () => {this.hoveredId=null;this.hover.remove();if(this.map.getLayer('poi-hovered'))this.map.setFilter('poi-hovered',['==',['get','id'],'']);};
-  destroy(){this.disposed=true;this.hover.remove();this.map.off('mousemove',this.onMove);this.map.off('dblclick',this.onDoubleClick);this.map.getCanvas().removeEventListener('mouseleave',this.clearHover);}
+  destroy(){this.disposed=true;this.clearDrag();this.hover.remove();this.map.off('mousemove',this.onMove);this.map.off('dblclick',this.onDoubleClick);this.map.getCanvas().removeEventListener('mouseleave',this.clearHover);}
 }

@@ -11,10 +11,17 @@ import {useRouteLibrary} from '../../stores/route-library-store';
 import {useTripsStore} from '../../stores/trips-store';
 import {ShareActions} from './SharedRoutes';
 import {ShareDialog} from './ShareDialog';
-import {FlightFinder} from './FlightFinder';
-import {FlightItinerary} from './FlightItinerary';
-import {BudgetButton} from './TripBudget';
-import {JourneyTools} from './JourneyTools';
+import {routeTotals,useRouteStore} from '../../stores/route-store';
+import {formatDistance,formatDuration} from './RoutePanel';
+
+function TripSummary(){
+  const p=usePlacesStore(),routes=useRouteStore(s=>s.dailyRoutes);
+  const total=routeTotals(routes);
+  return <div className="trip-summary-line">
+    <span>{p.days.length} 天 · {p.stops.length} 站</span>
+    {total.segments>0&&<span>{!total.complete&&'已规划 '}{formatDistance(total.distance)} · {formatDuration(total.duration)}</span>}
+  </div>;
+}
 export function TripHeader(){
   const p=usePlacesStore(),library=useRouteLibrary(),[name,setName]=useState(p.tripName);useEffect(()=>setName(p.tripName),[p.tripName]);
   const [shareOpen,setShareOpen]=useState(false);
@@ -42,6 +49,7 @@ export function TripHeader(){
         {text:'另存为新草稿',icon:Copy,run:()=>setCopyName(name.slice(0,74)+' · 副本')},
         {text:'新建行程',icon:Plus,run:()=>trips.createPlan('新旅程')}
       ]}/>}</div>
+    {p.routeViewMode==='day'&&<TripSummary/>}
     {shared?<><ShareActions key={p.tripId} snapshot={shared}/>
       {trips.error&&<p className="route-error" role="alert">{trips.error}</p>}</>:
       p.readOnly?<><p>草稿预览 · 只读查看</p>
@@ -59,9 +67,6 @@ export function TripHeader(){
           {plan?'前往计划':'前往草稿'}<ArrowRight size={15}/></button>)}
       <button className="share-trip-button" aria-label="分享行程" title="分享行程" disabled={!p.stops.length} onClick={()=>setShareOpen(true)}><Share2 size={16}/>{!next&&'分享行程'}</button>
     </div>}
-    <div className="trip-shortcuts"><FlightFinder/><BudgetButton/></div>
-    <JourneyTools/>
-    {!!p.flights.length&&<FlightItinerary/>}
     {!shared&&library.backup&&<button onClick={library.returnToDraft}>返回原行程</button>}
     {library.message&&<p className="library-feedback" aria-live="polite">{library.message}</p>}{library.error&&<p className="route-error" role="alert">{library.error}</p>}
     {shareOpen&&<ShareDialog onClose={()=>setShareOpen(false)}/>}

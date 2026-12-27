@@ -18,6 +18,7 @@ test('rename and delete same-named custom places from the catalog and details',a
   await expect(first.locator('strong')).toHaveText('山间停车与观景点');await expect(second.locator('strong')).toHaveText('自定义地点');await expect(detail.getByRole('heading')).toHaveText('山间停车与观景点');await expect(page.getByRole('region',{name:'地图选点'})).toHaveCount(0);
   const before=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(before.stops.map((s:{placeId:string})=>s.placeId)).toEqual(['custom-a','custom-b']);
   // Cancel a name change in details without affecting the selected place.
+  await detail.getByRole('button',{name:'更多地点操作'}).click();
   await detail.getByRole('button',{name:'重命名山间停车与观景点'}).click();await detail.getByRole('textbox',{name:'地点名称'}).fill('不保存');await detail.getByRole('textbox').press('Escape');await expect(detail.getByRole('heading')).toHaveText('山间停车与观景点');
   await page.reload();await expect(first.locator('strong')).toHaveText('山间停车与观景点');
   await first.locator('.poi-row').click();await first.getByRole('button',{name:'删除山间停车与观景点',exact:true}).click();await first.getByRole('button',{name:'取消',exact:true}).click();await expect(first).toHaveCount(1);

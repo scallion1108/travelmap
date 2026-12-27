@@ -1,2 +1,41 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#f7f8fa"/><meta name="application-version" content="0.6.0"/><meta name="description" content="TravelMap 川滇藏地图探索、旅行规划与旅行记忆"/><title>TravelMap · 去往心之所向</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#f7f8fa"/>
+  <meta name="application-version" content="0.6.3"/>
+  <meta name="description" content="TravelMap 川滇藏地图探索、旅行规划与旅行记忆"/>
+  <title>TravelMap · 去往心之所向</title>
+  <style>
+    #launch{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#f5f9f7;color:#23443c;font:14px system-ui,sans-serif}
+    #launch strong{font-size:24px;letter-spacing:-1px}#launch span{color:#137260}
+    #launch button{border:0;background:#156e5d;color:white;padding:10px 24px;font:inherit;border-radius:10px;cursor:pointer}
+    #launch progress{accent-color:#137260;height:6px}
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="launch" role="status">
+      <strong>Travel<span>Map</span></strong>
+      <progress aria-label="加载中"></progress>
+      <div>正在打开旅行地图…</div>
+      <button type="button" hidden>重新加载</button>
+      <noscript>请启用 JavaScript 后刷新。</noscript>
+    </div>
+  </div>
+  <script>
+    const launch=document.getElementById('launch');
+    function showRetry(){
+      if(!launch.isConnected)return;
+      launch.querySelector('progress').hidden=true;
+      launch.querySelector('div').textContent='加载时间较长，请检查网络或重试。';
+      launch.querySelector('button').hidden=false;
+    }
+    launch.querySelector('button').onclick=()=>location.reload();
+    window.setTimeout(showRetry,15000);
+    window.addEventListener('error',event=>{if(event.target instanceof HTMLScriptElement)showRetry()},true);
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

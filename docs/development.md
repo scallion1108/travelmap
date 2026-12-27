@@ -57,7 +57,7 @@ Phase 3/4 接入服务端 POI/道路路线，申请高德 Web 服务 Key 并测�
 - `POIBubble` 保持 36px 视觉高度，命中逻辑从绘制分离为 `poi-hit-test.ts`。以 CSS 像素计算扩展 8px 的矩形，最小 56×44px，名称长时随宽度增长；用 queryRenderedFeatures 筛选可见候选，再按本体、选中状态、边缘距离和稳定 ID 排序。
 - 普通与行程气泡都使用碰撞避让，低缩放景点聚合。悬停和选中覆盖层设置 icon-ignore-placement，避免装饰层挤掉基础图层造成点击空窗；HTML 悬停提示的所有子元素都不截获鼠标。只在数据实际变化时重新提交 GeoJSON，减少选中切换时的异步重排。
 - 同一入口判断气泡命中或空白地图，命中后不继续派发地图选点。气泡双击阻止地图默认缩放；详情与选点菜单隔离 click、pointer/mouse/touch start、double click、wheel 事件。原生拖动仍交给地图。
-- `TemporarySelectionMarker` 使用真实经纬度的单个 MapLibre Marker + Popup，蓝色中心准星、浅色圆环与轻微扩散动画，遵守 reduced-motion。React 菜单通过 portal 放入 Popup，尺寸变化时重新定位。临时选点、景点选择和图例折叠状态统一在 places-store，map-store 仅保留地图视图状态。
+- `MapPointPopup` 以经纬度定位，临时选点和自定义地点详情通过 React portal 共用同一张 MapLibre Popup。确认添加时移除临时准星，保留弹窗并切换到地点详情。卡片尺寸变化时重新定位。普通景点详情仍在地图侧面显示。
 - `destinationDisplays` 从地点 source 与行程 role 派生 origin、sourceType、poiId、dayId、order、displayCode；手动住宿/途经仍为 C，数据库来源为 S。持久化稳定 placeId 和顺序，不持久化显示编号、临时准星。保留旧草稿兼容性。
 - 当前界面是单日草稿，dayId 分组编号用单元测试验证，不宣称已完成多日管理。无自定义地点转换正式库景点的 UI；类型变更的派生结果有单元测试。反向地理编码尚未接入，菜单明确展示不可用状态和本地目录最近地点。
 

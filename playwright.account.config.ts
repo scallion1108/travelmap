@@ -8,6 +8,6 @@ export default defineConfig({
   webServer:{
     command:'npm run dev --workspace @travelmap/web -- --port 5189',
     url,reuseExistingServer:false,timeout:60000,
-    env:{VITE_SUPABASE_URL:'https://travelmap-auth.test',VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture_only'},
+    env:{VITE_PUBLIC_AUTH_EMAILS:'false',VITE_SUPABASE_URL:'https://travelmap-auth.test',VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture_only'},
   },
 });

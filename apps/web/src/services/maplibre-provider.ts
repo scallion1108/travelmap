@@ -8,7 +8,8 @@ import type { FeatureCollection,LineString,Point } from 'geojson';
 import { assertWgs84, regionCamera } from '@travelmap/geo-utils';
 import { boundaryBounds, getRegionBoundaries } from './region-boundaries';
 import { POILayers } from './poi-layers';
-import { TemporarySelectionMarker } from '../components/Map/TemporarySelectionMarker';
+import {stopDay} from './trip-days';
+import { MapPointPopup } from '../components/Map/MapPointPopup';
 
 type HotelPreview={pick?:(point:Coordinate<'WGS84'>)=>void;focused:boolean};
 
@@ -47,7 +48,7 @@ export class MapLibreMapProvider implements MapProvider {
   private styleReady = false;
   private poiLayers?: POILayers;
   private poiState?: POIMapState;
-  private temporaryMarker?: TemporarySelectionMarker;
+  private pointPopup?: MapPointPopup;
   private routeView:RouteMapView={entries:[],selectedDayId:null};
   private dailyLayers?:DailyRouteLayers;
   private flights?:FlightLayers;
@@ -58,6 +59,7 @@ export class MapLibreMapProvider implements MapProvider {
     camera: (camera: Camera) => void;
     point: (point: Coordinate<'WGS84'>) => void;
     place: (id: string) => void;
+    relocate:(id:string,point:Coordinate<'WGS84'>)=>void;
     status: (status: 'loading' | 'ready' | 'error', message?: string) => void;
   }) {}
   initializeMap(container: HTMLElement) {
@@ -73,7 +75,7 @@ export class MapLibreMapProvider implements MapProvider {
       this.styleReady = true;
       this.setMapStyle(this.theme);
       if (this.regionId !== null) this.showRegionBoundary(this.regionId);
-      this.poiLayers = new POILayers(map,this.events.place);
+      this.poiLayers = new POILayers(map,this.events.place,this.events.relocate);
       if(this.poiState)this.poiLayers.update(this.poiState);
       this.dailyLayers=new DailyRouteLayers(map);this.dailyLayers.update(this.routeView);
       this.flights=new FlightLayers(map);this.flights.update(this.flightView);
@@ -118,13 +120,18 @@ export class MapLibreMapProvider implements MapProvider {
     this.fitPending=!this.dailyLayers;
     const arcs=this.flightView.legs.filter(leg=>flightOnDay(leg,dayId)).flatMap(leg=>leg.geometry);
     const roads=this.flightView.transfers.filter(t=>!dayId||t.dayId===dayId).flatMap(t=>t.geometry);
-    this.dailyLayers?.fit(dayId,arcs.concat(roads));
+    // Single stops and unavailable road segments still have real coordinates.
+    const ids=new Set(this.poiState?.stops.filter(s=>!dayId||stopDay(s)===dayId).map(s=>s.placeId));
+    const points=this.poiState?.places.filter(p=>ids.has(p.id))
+      .map(({coordinate:c}):[number,number]=>[c.longitude,c.latitude])??[];
+    this.dailyLayers?.fit(dayId,arcs.concat(roads,points));
   }
   fitRoute(){this.fitRoutes(this.routeView.selectedDayId);}
-  setTemporarySelection(point:Coordinate<'WGS84'>|null,content:HTMLElement){
-    if(!point){this.temporaryMarker?.destroy();this.temporaryMarker=undefined;return;}
+  setPointPopup(point:Coordinate<'WGS84'>|null,content:HTMLElement,mode:'selection'|'custom'){
+    if(!point){this.pointPopup?.destroy();this.pointPopup=undefined;return;}
     assertWgs84(point);if(!this.map)return;
-    if(this.temporaryMarker)this.temporaryMarker.update(point);else this.temporaryMarker=new TemporarySelectionMarker(this.map,point,content);
+    this.pointPopup??=new MapPointPopup(this.map,point,content);
+    this.pointPopup.update(point,mode);
   }
   showRegionBoundary(regionId: string) {
     this.regionId = regionId;
@@ -155,5 +162,5 @@ export class MapLibreMapProvider implements MapProvider {
     this.map.setPaintProperty('basemap','raster-contrast',theme === 'light' ? -0.08 : 0);
   }
   resize() { this.map?.resize(); }
-  destroy() { clearTimeout(this.loadingTimer);this.flights?.destroy();this.flights=undefined;this.dailyLayers?.destroy();this.dailyLayers=undefined;this.temporaryMarker?.destroy();this.temporaryMarker=undefined; this.poiLayers?.destroy();this.poiLayers=undefined;this.map?.remove(); this.map = undefined; this.styleReady = false; }
+  destroy() { clearTimeout(this.loadingTimer);this.flights?.destroy();this.flights=undefined;this.dailyLayers?.destroy();this.dailyLayers=undefined;this.pointPopup?.destroy();this.pointPopup=undefined; this.poiLayers?.destroy();this.poiLayers=undefined;this.map?.remove(); this.map = undefined; this.styleReady = false; }
 }

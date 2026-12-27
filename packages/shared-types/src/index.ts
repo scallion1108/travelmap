@@ -13,7 +13,7 @@ export interface Rental {endDayId:string;pickup:string;dropoff:string;from:strin
 export interface Stay {bookingId:string;rooms:number;rate:number;nightCents?:number}
 export interface PlanDay { id: string; color?:string;flightTiming?:FlightTiming;rental?:Rental }
 export interface PlanStop { placeId: string; role: DestinationRole; dayId?: string; stay?:Stay;visitMinutes?:number;carryOver?:boolean }
-export interface POIMapState { days?:PlanDay[]; viewMode?:RouteViewMode; dayId?: string; places: Place[]; stops: PlanStop[]; selectedId: string | null; category: PlaceCategory | 'all'; favoritesOnly: boolean; favorites: string[] }
+export interface POIMapState { draggableId?:string; days?:PlanDay[]; viewMode?:RouteViewMode; dayId?: string; places: Place[]; stops: PlanStop[]; selectedId: string | null; category: PlaceCategory | 'all'; favoritesOnly: boolean; favorites: string[] }
 export type TravelMode = 'china-driving' | 'japan-transit';
 export interface Destination { id: string; place: Place; order: number; dayId: string; stayMinutes: number; role: 'visit' | 'lodging' | 'waypoint' }
 export interface TripDay { id: string; tripId: string; date: string; order: number; destinations: Destination[] }

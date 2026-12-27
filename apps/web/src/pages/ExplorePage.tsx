@@ -3,6 +3,10 @@ import {useTripsStore} from '../stores/trips-store';
 import {HeaderTools} from '../components/SectionNav';
 import {ImportRouteButton} from '../components/Itinerary/ImportRoute';
 import {JourneyEntry} from '../components/Itinerary/JourneyEntry';
+import {JourneyTools} from '../components/Itinerary/JourneyTools';
+import {FlightFinder} from '../components/Itinerary/FlightFinder';
+import {BudgetButton} from '../components/Itinerary/TripBudget';
+import '../components/Itinerary/editor.css';
 import {BackupDialog} from '../components/Itinerary/BackupDialog';
 import { tripPlaces } from '../services/trip-catalog';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -14,7 +18,6 @@ import { useMapStore } from '../stores/map-store';
 import { usePlacesStore } from '../stores/places-store';
 import { seedPlaces, LocalPlaceProvider } from '../services/places';
 import { PlacePanel } from '../components/Itinerary/PlacePanel';
-import { PlaceDetail } from '../components/PlaceDetail/PlaceDetail';
 import { MapLegend } from '../components/Map/MapLegend';
 import { PlaceSearch } from '../components/Map/PlaceSearch';
 
@@ -30,9 +33,8 @@ export function ExplorePage({active}:{active:boolean}) {
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const fade=panel.animate([{opacity:.3},{opacity:1}],{duration:190,easing:'ease-out'});
     return ()=>fade.cancel();
-  },[p.tab]);
+  },[p.tab,p.tab==='plan'?p.tripId:null,p.tab==='plan'?p.routeViewMode:null,p.tab==='plan'?p.activeDayId:null]);
   const allPlaces=tripPlaces(p);
-  const currentPlace=allPlaces.find(place=>place.id===p.selectedId);
   const [layersOpen, setLayersOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -65,7 +67,7 @@ export function ExplorePage({active}:{active:boolean}) {
     </HeaderTools>}
     <div className="workspace">
       <aside className="sidebar" aria-label="旅行面板" hidden={!s.panelOpen}>
-        <JourneyEntry/>
+        <JourneyEntry active={active}/>
         <div className="panel-tabs" aria-label="旅行内容">
           <button className={p.tab==='explore'?'active':''} onClick={()=>p.setTab('explore')}><Compass size={15}/>探索</button>
           <button data-save-target="drafts" className={p.tab==='routes'?'active':''} onClick={()=>p.setTab('routes')}><FolderOpen size={15}/>草稿</button>
@@ -85,6 +87,9 @@ export function ExplorePage({active}:{active:boolean}) {
           <div className="region-list">{regions.slice(1).map((r, i) => <button key={r.id} className={`region-item ${s.region === r.id ? 'selected' : ''}`} onClick={() => choose(r.id)}><span className={`region-icon region-icon-${i}`}><Mountain size={20}/></span><span><strong>{r.name}</strong><small>{r.subtitle}</small></span>{s.region === r.id ? <Check size={17}/> : <ChevronRight size={16}/>}</button>)}</div>
           </>}
         </div>
+        {p.tab==='plan'&&<div className="trip-dock" role="group" aria-label="行程工具" key={p.tripId}>
+          <FlightFinder/><JourneyTools/><BudgetButton/>
+        </div>}
       </aside>
       <main className="map-area" aria-label="地图探索">
         <MapCanvas retry={retry} active={active}/>
@@ -100,7 +105,6 @@ export function ExplorePage({active}:{active:boolean}) {
         <div className="map-status" role="status"><span className={`status-dot ${s.status}`}/>{s.status === 'ready' ? '地图已就绪' : s.status === 'loading' ? '正在载入地图…' : '地图连接异常'}<span className="status-divider"/>缩放 {s.camera.zoom.toFixed(1)}</div>
         {s.error && <div className="error-banner" role="alert"><Info size={17}/><span>{s.error}</span><button onClick={() => {s.setStatus('loading');setRetry(n=>n+1);}}>重试</button></div>}
         <MapLegend/>
-        {currentPlace&&!p.temporarySelection&&<PlaceDetail key={currentPlace.id} place={currentPlace}/>}
       </main>
     </div>
     {backupOpen && <BackupDialog onClose={() => setBackupOpen(false)}/>}

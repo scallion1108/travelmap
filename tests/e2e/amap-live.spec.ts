@@ -11,7 +11,7 @@ test('live Amap search and reverse geocoding through the local server',async({pa
   const map=page.getByTestId('map-canvas'),bounds=(await map.boundingBox())!;
   await map.click({position:{x:bounds.width/2+40,y:bounds.height/2+140}});
   const marker=page.getByRole('img',{name:'临时地图选点准星'}),longitude=await marker.getAttribute('data-longitude'),latitude=await marker.getAttribute('data-latitude');
-  await expect(page.getByRole('region',{name:'地图选点'})).toContainText('地址及附近地点 © 高德地图',{timeout:25000});
+  await expect(page.getByRole('region',{name:'地图选点'}).getByText('© 高德地图')).toBeVisible({timeout:25000});
   expect(await marker.getAttribute('data-longitude')).toBe(longitude);expect(await marker.getAttribute('data-latitude')).toBe(latitude);
   await page.screenshot({path:'docs/phase3-live-reverse.png'});expect(direct).toEqual([]);
 });

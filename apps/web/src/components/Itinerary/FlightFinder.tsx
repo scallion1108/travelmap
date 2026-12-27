@@ -1,7 +1,7 @@
 import {localNamespace} from '../../account/auth';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {ArrowLeftRight,Bookmark,ChevronRight,Search,Plane,X} from 'lucide-react';
+import {ArrowLeftRight,Bookmark,Search,Plane,X} from 'lucide-react';
 import {parseList,type Flight} from '../../../../../extensions/flight-reader/parser.js';
 import {usePlacesStore} from '../../stores/places-store';
 import {AirportField,FareCalendar,FlightFilters} from './FlightControls';
@@ -15,7 +15,7 @@ export function FlightFinder(){
   const p=usePlacesStore();
   const day=p.routeViewMode==='overview'?0:p.days.findIndex(d=>d.id===p.activeDayId);
   return <>
-    {!p.readOnly&&<button className="flight-entry" onClick={()=>setOpen(true)}><Plane size={16}/>机票比价<ChevronRight size={15}/></button>}
+    {!p.readOnly&&<button aria-label="机票比价" title="机票比价" onClick={()=>setOpen(true)}><Plane size={17}/>机票</button>}
     {open&&createPortal(<FlightDialog key={p.tripId} trip={p.tripId} day={day} initial={dayDate(p.startDate,day)} close={()=>setOpen(false)}/>,document.getElementById('root')!)}
   </>;
 }

@@ -39,6 +39,7 @@ export class WorkspaceMap {
     camera:useMapStore.getState().setCamera,
     point:point=>usePlacesStore.getState().beginSelection(point),
     place:id=>usePlacesStore.getState().toggleFromMap(id),
+    relocate:(id,point)=>usePlacesStore.getState().relocateCustom(id,point),
     status:useMapStore.getState().setStatus,
   });
 

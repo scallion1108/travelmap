@@ -1,0 +1,124 @@
+/* The current trip and history stay reachable when scrolling long days. */
+#root .sidebar .editor-bar{display:flex;margin:12px 14px 0;flex:none}
+#root .editor-bar .journey-entry{margin:0;flex:1;min-width:0}
+#root .editor-bar[data-editing=true]{
+  align-items:center;gap:4px;background:linear-gradient(110deg,#105849,#197762);
+  color:white;border-radius:13px;padding:5px 7px 5px 13px
+}
+#root .editor-bar[data-editing=true] .journey-entry{
+  padding:0;min-height:34px;gap:8px;background:none;box-shadow:none
+}
+#root .editor-bar[data-editing=true] .journey-entry>svg:first-child{width:18px}
+#root .editor-bar[data-editing=true] .journey-entry small{font-size:14px;font-weight:650;margin:0;color:white;gap:6px}
+#root .editor-bar[data-editing=true] .journey-entry em{font-weight:500;color:#d7f4e8}
+#root .editor-bar[data-editing=true] .journey-entry :is(strong,b,svg:last-child),
+#root .trip-days .date-field>label{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+#root .editor-bar[data-editing=false] .history-tools{display:none}
+#root .history-tools{display:flex;gap:2px}
+#root .history-tools>button,#root .history-dialog header button{
+  width:33px;height:33px;display:grid;place-items:center;color:inherit;border-radius:9px;padding:0
+}
+#root .history-tools>button>svg{width:17px}
+#root .history-tools>button:disabled{opacity:.42;cursor:default}
+#root .history-tools>button:enabled:hover{background:#ffffff29}
+#root .history-dialog{
+  width:min(354px,92vw);border:1px solid var(--line);padding:18px;background:white;margin:auto;
+  border-radius:20px;box-shadow:0 20px 80px #123b3340;color:var(--ink)
+}
+.history-dialog::backdrop{background:#102e2740;backdrop-filter:blur(3px)}
+#root .history-dialog header{display:flex;align-items:center;gap:9px;color:var(--pine)}
+#root .history-dialog header h2{font-size:18px;margin:0;flex:1;font-weight:650}
+#root .history-dialog header button:hover{background:var(--wash)}
+#root .history-dialog p{color:var(--muted);margin:8px 0 14px;font-size:13px;line-height:1.7}
+.history-steps{max-height:55vh;overflow:auto;overscroll-behavior:contain}
+#root .history-steps button{
+  display:flex;gap:8px;align-items:center;text-align:left;padding:10px 12px;width:100%;border-radius:12px
+}
+#root .history-steps button:hover{background:var(--wash)}
+#root .history-steps button[aria-current]{background:var(--mint);color:var(--accent)}
+.history-steps button span{display:grid;gap:4px;flex:1;font-size:14px}
+.history-steps small,.history-steps time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#root .app .sidebar:has(.trip-dock) .panel-tabs{margin-top:8px}
+#root .app .sidebar:has(.trip-dock) .sidebar-body{padding-top:10px}
+#root .sidebar .trip-header{margin-bottom:10px}
+#root .sidebar .trip-header>.trip-manager{margin:0 0 6px}
+#root .sidebar .trip-manager :is(select,.manage-trips){min-height:34px;height:34px;padding-block:0}
+#root .sidebar .trip-manager .manage-trips{font-size:12px}
+#root .sidebar .trip-manager .plan-switch>span{font-size:12px}
+#root .sidebar .trip-name-row input{font-size:19px;line-height:26px;text-overflow:ellipsis}
+#root .sidebar .trip-summary-line{display:flex;gap:4px 10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+#root .sidebar .trip-summary-line span:first-child{color:var(--pine);font-weight:600}
+#root .sidebar .draft-toolbar{margin:8px 0}
+#root .sidebar .draft-toolbar:empty{display:none}
+#root .sidebar .draft-toolbar button{min-height:37px;padding-block:6px}
+#root .sidebar .trip-days{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:7px;
+  margin:0 0 12px;padding:0 0 12px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0
+}
+#root .sidebar .trip-days .overview-switch{
+  margin:0;min-height:37px;padding:5px 6px;gap:6px;border-radius:10px;
+  font-size:13px;font-weight:600;background:var(--wash);color:var(--pine);white-space:nowrap
+}
+#root .sidebar .trip-days .overview-switch[aria-pressed=true]{background:var(--mint);color:var(--accent);box-shadow:inset 0 0 0 1px #b2d9cd}
+#root .sidebar .trip-days .overview-switch:hover{background:#d2ece3}
+#root .sidebar .trip-days .date-field{min-width:0;margin:0}
+#root .sidebar .trip-days .date-control input,#root .sidebar .trip-days .trip-day-controls select{
+  min-height:37px;height:37px;font-size:13px;min-width:0;padding-block:4px
+}
+#root .sidebar .trip-days .date-control input{padding-inline:9px 29px}
+#root .sidebar .trip-days .date-control span{font-size:13px}
+#root .sidebar .trip-day-controls{
+  grid-column:1/-1;grid-template-columns:minmax(0,1fr) 37px 37px;gap:7px;align-items:center;margin:0
+}
+#root .sidebar .trip-day-controls select{grid-column:1;grid-row:1}
+#root .sidebar .trip-day-controls button{height:37px;width:37px;border-radius:10px}
+#root .sidebar .trip-day-controls button:first-of-type:hover{background:#cce9df}
+#root .sidebar .trip-day-confirm{grid-column:1/-1}
+#root .sidebar .overview-actions{display:flex;align-items:center;margin:0 0 6px;gap:6px}
+#root .sidebar .overview-actions h3{margin:0;flex:1}
+#root .sidebar .overview-actions button{min-height:32px;width:32px;display:grid;place-items:center;padding:0}
+#root .sidebar .overview-status{font-size:13px;line-height:1.6;color:var(--pine);font-weight:600}
+#root .sidebar .overview-status small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+#root .sidebar .overview-days article{
+  position:relative;padding:10px 13px;margin:9px 0;background:white;transition:border-color .15s,background .15s
+}
+#root .sidebar .overview-days article:hover{background:var(--wash);border-color:#a6cdbf}
+#root .sidebar .overview-days article>button{min-height:23px;gap:8px;padding:0}
+#root .sidebar .overview-days article>button::after{content:"";position:absolute;inset:0;border-radius:12px}
+#root .sidebar .overview-days article>button svg{margin-left:auto;color:var(--muted)}
+#root .sidebar .overview-days i{width:9px;height:9px;border-radius:50%}
+#root .sidebar .overview-days p{margin:4px 0 1px;color:var(--ink);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#root .sidebar .overview-days small:empty{display:none}
+#root .sidebar .itinerary-list li{padding:9px 2px;gap:5px}
+#root .sidebar .trip-days+.section-heading{margin:0 0 3px}
+#root .sidebar .itinerary-list .stop-title small{
+  margin:0 0 0 7px;display:inline;font-size:11px;font-weight:400;color:var(--muted)
+}
+#root .sidebar .itinerary-list select.stop-day-move{
+  width:auto;max-width:100%;padding:2px 7px;min-height:28px;margin-top:3px;
+  font-size:12px;border-color:transparent;background-color:var(--wash);color:var(--pine);border-radius:7px
+}
+#root .sidebar .itinerary-list .stop-tools button{width:26px;height:32px;border-radius:7px;color:var(--pine)}
+#root .sidebar .itinerary-list .stop-tools button:last-child:enabled:hover{color:#ae412b;background:#fff2ed}
+#root .sidebar .trip-dock{
+  display:flex;gap:2px;flex:none;align-items:center;padding:7px 9px;background:white;
+  box-shadow:0 -5px 14px #27483b07;border-top:1px solid var(--line)
+}
+#root .trip-dock .journey-tools{display:contents}
+#root .sidebar .trip-dock button{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  padding:6px 2px;color:var(--pine);font-size:12px;line-height:16px;min-height:52px;
+  background:none;border:0;border-radius:11px;font-weight:550
+}
+#root .sidebar .trip-dock button svg{width:18px;height:18px;color:var(--accent)}
+#root .sidebar .trip-dock button:hover{background:var(--mint)}
+@media(max-width:375px){
+  #root .editor-bar[data-editing=true] .journey-entry em{display:none}
+  #root .sidebar .trip-days .date-control input{font-size:12px}
+}
+@media(max-height:580px){
+  #root .sidebar .trip-dock{padding-block:4px}
+  #root .sidebar .trip-dock button{min-height:36px;gap:3px;flex-direction:row}
+}

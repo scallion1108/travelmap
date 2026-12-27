@@ -32,10 +32,20 @@ test('reverse geocode keeps the click coordinate and never applies a stale addre
   await page.goto('/');await expect(page.getByRole('status')).toContainText('地图已就绪',{timeout:30000});
   const map=page.getByTestId('map-canvas');await map.click({position:{x:340,y:320}});await expect.poll(()=>calls).toBe(1);
   await map.click({position:{x:750,y:600}});const marker=page.getByRole('img',{name:'临时地图选点准星'});const longitude=await marker.getAttribute('data-longitude'),latitude=await marker.getAttribute('data-latitude');
-  const popup=page.getByRole('region',{name:'地图选点'});await expect(popup).toContainText('当前测试地址');await expect(popup).toContainText('测试附近地点');await page.waitForTimeout(1400);await expect(popup).not.toContainText('过时地址');
+  const popup=page.getByRole('region',{name:'地图选点'});
+  await expect(popup.getByText('当前测试地址')).toBeVisible();
+  await expect(popup.getByText(/测试附近地点/)).toBeHidden();
+  await popup.locator('summary').click();
+  await expect(popup.getByText(/测试附近地点/)).toBeVisible();
+  await expect(popup.getByText(/WGS84/)).toBeVisible();
+  await page.waitForTimeout(1400);await expect(popup).not.toContainText('过时地址');
   expect(await marker.getAttribute('data-longitude')).toBe(longitude);expect(await marker.getAttribute('data-latitude')).toBe(latitude);
   await popup.getByRole('textbox',{name:'自定义地点名称'}).fill('地址测试点');await popup.getByRole('button',{name:'添加为自定义目的地'}).click();
   await expect(page.getByRole('region',{name:'景点详情'})).toContainText('当前测试地址');await expect(page.getByLabel('地点编号 C1')).toBeVisible();
+  const card=map.getByRole('region',{name:'景点详情'});
+  await card.locator('summary').click();
+  await expect(card.getByText(/WGS84/)).toBeVisible();
+  await expect(popup).toHaveCount(0);
   const saved=await plannerData(page,'travelmap-phase2-v1').then(raw=>JSON.parse(raw!));expect(saved.customPlaces[0].coordinate.longitude).toBe(Number(longitude));expect(saved.customPlaces[0].addressProvider).toBe('amap');
 });
 

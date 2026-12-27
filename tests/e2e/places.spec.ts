@@ -9,7 +9,7 @@ test('map bubbles, details, favorites, itinerary and restore',async({page})=>{
   await expect.poll(()=>page.getByAltText('梅里雪山风景').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
   await page.getByRole('button',{name:'收藏景点',exact:true}).click();
   await page.getByRole('button',{name:'加入行程',exact:true}).click();
-  await expect(page.getByRole('button',{name:'已加入行程'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'从第 1 天移除'})).toBeEnabled();
   await expect(page.locator('.itinerary-list li')).toHaveCount(1);
   await page.waitForTimeout(850);
   await page.screenshot({path:'docs/phase2-detail.png'});
@@ -18,6 +18,11 @@ test('map bubbles, details, favorites, itinerary and restore',async({page})=>{
   const canvas=page.getByTestId('map-canvas');const box=(await canvas.boundingBox())!;
   await canvas.click({position:{x:box.width/2-120,y:box.height/2}});
   await expect(page.getByRole('region',{name:'景点详情'})).toBeVisible();
+  await page.getByRole('button',{name:'从第 1 天移除'}).click();
+  await expect(page.locator('.itinerary-list li')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'取消收藏',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'加入行程',exact:true}).click();
+  await expect(page.getByLabel('地点编号 S1')).toBeVisible();
   await page.getByRole('button',{name:'关闭景点详情'}).click();
   await search(page,'丽江古城');await page.getByRole('button',{name:'加入行程',exact:true}).click();
   await page.getByRole('button',{name:'上移丽江古城'}).click();

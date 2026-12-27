@@ -95,6 +95,8 @@
 }
 #root .quick-add:is(:hover,:focus-visible),#root .day-progress:hover{background:var(--accent);color:white}
 #root .quick-add:active{background:var(--pine)}
+#root .quick-remove{color:#a34024;background:radial-gradient(circle,#fff1eb 15px,transparent 16px)}
+#root .quick-remove:is(:hover,:focus-visible){background:#a34024;color:white}
 #root .favorite-route-open h3{display:flex;align-items:center;justify-content:space-between;gap:6px;
   font-size:16px;font-weight:650;line-height:24px;color:var(--ink);margin:12px 12px 4px}
 #root .favorite-route-open h3 svg{flex:none;color:var(--muted)}

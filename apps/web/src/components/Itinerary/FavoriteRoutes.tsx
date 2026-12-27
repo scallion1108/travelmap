@@ -84,7 +84,7 @@ function DraftCard({draft}:{draft:FavoriteRoute}){
   }
   return <article className="favorite-route-card" ref={card} data-target={isTarget} data-draft-id={id}>
     <RouteCardHeader snapshot={snapshot} name={name} label="预览草稿" onOpen={()=>library.open(id)}
-      date={new Date(draft.favoritedAt).toLocaleDateString('zh-CN')+' 保存'} status={unsaved?'未保存修改':undefined}/>
+      date={new Date(draft.favoritedAt).toLocaleDateString('zh-CN')+' 保存'} status={unsaved?'草稿待更新':undefined}/>
     <div className="plan-actions">
       <button className="edit-plan" onClick={()=>trips.editDraft(id)}>继续编辑</button>
       <button className="to-memory" onClick={e=>{

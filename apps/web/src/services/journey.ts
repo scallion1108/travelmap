@@ -50,7 +50,8 @@ export function bookStay(p:Trip,placeId:string,first:number,until:number,{totalC
     stay:totalCents==null?stay:{...stay,nightCents:Math.floor(totalCents/days.length)+Number(i<totalCents%days.length)}}))];
 }
 export function visitTime(stop:PlanStop,day:PlanDay){
-  return stop.role==='visit'?stop.visitMinutes??day.flightTiming?.stay??defaultTiming.stay:0;
+  if(stop.role==='lodging')return 0;
+  return stop.visitMinutes??(stop.role==='visit'?day.flightTiming?.stay??defaultTiming.stay:0);
 }
 export function rentalWarnings(days:PlanDay[],legs:FlightLeg[]){
   const r=rentalPlan(days);
@@ -87,7 +88,7 @@ export function timeline(p:Trip,day:PlanDay,names:Map<string,string>,route:Drivi
       cursor=cursor===null||drive===null?null:cursor+drive;
     }
     const duration=visitTime(s,day);
-    items.push({title:names.get(s.placeId)??'地点',time:cursor,detail:'carried' in s?'从住宿出发':s.role==='lodging'?'入住':s.role==='waypoint'?'途经':duration+' 分钟'});
+    items.push({title:names.get(s.placeId)??'地点',time:cursor,detail:'carried' in s?'从住宿出发':s.role==='lodging'?'入住':s.role==='waypoint'&&!duration?'途经':duration+' 分钟'});
     if(cursor!==null)cursor+=duration;
   }
   if(dropoff&&stops.length)items.push({title:'末站至机场',time:cursor,detail:dropoff.drive===null?'车程待定':dropoff.drive+' 分钟'});

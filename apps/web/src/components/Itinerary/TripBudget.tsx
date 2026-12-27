@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {ChevronRight,Plus,Wallet,Trash2,X} from 'lucide-react';
+import {Plus,Wallet,Trash2,X} from 'lucide-react';
 import {usePlacesStore} from '../../stores/places-store';
 import {useRouteStore,type DailyRouteState} from '../../stores/route-store';
 import {useFlightPlan,useFlightRoutes} from '../../stores/flight-routes';
@@ -15,7 +15,7 @@ export function BudgetButton(){
   const p=usePlacesStore();
   if(p.readOnly&&!p.budget)return null;
   return <>
-    <button className="flight-entry" onClick={()=>setOpen(true)}><Wallet size={16}/>旅行预算<ChevronRight size={15}/></button>
+    <button aria-label="旅行预算" title="旅行预算" onClick={()=>setOpen(true)}><Wallet size={17}/>预算</button>
     {open&&createPortal(<BudgetDialog key={p.tripId} close={()=>setOpen(false)}/>,document.getElementById('root')!)}
   </>;
 }

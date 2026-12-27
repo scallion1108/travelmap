@@ -6,6 +6,10 @@ test('guided planning adds places in the list and leads to the corresponding dra
   const capture=async(name:string)=>page.screenshot({path:test.info().outputPath(name+'.png'),clip:{x:0,y:55,width:344,height:850},animations:'disabled'});
   await click('收藏');await expect(page.getByLabel('搜索收藏地点')).toHaveCount(0);
   await click('去探索景点');
+  await click('第 1 天添加梅里雪山');
+  await click('从第 1 天移除梅里雪山');
+  await expect(page.locator('.poi-list .in-plan')).toHaveCount(0);
+  await expect(page.getByRole('region',{name:'景点详情'})).toHaveCount(0);
   await click('第 1 天添加梅里雪山');await click('第 1 天添加虎跳峡');
   await expect(page.locator('.poi-list .in-plan')).toHaveText(['S1','S2']);
   await click('第 1 天 · 2 站');await expect(page.locator('.itinerary-list li')).toHaveCount(2);

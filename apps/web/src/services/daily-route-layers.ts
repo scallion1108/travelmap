@@ -51,7 +51,12 @@ export class DailyRouteLayers {
   fit(dayId:string|null,extra:[number,number][]=[]){
     const coordinates=this.view.entries.filter(e=>!dayId||e.dayId===dayId).flatMap(e=>e.route?.segments.filter(s=>s.status==='ready').flatMap(s=>s.geometry)??[]).concat(extra);if(!coordinates.length)return;
     let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity;for(const [lng,lat]of coordinates){west=Math.min(west,lng);south=Math.min(south,lat);east=Math.max(east,lng);north=Math.max(north,lat);}
-    const height=this.map.getContainer().clientHeight;this.map.fitBounds([[west,south],[east,north]],{padding:{top:Math.min(170,height*.24),bottom:Math.min(150,height*.22),left:60,right:80},maxZoom:15.5,duration:700});
+    const {clientWidth:width,clientHeight:height}=this.map.getContainer();
+    this.map.fitBounds([[west,south],[east,north]],{
+      padding:{top:Math.min(170,height*.24),bottom:Math.min(150,height*.22),
+        left:Math.min(125,width*.23),right:Math.min(115,width*.22)},
+      maxZoom:west===east&&south===north?12:15.5,duration:700
+    });
   }
   destroy(){for(const value of this.entries.values())value.markers.forEach(m=>m.remove());this.entries.clear();}
 }

@@ -11,7 +11,8 @@ import {MemoryMap} from './MemoryMap';
 import {AlbumOverview} from './AlbumOverview';
 import {AlbumEditor} from './AlbumEditor';
 import {PhotoDetail} from './PhotoDetail';
-import {exportMemories,restoreMemories} from './backup';
+import {restoreMemories} from './backup';
+import {MemoryBackup} from './MemoryBackup';
 import {AlbumCover} from './AlbumCover';
 import './memories.css';
 import './journey.css';
@@ -40,8 +41,18 @@ export function MemoriesPage({active}:{active:boolean}){
  async function addToAlbum(){const ids=[...s.selectedIds];if(!target)return;if(await s.edit(d=>{let order=d.memberships.filter(m=>m.albumId===target).reduce((n,m)=>Math.max(n,m.order+1),0);for(const id of ids)if(!d.memberships.some(m=>m.albumId===target&&m.photoId===id))d.memberships.push({albumId:target,photoId:id,order:order++,breakBefore:false});}))useMemories.setState({selectedIds:[]});}
  async function removePhotos(permanent:boolean){const ids=[...s.selectedIds];if(!ids.length)return;if(permanent&&!window.confirm(`永久删除 ${ids.length} 张照片及其所有相册引用？本机原图也会删除，无法撤销。`))return;if(await s.edit(d=>{d.memberships=d.memberships.filter(m=>!(ids.includes(m.photoId)&&(permanent||m.albumId===s.albumId)));if(permanent)d.photos=d.photos.filter(p=>!ids.includes(p.id));for(const a of d.albums)if(a.coverPhotoId&&!d.memberships.some(m=>m.albumId===a.id&&m.photoId===a.coverPhotoId))a.coverPhotoId=null;}))useMemories.setState({selectedIds:[],selectedId:ids.includes(s.selectedId??'')?null:s.selectedId});}
  async function move(id:string,delta:number){if(!album)return;const order=entries.map(x=>x.photo.id),i=order.indexOf(id),j=i+delta;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];await s.edit(d=>{d.albums.find(a=>a.id===album.id)!.sort='manual';for(const m of d.memberships.filter(m=>m.albumId===album.id))m.order=order.indexOf(m.photoId);});}
- async function exportBackup(){if(s.busy)return;useMemories.setState({busy:true,error:'',progress:'正在打包照片原文件…'});try{const blob=await exportMemories(s.data),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`TravelMap-旅行记忆-${new Date().toISOString().slice(0,10)}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);useMemories.setState({message:'备份已生成，包含照片原文件、位置和相册。请妥善保存。'});}catch(e){useMemories.setState({error:String(e)});}finally{useMemories.setState({busy:false,progress:''});}}
- async function restoreBackup(file:File){if(s.busy||!window.confirm('将备份合并到本机：重复照片复用，导入相册另建副本，现有照片信息不会被覆盖。是否继续？'))return;useMemories.setState({busy:true,error:'',progress:'正在校验并恢复备份…'});try{const data=await restoreMemories(file,useMemories.getState().data);useMemories.setState({data,message:'备份已恢复',fitRevision:s.fitRevision+1});}catch(e){useMemories.setState({error:`恢复失败，原有数据未改变：${String(e)}`});}finally{useMemories.setState({busy:false,progress:''});}}
+ async function restoreBackup(files:File[]){
+   if(!files.length||s.busy||!s.loaded||!window.confirm('将备份合并到本机？重复照片将复用，相册另建副本，不覆盖已有照片信息。'))return;
+   useMemories.setState({busy:true,error:'',message:'',progress:'正在校验备份…'});
+   try{
+     const data=await restoreMemories(files,useMemories.getState().data,n=>
+       useMemories.setState({progress:'正在恢复第 '+n+' / '+files.length+' 卷…'}));
+     useMemories.setState({data,message:'备份已恢复',fitRevision:s.fitRevision+1});
+     setBackup(false);
+   }catch(e){
+     useMemories.setState({error:'恢复失败，原有数据未改变。'+(e instanceof Error?e.message:String(e))});
+   }finally{useMemories.setState({busy:false,progress:''});}
+ }
  const activeFilters=Number(!!s.date)+Number(s.filter!=='all')+Number(mapVisible&&!!album&&s.onlyAlbum);
  const filters=<>
    <label>位置<select aria-label="位置筛选" value={s.filter} onChange={e=>useMemories.setState({filter:e.target.value as typeof s.filter,page:0,selectedId:null})}><option value="all">全部照片</option><option value="located">已定位</option><option value="unlocated">待定位</option></select></label>
@@ -100,7 +111,7 @@ export function MemoriesPage({active}:{active:boolean}){
    <p>照片只保存在本浏览器中，清理数据前请备份。</p>
  </section>
  <input ref={input} data-testid="memory-files" type="file" accept="image/jpeg,image/png,image/webp,.heic,.heif" multiple hidden onChange={e=>{void s.importFiles(Array.from(e.target.files??[]));e.target.value='';}}/>
- <input ref={restoreInput} data-testid="memory-restore" type="file" accept=".zip" hidden onChange={e=>{if(e.target.files?.[0])void restoreBackup(e.target.files[0]);e.target.value='';}}/>
+ <input ref={restoreInput} data-testid="memory-restore" type="file" multiple accept=".zip" hidden onChange={e=>{void restoreBackup(Array.from(e.target.files??[]));e.target.value='';}}/>
  <div className="memory-workspace"><aside className="memory-sidebar"><PanelHeading title="旅行记忆"/><div className="memory-intro"><button className="memory-primary" disabled={s.busy||!s.loaded} onClick={()=>input.current?.click()}><Upload size={17}/>导入照片</button>{!s.error&&(s.progress||s.message)?feedback:<small>可拖入 JPEG、PNG、WebP</small>}
    {unlocated>0 && <button className="memory-unlocated" aria-pressed={s.view==='wall'&&!album&&s.filter==='unlocated'}
      onClick={()=>{chooseAlbum(null);useMemories.setState({view:'wall',filter:'unlocated'});}}>
@@ -133,7 +144,7 @@ export function MemoriesPage({active}:{active:boolean}){
    {active&&(lightbox||replay)&&<JourneyViewer start={lightbox} onClose={()=>{setLightbox(null);setReplay(false);}}/>}
    {active&&stats&&<FootprintDialog name={album?.name??'全部旅行记忆'} photos={photos} onClose={()=>setStats(false)}/>}
  </Suspense>
- {backup&&<div className="memory-shade"><section className="memory-dialog" role="dialog" aria-modal="true" aria-label="记忆备份"><div className="memory-heading"><h2>记忆备份</h2><button aria-label="关闭备份" onClick={()=>setBackup(false)}>×</button></div><p>ZIP 包含原图、位置、文字和相册，可在其他设备恢复。</p><p>清理浏览器数据会删除本机照片。备份含 GPS，请妥善保管。</p><div className="memory-actions"><button disabled={s.busy||!s.loaded} className="memory-primary" onClick={()=>void exportBackup()}>下载完整备份</button><button disabled={s.busy||!s.loaded} onClick={()=>restoreInput.current?.click()}>从 ZIP 恢复</button></div><small>单张照片上限 40 MB；单份备份上限 300 MB。恢复会合并，不覆盖现有照片信息。</small>{s.progress&&<p role="status">{s.progress}</p>}{s.error&&<p role="alert">{s.error}</p>}</section></div>}
+ {backup&&<MemoryBackup close={()=>setBackup(false)} restore={()=>restoreInput.current?.click()}/>}
  {drag&&<div className="memory-drop"><Upload size={38}/><h2>松开鼠标，导入旅行照片</h2><p>{album?'将加入「'+album.name+'」':'将保存到全部旅行记忆'}</p></div>}
  </div>;
 }

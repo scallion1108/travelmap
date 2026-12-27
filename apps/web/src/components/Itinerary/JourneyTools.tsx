@@ -205,7 +205,7 @@ function Schedule({index,changeDay}:{index:number;changeDay:(i:number)=>void}){
   const ambiguous=['pickup','dropoff'].some(kind=>links.filter(l=>l.dateId===day.id&&l.kind===kind).length>1);
   const pick=transfer('pickup'),back=transfer('dropoff');
   const events=timeline(p,day,names,road?.status==='ready'?road.route:null,legs,pick,back,ambiguous);
-  const visits=stopsForDay(p.stops,day.id).filter(s=>s.role==='visit');
+  const visits=stopsForDay(p.stops,day.id).filter(s=>s.role!=='lodging');
   return <>
     <details><summary>调整出发与停留时间</summary>
       <fieldset disabled={p.readOnly}>

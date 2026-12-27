@@ -35,6 +35,14 @@ async function setup(page:Page){
   return requests;
 }
 
+test('beta notice offers guest mode without an authentication request',async({page})=>{
+  const requests=await setup(page);
+  await expect(page.getByRole('dialog')).toContainText('账号内测中');
+  await button(page,'继续以游客身份使用').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(requests).toHaveLength(0);
+});
+
 test('sign-in errors, local profile, refresh, workspace isolation and logout',async({page})=>{
   const log=await setup(page);
   const dialog=page.getByRole('dialog',{name:'登录 TravelMap'});

@@ -6,7 +6,7 @@ export interface MapProvider {
   setMapStyle(theme: MapTheme): void;
   showRegionBoundary(regionId: string): void;
   updatePlaces(state: POIMapState): void;
-  setTemporarySelection(point: Coordinate<'WGS84'> | null, content:HTMLElement):void;
+  setPointPopup(point: Coordinate<'WGS84'> | null, content:HTMLElement, mode:'selection'|'custom'):void;
   setDrivingRoute(route:DrivingRoute|null,stale:boolean):void;
   setDailyRoutes(view:RouteMapView):void;
   fitRoutes(dayId:string|null):void;

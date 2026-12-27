@@ -43,7 +43,7 @@ export function restoreSaved(value: unknown): Saved {
     if(seen.has(key))continue;seen.add(key);stops.push({placeId:s.placeId,role:s.role,dayId,
       ...(s.role==='lodging'&&s.carryOver===true?{carryOver:true}:{}),
       ...(s.role==='lodging'&&readStay(s.stay)?{stay:readStay(s.stay),carryOver:true}:{}),
-      ...(s.role==='visit'&&Number.isInteger(s.visitMinutes)&&s.visitMinutes!>=0&&s.visitMinutes!<=720?{visitMinutes:s.visitMinutes}:{})});
+      ...(s.role!=='lodging'&&Number.isInteger(s.visitMinutes)&&s.visitMinutes!>=0&&s.visitMinutes!<=720?{visitMinutes:s.visitMinutes}:{})});
   }
   return {...empty,budget:normalizeBudget(v.budget,days,stops),flights:restoreFlights(v.flights),region:typeof v.region==='string'&&v.region.trim()?v.region.slice(0,80):empty.region,tripId:typeof v.tripId==='string'&&/^[\w-]{1,100}$/.test(v.tripId)?v.tripId:empty.tripId,tripName:typeof v.tripName==='string'&&v.tripName.trim()?v.tripName.trim().slice(0,80):empty.tripName,createdAt:typeof v.createdAt==='string'?v.createdAt:empty.createdAt,updatedAt:typeof v.updatedAt==='string'?v.updatedAt:empty.updatedAt,routeViewMode:v.routeViewMode==='overview'?'overview':'day',snapshotPlaces,days,activeDayId,startDate:validStartDate(v.startDate)?v.startDate:'',customPlaces:uniqueCustom,favorites,stops,onlinePlaces:savedOnline.filter(p=>favorites.includes(p.id)||stops.some(s=>s.placeId===p.id))};
 }
@@ -58,7 +58,9 @@ export interface PlacesState extends Saved {
   setFlightTiming(dayId:string,timing:Timing):void;
   setAirport(key:string,side:'from'|'to',name:string):void;
   addFlight(row:Quote):void;removeFlight(key:string):void;
-  addDay():void;selectDay(id:string):void;deleteDay(id:string):void;setStartDate(date:string):void;moveStopToDay(id:string,targetDayId:string):void;
+  addDay():void;selectDay(id:string):void;deleteDay(id:string):void;setStartDate(date:string):void;moveStopToDay(id:string,targetDayId:string,follow?:boolean):void;
+  setStopRole(id:string,role:DestinationRole):void;
+  relocateCustom(id:string,coordinate:Coordinate<'WGS84'>):void;
   selectedId: string | null; focusId: string | null; focusRevision: number;
   temporarySelection: TemporarySelection | null; legendOpen: boolean;
   beginSelection(point: Coordinate<'WGS84'>): void; cancelSelection(): void; toggleFromMap(id:string): void; toggleLegend():void;
@@ -114,7 +116,41 @@ export const usePlacesStore = create<PlacesState>((set,get)=>({
   addStop:(id,role='visit',stayInList=false)=>set(s=>s.readOnly?{}:({stops:s.stops.some(x=>x.placeId===id&&stopDay(x)===s.activeDayId)?s.stops:[...s.stops,{placeId:id,role,dayId:s.activeDayId,...(role==='lodging'?{carryOver:true}:{})}],routeViewMode:'day',tab:stayInList?s.tab:'plan'})),
   removeStop:id=>set(s=>s.readOnly?{}:({stops:s.stops.filter(x=>x.placeId!==id||stopDay(x)!==s.activeDayId)})),
   moveStop:(id,toIndex)=>set(s=>{if(s.readOnly)return {};const current=stopsForDay(s.stops,s.activeDayId);const from=current.findIndex(x=>x.placeId===id);if(from<0||toIndex<0||toIndex>=current.length)return {};current.splice(toIndex,0,...current.splice(from,1));let next=0;return {stops:s.stops.map(stop=>stopDay(stop)===s.activeDayId?current[next++]:stop)};}),
-  moveStopToDay:(id,targetDayId)=>set(s=>{if(s.readOnly)return {};const stop=s.stops.find(x=>x.placeId===id&&stopDay(x)===s.activeDayId);if(!stop||targetDayId===s.activeDayId||!s.days.some(d=>d.id===targetDayId)||s.stops.some(x=>x.placeId===id&&stopDay(x)===targetDayId))return {};return {stops:[...s.stops.filter(x=>x!==stop),{...stop,dayId:targetDayId}],selectedId:null,focusId:null};}),
+  moveStopToDay:(id,targetDayId,follow=false)=>set(s=>{
+    const stop=s.stops.find(x=>x.placeId===id&&stopDay(x)===s.activeDayId);
+    if(s.readOnly||!stop||!s.days.some(d=>d.id===targetDayId)||follow&&stop.stay||
+      s.stops.some(x=>stopDay(x)===targetDayId&&(x.placeId===id||follow&&stop.role==='lodging'&&x.role==='lodging')))return {};
+    const stops=s.stops.filter(x=>x!==stop);
+    const lodging=follow?stops.findIndex(x=>stopDay(x)===targetDayId&&x.role==='lodging'):-1;
+    stops.splice(lodging<0?stops.length:lodging,0,{...stop,dayId:targetDayId});
+    return {stops,focusId:null,selectedId:follow?id:null,
+      ...(follow?{activeDayId:targetDayId,routeViewMode:'day' as const,tab:'plan' as const,viewRevision:s.viewRevision+1}:{})};
+  }),
+  setStopRole:(id,role)=>set(s=>{
+    const stop=s.stops.find(x=>x.placeId===id&&stopDay(x)===s.activeDayId);
+    if(s.readOnly||!stop||stop.stay||stop.role===role)return {};
+    if(role==='lodging'){
+      if(s.stops.some(x=>stopDay(x)===s.activeDayId&&x.role==='lodging'))return {};
+      return {stops:[...s.stops.filter(x=>x!==stop),{placeId:id,dayId:s.activeDayId,role,carryOver:true}]};
+    }
+    return {stops:s.stops.map(x=>x===stop?{placeId:id,dayId:s.activeDayId,role,visitMinutes:x.visitMinutes}:x)};
+  }),
+  relocateCustom:(id,coordinate)=>{
+    const s=get(),original=s.customPlaces.find(p=>p.id===id);
+    if(s.readOnly||!original||original.source!=='user'||s.stops.some(x=>x.placeId===id&&x.stay))return;
+    assertWgs84(coordinate);
+    if(original.coordinate.latitude===coordinate.latitude&&original.coordinate.longitude===coordinate.longitude)return;
+    const moved:Place={...original,coordinate,address:'地图手动选点 · 未查询地址',addressProvider:undefined,updatedAt:new Date().toISOString()};
+    set({customPlaces:s.customPlaces.map(p=>p===original?moved:p)});
+    useFavoritesStore.getState().update(moved);
+    void onlinePlaces.reverseGeocode(coordinate).then(result=>{
+      const current=get(),place=current.customPlaces.find(p=>p.id===id);
+      if(!result.address||current.readOnly||current.tripId!==s.tripId||place?.coordinate!==coordinate)return;
+      const resolved={...place,address:result.address,addressProvider:result.provider};
+      set({customPlaces:current.customPlaces.map(p=>p===place?resolved:p)});
+      useFavoritesStore.getState().update(resolved);
+    }).catch(()=>{ /* Coordinates remain usable without the address service. */ });
+  },
   addCustom:(name,point,role)=>{if(get().readOnly)return;
     assertWgs84(point);name=name.trim();if(!name || name.length>80 || get().customPlaces.length>=200)return;
     const id=`custom-${crypto.randomUUID()}`;
@@ -133,8 +169,8 @@ export const usePlacesStore = create<PlacesState>((set,get)=>({
   },
   deleteCustom:id=>{if(get().readOnly)return;
     if(!get().customPlaces.some(p=>p.id===id&&p.source==='user'))return;
-    useFavoritesStore.getState().remove(id);
     set(s=>({customPlaces:s.customPlaces.filter(p=>p.id!==id),stops:s.stops.filter(stop=>stop.placeId!==id),favorites:s.favorites.filter(f=>f!==id),selectedId:s.selectedId===id?null:s.selectedId,focusId:s.focusId===id?null:s.focusId}));
+    useFavoritesStore.getState().remove(id);
   },
   rememberOnline:place=>{
     if(place.source!=='amap')return;assertWgs84(place.coordinate);

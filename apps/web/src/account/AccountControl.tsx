@@ -15,6 +15,7 @@ const titles={
 };
 type Screen=keyof typeof titles;
 const symbols={山:Mountain,海:Waves,林:Trees,星:Star};
+const beta=import.meta.env.VITE_PUBLIC_AUTH_EMAILS!=='true';
 function Avatar({value}:{value:string}){
   const Symbol=symbols[value as keyof typeof symbols]??Mountain;
   return <span aria-hidden="true" className="account-avatar" data-avatar={value}><Symbol size={19}/></span>;
@@ -162,6 +163,11 @@ function AccountDialog({initial,user,close}:{initial:Screen;user:Profile|null;cl
         <button className="account-primary" onClick={close}>继续以游客身份使用</button>
       </div>:screen==='guest'&&user?<GuestImport email={user.email} back={()=>go('profile')} close={close} busy={busy} setBusy={setBusy}/>:<form onSubmit={submit}>
         <fieldset disabled={busy}>
+          {beta&&['login','register','forgot'].includes(screen)&&<div className="account-beta">
+            <strong>账号内测中</strong>
+            <span>已有账号可登录。注册和重置邮件暂仅发送给项目团队成员。</span>
+            {!user&&<button type="button" onClick={close}>继续以游客身份使用</button>}
+          </div>}
           {screen==='invalid'?<>
             <p>请在申请邮件的浏览器中打开最新链接。</p>
             <button className="account-primary" type="button" onClick={()=>go('forgot')}>重新找回密码</button>

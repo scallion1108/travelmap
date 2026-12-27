@@ -40,6 +40,9 @@
 .account-body p[role=alert]{color:#942e25;background:#fff2ec}
 .account-body p[role=status]{align-items:center;color:var(--pine)}
 .account-links{justify-content:space-between}
+.account-dialog .account-beta{display:grid;gap:5px;padding:12px 14px;background:var(--wash);border-radius:12px;font-size:13px;line-height:1.6}
+.account-beta strong{color:var(--pine)}
+.account-dialog .account-beta button{width:100%;justify-content:center;color:var(--accent);background:white;border:1px solid var(--line);margin-top:3px;font-weight:600}
 .account-dialog .guest-entry{border:1px solid var(--line);padding:9px 12px;justify-content:flex-start;gap:9px}
 .guest-entry svg:last-child{margin-left:auto}
 .guest-import{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}

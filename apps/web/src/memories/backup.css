@@ -1,0 +1,8 @@
+.memory-dialog.memory-backup>button,.memory-backup .backup-volumes button{
+  display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:42px
+}
+.memory-backup .backup-volumes{padding:14px;background:var(--wash);border-radius:12px;font-size:14px}
+.memory-backup .backup-volumes small{display:block;margin-top:6px}
+.memory-backup .backup-volumes button span{margin-left:auto;color:var(--pine);font-size:12px}
+.memory-dialog.memory-backup [role=alert]{color:#a43724}
+.memory-dialog.memory-backup [role=status]{color:var(--pine)}
